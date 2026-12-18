@@ -1,5 +1,12 @@
 #include "Sample.h"
 
+// M4A and CAF are read by macOS itself (CoreAudio): don't offer them where they can't load.
+#if JUCE_MAC
+ #define ST_SAMPLE_MAC_WILDCARD ";*.m4a;*.caf"
+#else
+ #define ST_SAMPLE_MAC_WILDCARD ""
+#endif
+
 namespace stsample
 {
 
@@ -62,11 +69,15 @@ namespace sources
         return juce::File (source).getFileNameWithoutExtension();
     }
 
-    juce::String wildcard() { return "*.wav;*.aif;*.aiff;*.flac;*.mp3;*.m4a;*.caf;*.ogg"; }
+    juce::String wildcard() { return "*.wav;*.aif;*.aiff;*.flac;*.mp3;*.ogg" ST_SAMPLE_MAC_WILDCARD; }
 
     bool isAudioFile (const juce::File& f)
     {
-        static const juce::StringArray ext { ".wav", ".aif", ".aiff", ".flac", ".mp3", ".m4a", ".caf", ".ogg" };
+        static const juce::StringArray ext { ".wav", ".aif", ".aiff", ".flac", ".mp3", ".ogg"
+                                             #if JUCE_MAC
+                                              , ".m4a", ".caf"
+                                             #endif
+                                            };
         return f.existsAsFile() && ext.contains (f.getFileExtension().toLowerCase());
     }
 

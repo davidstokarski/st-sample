@@ -3,12 +3,16 @@
 A drum sampler. Drop a kick, snare or any one-shot onto a pad, map the pad to a MIDI key (C1, D#2, whatever your
 piano roll uses) and play it. Every pad holds up to **four samples** that you blend on an **XY pad**: layer a deep
 kick with a punchy one and a click, then move the dot to find the mix. VST3 and AU instrument for macOS (Apple
-Silicon + Intel). Built on [st-shell](https://github.com/davidstokarski/st-shell).
+Silicon + Intel), VST3 for Windows. Built on [st-shell](https://github.com/davidstokarski/st-shell).
 
 ![ST Sample](docs/screenshot.png)
 
-**Download:** [ST-Sample-macOS.zip](https://github.com/davidstokarski/st-sample/releases/latest/download/ST-Sample-macOS.zip)
+**Download for macOS:** [ST-Sample-macOS.zip](https://github.com/davidstokarski/st-sample/releases/latest/download/ST-Sample-macOS.zip)
 (see INSTALL.txt inside; builds are ad-hoc signed, so macOS may need `xattr -dr com.apple.quarantine` on the bundles).
+
+**Download for Windows:** [ST-Sample-Windows.zip](https://github.com/davidstokarski/st-sample/releases/latest/download/ST-Sample-Windows.zip)
+On Windows (64-bit, VST3), extract the zip and run `Install.cmd`, or copy `ST Sample.vst3` to
+`C:\Program Files\Common Files\VST3\`. The builds aren't code-signed yet: if Windows warns you, choose More info, then Run anyway.
 
 ## Features
 
@@ -23,7 +27,7 @@ Silicon + Intel). Built on [st-shell](https://github.com/davidstokarski/st-shell
   (closed hat chokes the open hat), mute, solo, rename, copy / paste.
 - **Load samples anywhere**: drop files on a pad, a waveform lane, a corner of the XY pad, a layer bar, a key, or the
   window; or click to browse. **‹ ›** on a sample (or the mouse wheel) steps through the files in its folder and plays
-  each one, so auditioning a folder of snares is quick. WAV, AIFF, FLAC, MP3, M4A, CAF, Ogg.
+  each one, so auditioning a folder of snares is quick. WAV, AIFF, FLAC, MP3, Ogg (and M4A, CAF on the Mac).
 - **19 built-in sounds** (kicks, snares, clap, rim, hats, toms, cymbals, shaker, cowbell), synthesised, plus three
   factory kits (ST Kit, Layer Lab, Boom Kit): it makes sound the moment you load it.
 - Everything is part of the state: sessions, presets and A/B hold the kit (sample paths, names) and every setting;
