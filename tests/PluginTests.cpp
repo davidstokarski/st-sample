@@ -3,6 +3,7 @@
 //   StSamplePluginTests --snapshot <dir>   render the editor to PNGs
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
+#include <st_shell/testing/st_test_app.h>
 
 using namespace stsample;
 
@@ -725,7 +726,7 @@ int main (int argc, char** argv)
     {
         snapshotDir = juce::File (args[args.indexOf ("--snapshot") + 1]);
         juce::JUCEApplicationBase::createInstance = &createSnapshotApp;
-        return juce::JUCEApplicationBase::main (argc, (const char**) argv);
+        return st::runTestApp (argc, argv);
     }
     return runTests();
 }
