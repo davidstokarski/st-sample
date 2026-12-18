@@ -232,7 +232,7 @@ void StSampleEditor::showSampleMenu (int pad, int layer, juce::Component& target
         m.addSeparator();
         m.addItem ("Play layer", [this, pad, layer] { proc.auditionPad (pad, 0.85f, layer); });
         if (! sources::isFactory (l.source))
-            m.addItem ("Show in Finder", juce::File (l.source).existsAsFile(), false, [src = l.source] { juce::File (src).revealToUser(); });
+            m.addItem (st::platform::kShowInFileBrowser, juce::File (l.source).existsAsFile(), false, [src = l.source] { juce::File (src).revealToUser(); });
         m.addItem ("Clear layer", [this, pad, layer] { proc.getKit().clearLayer (pad, layer); });
     }
     st::showMenu (m, &target, nullptr, ! dynamic_cast<SampleSelector*> (&target));

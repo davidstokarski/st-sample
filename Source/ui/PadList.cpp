@@ -7,7 +7,7 @@ PadList::PadList (Services& s) : services (s), proc (s.getProcessor())
 {
     for (int p = 0; p < kNumPads; ++p) seenHits[(size_t) p] = proc.getEngine().getHitCount (p);
     proc.getKit().addChangeListener (this);
-    setTooltip ("Pads: click to select, Option-click to play, double-click to rename, drag onto the keyboard to map, "
+    setTooltip (juce::String ("Pads: click to select, ") + st::platform::kAltKey + "-click to play, double-click to rename, drag onto the keyboard to map, "
                 "drop samples to load them");
 }
 
