@@ -5,10 +5,10 @@
 #include "ui/Keyboard.h"
 #include "ui/Footer.h"
 
-/** ST Sample: pads on the left (ST DC's list), the selected pad's surface on the right (waveform lanes, XY blend,
-    Level / Velocity, four layer bars), the MIDI map as a keyboard along the bottom, footer tray. The pad surface is
-    rebuilt per selection and cross-fades like ST Sat's band panel. Samples can be dropped anywhere: on a pad, a
-    lane, a corner of the XY pad, a layer bar, a key, or the window (selected pad, first free layer). */
+/** ST Sample: pads on the left, the selected pad's surface on the right (waveform lanes, XY blend, Level / Velocity,
+    four glass layer panels), the MIDI map as a keyboard along the bottom, footer strip. The pad surface is rebuilt per
+    selection and cross-fades. Samples can be dropped anywhere: on a pad, a
+    lane, a corner of the XY pad, a layer panel, a key, or the window (selected pad, first free layer). */
 class StSampleEditor : public st::EditorBase, public stsample::Services, public juce::FileDragAndDropTarget,
                        private juce::ChangeListener
 {

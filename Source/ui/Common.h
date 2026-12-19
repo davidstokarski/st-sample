@@ -41,44 +41,29 @@ inline int padFromDragDescription (const juce::var& d)
 }
 
 //==============================================================================
-/** Grey hardware button with an icon or short text (sits on a glass bar's top edge). */
-class GreyButton : public juce::Button
+/** Softly lifted tab with the headphones glyph: plays the pad or one layer. */
+class ListenButton : public juce::Button
 {
 public:
-    GreyButton (const juce::String& text, const juce::String& tooltip, std::optional<st::icons::Icon> icon = {})
-        : juce::Button (text), glyph (icon)
+    explicit ListenButton (const juce::String& tooltip) : juce::Button ("Listen")
     {
         setTooltip (tooltip);
     }
 
-    void setOnColour (juce::Colour c) { onColour = c; repaint(); }
-    void setLit (bool b) { if (lit != b) { lit = b; repaint(); } }
+    /** Size of the glyph (1 = pad header). */
+    void setGlyphScale (float s) { glyphScale = s; repaint(); }
 
     void paintButton (juce::Graphics& g, bool over, bool down) override
     {
         const auto& t = st::Theme::get();
-        auto r = getLocalBounds().toFloat().reduced (0.5f);
-        st::paint::greyButton (g, r, t.radius - 1.0f, over && isEnabled(), down);
-        const auto fg = lit ? onColour.brighter (0.3f) : (over ? t.text : t.text.withAlpha (isEnabled() ? 0.8f : 0.35f));
-        if (glyph.has_value())
-            st::icons::draw (g, *glyph, r.withTrimmedBottom (2.0f).reduced (r.getHeight() * 0.24f), fg, 1.7f);
-        else
-        {
-            g.setColour (fg);
-            g.setFont (st::fonts::semibold (juce::jlimit (10.0f, 13.0f, r.getHeight() * 0.5f)));
-            g.drawText (getButtonText(), r.withTrimmedBottom (2.0f), juce::Justification::centred, false);
-        }
-        if (lit)
-        {
-            g.setColour (onColour.withAlpha (0.9f));
-            g.fillRoundedRectangle (r.withTop (r.getBottom() - 4.5f).withHeight (2.0f).reduced (5.0f, 0.0f), 1.0f);
-        }
+        const bool hot = (over || down) && isEnabled();
+        const auto r = getLocalBounds().toFloat().reduced (0.5f);
+        st::paint::liftedTab (g, r, 6.4f, hot, down ? t.accent : juce::Colour());
+        style::drawHeadphones (g, r.getCentre().translated (0.0f, -0.8f), hot ? t.text : t.silkInkQuiet, glyphScale);
     }
 
 private:
-    std::optional<st::icons::Icon> glyph;
-    juce::Colour onColour { st::Theme::get().accent };
-    bool lit = false;
+    float glyphScale = 1.0f;
 };
 
 } // namespace stsample

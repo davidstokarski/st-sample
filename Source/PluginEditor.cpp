@@ -6,8 +6,8 @@ using namespace stsample;
 namespace
 {
     const juce::Rectangle<int> padListBounds { 12, 50, 222, 530 };
-    const juce::Rectangle<int> padViewBounds { 246, 52, 782, 528 };
-    const juce::Rectangle<int> keyboardBounds { 8, 590, 1024, 50 };
+    const juce::Rectangle<int> padViewBounds { PadView::originX, PadView::originY, PadView::width, PadView::height };
+    const juce::Rectangle<int> keyboardBounds { 8, 588, 1024, 53 };
 }
 
 StSampleEditor::StSampleEditor (StSampleProcessor& p)
@@ -19,6 +19,7 @@ StSampleEditor::StSampleEditor (StSampleProcessor& p)
 {
     notes::middleCOctave() = juce::jlimit (3, 5, (int) proc.uiState.getProperty ("middleC", notes::middleCOctave()));
     header.setProductName ("Sample");
+    header.setLogoColour (st::Theme::get().silkMark);
 
     auto& content = getContent();
     content.addAndMakeVisible (padList);
@@ -282,10 +283,6 @@ void StSampleEditor::paintBackground (juce::Graphics& g, juce::Rectangle<int> ar
         juce::Graphics bg (backdrop);
         bg.addTransform (juce::AffineTransform::scale (pixelScale));
         style::paintBackdrop (bg, full.toFloat());
-        // a faint divider between the pad list and the pad surface
-        st::paint::fadedLine (bg, { (float) padListBounds.getRight() + 5.5f, (float) padListBounds.getY() + 10.0f },
-                              { (float) padListBounds.getRight() + 5.5f, (float) padListBounds.getBottom() - 6.0f },
-                              juce::Colours::white.withAlpha (0.07f), 1.0f, 0.25f);
     }
     g.drawImage (backdrop, area.toFloat(), juce::RectanglePlacement::stretchToFit);
 }

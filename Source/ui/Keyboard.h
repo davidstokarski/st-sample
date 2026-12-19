@@ -4,8 +4,8 @@
 namespace stsample
 {
 
-/** The MIDI map as a piano: seven octaves (‹ › shift them), keys with a pad lit in the accent colour, the selected
-    pad's key brightest, keys flash when played (MIDI in or audition).
+/** The MIDI map as a piano: seven octaves (‹ › shift them), keys with a pad tinted warm white (fainter when the
+    pad is empty), the selected pad's key full, keys flash when played (MIDI in or audition).
     Click plays the key (lower on the key = louder) and selects its pad; while learning, click maps the pad. Drag a pad
     from the list onto a key to map it; drop samples on a key to load them into its pad (or into a free pad mapped
     to that key). Right-click a key: map the selected pad there. */
@@ -54,6 +54,7 @@ private:
     static bool isBlack (int note) noexcept;
     int keyAt (juce::Point<float>) const;
     int arrowAt (juce::Point<float>) const;
+    void repaintKey (int note);
     void shift (int octavesDelta);
     void startNote (int note, float y);
     void stopNote();

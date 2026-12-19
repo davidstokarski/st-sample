@@ -20,7 +20,7 @@ bool Keyboard::isBlack (int note) noexcept
 
 juce::Rectangle<float> Keyboard::keysArea() const
 {
-    return getLocalBounds().toFloat().reduced ((float) arrowWidth + 4.0f, 0.0f);
+    return getLocalBounds().toFloat().reduced ((float) arrowWidth + 4.0f, 0.0f).withTrimmedTop (0.8f).translated (0.4f, 0.0f);
 }
 
 juce::Rectangle<float> Keyboard::keyBounds (int note) const
@@ -32,8 +32,8 @@ juce::Rectangle<float> Keyboard::keyBounds (int note) const
     const int oct = rel / 12, k = rel % 12;
     const float x = a.getX() + ((float) (oct * 7 + whiteIndex[k])) * ww;
     if (! isBlack (note)) return { x, a.getY(), ww, a.getHeight() };
-    const float bw = ww * 0.62f;
-    return { x + ww - bw * 0.5f, a.getY(), bw, a.getHeight() * 0.6f };
+    const float bw = ww * 0.6f;
+    return { x + ww - bw * 0.5f, a.getY(), bw, a.getHeight() * 0.594f };
 }
 
 int Keyboard::keyAt (juce::Point<float> p) const
@@ -68,6 +68,12 @@ void Keyboard::showNote (int note)
     while (note >= lowest + octaves * 12 && lowest + octaves * 12 < 128) shift (1);
 }
 
+void Keyboard::repaintKey (int note)
+{
+    if (note >= lowest && note < juce::jmin (128, lowest + octaves * 12))
+        repaint (keyBounds (note).expanded (1.0f).getSmallestIntegerContainer());
+}
+
 void Keyboard::tick (double dt)
 {
     bool changed = false;
@@ -78,18 +84,18 @@ void Keyboard::tick (double dt)
         {
             seenHits[(size_t) p] = h;
             flash[(size_t) proc.getPadNote (p)] = 1.0f;
-            changed = true;
+            repaintKey (proc.getPadNote (p));
         }
     }
     for (int n = 0; n < 128; ++n)
     {
         const bool d = proc.getEngine().isNoteDown (n) || n == playingKey;
-        if (d != down[(size_t) n]) { down[(size_t) n] = d; changed = true; }
+        if (d != down[(size_t) n]) { down[(size_t) n] = d; repaintKey (n); }
         auto& f = flash[(size_t) n];
-        if (f > 0.0f) { f = juce::jmax (0.0f, f - (float) dt * 4.0f); changed = true; }
+        if (f > 0.0f) { f = juce::jmax (0.0f, f - (float) dt * 4.0f); repaintKey (n); }
     }
     juce::int64 sig = services.getSelectedPad();
-    for (int p = 0; p < kNumPads; ++p) sig = sig * 131 + proc.getPadNote (p);
+    for (int p = 0; p < kNumPads; ++p) sig = sig * 257 + proc.getPadNote (p) * 2 + (proc.getKit().isPadEmpty (p) ? 1 : 0);
     if (sig != mapSignature) { mapSignature = sig; changed = true; }
     if (changed) repaint();
 }
@@ -97,75 +103,74 @@ void Keyboard::tick (double dt)
 void Keyboard::paint (juce::Graphics& g)
 {
     const auto& t = st::Theme::get();
+    const auto white = juce::Colours::white;
     const int selectedNote = proc.getPadNote (services.getSelectedPad());
+    const int end = juce::jmin (128, lowest + octaves * 12);
     std::array<int, 128> padOn;
     padOn.fill (-1);
     for (int p = kNumPads - 1; p >= 0; --p)
         padOn[(size_t) proc.getPadNote (p)] = p;
 
-    // arrows
+    const auto area = keysArea();
     for (int side : { -1, 1 })
     {
-        auto a = side < 0 ? getLocalBounds().toFloat().removeFromLeft ((float) arrowWidth)
-                          : getLocalBounds().toFloat().removeFromRight ((float) arrowWidth);
         const bool can = side < 0 ? lowest > 0 : lowest + octaves * 12 < 128;
+        const juce::Point<float> c (side < 0 ? 8.0f : (float) getWidth() - 8.0f, area.getCentreY());
         st::icons::draw (g, side < 0 ? st::icons::Icon::chevronLeft : st::icons::Icon::chevronRight,
-                         a.withSizeKeepingCentre (12.0f, 12.0f),
-                         t.text.withAlpha (! can ? 0.15f : (hoverArrow == side ? 0.9f : 0.45f)), 1.6f);
+                         juce::Rectangle<float> (13.0f, 13.0f).withCentre (c),
+                         ! can ? t.textDim.withAlpha (0.25f) : (hoverArrow == side ? t.text : t.textDim), 1.6f);
     }
 
-    const auto area = keysArea();
-    g.setColour (juce::Colours::black.withAlpha (0.45f));
-    g.fillRoundedRectangle (area.expanded (1.0f, 1.0f), 5.0f);
+    // a key: square at the top, soft at the bottom
+    auto keyPath = [] (juce::Rectangle<float> r, float c)
+    {
+        juce::Path p;
+        p.startNewSubPath (r.getTopLeft());
+        p.lineTo (r.getTopRight());
+        p.lineTo (r.getRight(), r.getBottom() - c);  p.quadraticTo (r.getBottomRight(), { r.getRight() - c, r.getBottom() });
+        p.lineTo (r.getX() + c, r.getBottom());      p.quadraticTo (r.getBottomLeft(), { r.getX(), r.getBottom() - c });
+        p.closeSubPath();
+        return p;
+    };
+    const juce::Colour whiteKey (0xff222126), blackKey (0xff121115), blackBase (0xff141317), gap (0xff0c0b0e);
 
     auto drawKey = [&] (int n)
     {
         const auto k = keyBounds (n);
+        if (! g.clipRegionIntersects (k.expanded (1.0f).getSmallestIntegerContainer())) return;
         const bool black = isBlack (n);
         const int p = padOn[(size_t) n];
-        const bool mapped = p >= 0, sel = n == selectedNote, isDown = down[(size_t) n];
-        const float f = flash[(size_t) n];
-        auto r = black ? k : k.reduced (0.5f, 0.0f);
+        const bool mapped = p >= 0, sel = n == selectedNote;
+        const auto path = keyPath (black ? k : k.reduced (0.6f, 0.0f), black ? 3.2f : 4.0f);
 
-        juce::Colour top = black ? juce::Colour (0xff17151c) : t.knobLight.withAlpha (0.20f);
-        juce::Colour bottom = black ? juce::Colour (0xff0c0b10) : t.knobLight.withAlpha (0.13f);
-        if (mapped)
+        auto fill = black ? blackKey : whiteKey;
+        if (sel) fill = t.accent;
+        else if (mapped)
         {
-            const float amt = sel ? 0.8f : 0.34f;
-            top = top.interpolatedWith (t.accent, amt);
-            bottom = bottom.interpolatedWith (t.accent.darker (0.3f), amt);
+            const bool loaded = ! proc.getKit().isPadEmpty (p);
+            fill = black ? (loaded ? style::tinted (t.accent, 0.42f) : blackBase.interpolatedWith (t.accent, 0.18f))
+                         : style::tinted (t.accent, loaded ? 0.32f : 0.16f);
         }
-        if (n == hoverKey || n == dropKey) { top = top.brighter (0.25f); bottom = bottom.brighter (0.2f); }
-        if (isDown || f > 0.0f)
-        {
-            const float a = isDown ? 0.7f : 0.6f * f;
-            top = top.interpolatedWith (t.accent2, a);
-            bottom = bottom.interpolatedWith (t.accent2.darker (0.2f), a);
-        }
-        g.setGradientFill (juce::ColourGradient (top, 0.0f, r.getY(), bottom, 0.0f, r.getBottom(), false));
-        g.fillRoundedRectangle (r, black ? 2.0f : 3.0f);
-        if (black)
-        {
-            g.setColour (juce::Colours::white.withAlpha (0.10f));
-            g.fillRect (r.reduced (2.0f, 0.0f).withHeight (1.0f).translated (0.0f, r.getHeight() - 3.0f));
-        }
-        if (n == dropKey)
-        {
-            g.setColour (t.accent2);
-            g.drawRoundedRectangle (r.reduced (0.75f), 3.0f, 1.5f);
-        }
+        if (n == hoverKey || n == dropKey) fill = fill.interpolatedWith (white, sel ? 0.25f : 0.1f);
+        if (const float lit = down[(size_t) n] ? 0.75f : 0.65f * flash[(size_t) n]; lit > 0.0f)
+            fill = sel ? fill.interpolatedWith (white, 0.75f * lit) : fill.interpolatedWith (t.accent, lit);
 
-        // labels: C of every octave, and the mapped pad's initial on its key
+        g.setColour (fill);
+        g.fillPath (path);
+        if (black)            { g.setColour (gap); g.strokePath (path, juce::PathStrokeType (0.96f)); }
+        else if (! mapped)    { g.setColour (white.withAlpha (0.07f)); g.strokePath (path, juce::PathStrokeType (0.8f)); }
+        if (n == dropKey)     { g.setColour (t.accent); g.strokePath (path, juce::PathStrokeType (1.4f)); }
+
         if (! black && n % 12 == 0)
-        {
-            g.setFont (st::fonts::medium (9.5f));
-            g.setColour (mapped ? t.text.withAlpha (0.9f) : t.textDim.withAlpha (0.6f));
-            g.drawText (notes::name (n), r.withTrimmedTop (r.getHeight() - 15.0f), juce::Justification::centred, false);
-        }
+            style::drawText (g, notes::name (n), k.getCentreX(), area.getY() + 44.8f, st::fonts::semibold (10.2f),
+                             fill.getPerceivedBrightness() > 0.55f ? style::tinted (t.accent, 0.0f) : mapped ? t.text : t.textFaint,
+                             style::Anchor::centre);
     };
 
-    for (int n = lowest; n < juce::jmin (128, lowest + octaves * 12); ++n) if (! isBlack (n)) drawKey (n);
-    for (int n = lowest; n < juce::jmin (128, lowest + octaves * 12); ++n) if (isBlack (n)) drawKey (n);
+    for (int n = lowest; n < end; ++n) if (! isBlack (n)) drawKey (n);
+    for (int n = lowest; n < end; ++n) if (isBlack (n)) drawKey (n);
+    g.setColour (juce::Colours::black.withAlpha (0.5f));
+    g.fillRect (area.getX(), area.getY() - 0.8f, area.getWidth(), 1.0f);
 
     // hovered key: its note and pad
     const int info = dropKey >= 0 ? dropKey : hoverKey;
@@ -174,14 +179,12 @@ void Keyboard::paint (juce::Graphics& g)
         const int p = padOn[(size_t) info];
         auto txt = notes::name (info);
         if (p >= 0) txt << "  " << proc.getKit().getPadName (p);
-        g.setFont (st::fonts::medium (11.0f));
-        const float w = st::fonts::stringWidth (g.getCurrentFont(), txt) + 14.0f;
-        const auto k = keyBounds (info);
-        auto box = juce::Rectangle<float> (w, 18.0f).withCentre ({ juce::jlimit (area.getX() + w * 0.5f, area.getRight() - w * 0.5f, k.getCentreX()), area.getY() + 11.0f });
-        g.setColour (t.bg1.withAlpha (0.94f));
-        g.fillRoundedRectangle (box, 4.0f);
-        g.setColour (t.text);
-        g.drawText (txt, box, juce::Justification::centred, false);
+        const auto font = st::fonts::semibold (11.6f);
+        const float w = st::fonts::stringWidth (font, txt) + 16.0f;
+        const auto box = juce::Rectangle<float> (w, 19.0f).withCentre ({ juce::jlimit (area.getX() + w * 0.5f, area.getRight() - w * 0.5f, keyBounds (info).getCentreX()),
+                                                                         area.getY() + 11.5f });
+        st::paint::liftedTab (g, box, 6.4f, false);
+        style::drawText (g, txt, box.getCentreX(), box.getCentreY() + 3.9f, font, t.text, style::Anchor::centre);
     }
 }
 

@@ -25,7 +25,7 @@ On Windows (64-bit, VST3), extract the zip and run `Install.cmd`, or copy `ST Sa
   so they never click), **phase invert**, **listen** (plays that layer on its own).
 - Per pad: **Level** with **Pan** on its rim, **Velocity floor**, **One-shot / Gate** triggering, **choke groups**
   (closed hat chokes the open hat), mute, solo, rename, copy / paste.
-- **Load samples anywhere**: drop files on a pad, a waveform lane, a corner of the XY pad, a layer bar, a key, or the
+- **Load samples anywhere**: drop files on a pad, a waveform lane, a corner of the XY pad, a layer panel, a key, or the
   window; or click to browse. **‹ ›** on a sample (or the mouse wheel) steps through the files in its folder and plays
   each one, so auditioning a folder of snares is quick. WAV, AIFF, FLAC, MP3, Ogg (and M4A, CAF on the Mac).
 - **19 built-in sounds** (kicks, snares, clap, rim, hats, toms, cymbals, shaker, cowbell), synthesised, plus three

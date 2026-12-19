@@ -3,6 +3,8 @@
 namespace stsample
 {
 
+namespace { constexpr float midiX = 275.2f, playingX = 384.0f, baseline = 24.8f; }
+
 FooterBar::FooterBar (StSampleProcessor& p)
     : proc (p),
       voices (p.param (ids::polyphony), &p.undoManager),
@@ -58,42 +60,29 @@ void FooterBar::timerCallback()
 void FooterBar::paint (juce::Graphics& g)
 {
     const auto& t = st::Theme::get();
-    auto r = getLocalBounds().toFloat();
-    style::paintTray (g, r);
-    for (float x : dividers)
-        st::paint::fadedLine (g, { x + 0.5f, r.getY() + 6.0f }, { x + 0.5f, r.getBottom() - 6.0f }, juce::Colours::white.withAlpha (0.10f), 1.0f, 0.5f);
+    style::paintFooter (g, getLocalBounds().toFloat());
+    for (float x : { 142.4f, 252.8f, 918.4f })
+        st::paint::fadedLine (g, { x, 11.0f }, { x, 30.0f }, juce::Colours::white.withAlpha (0.08f), 0.8f, 0.12f);
 
-    auto a = midiArea.toFloat();
-    g.setFont (st::fonts::medium (13.0f));
-    auto pair = [&] (const juce::String& label, const juce::String& value, float width)
+    auto pair = [&] (float x, const juce::String& label, const juce::String& value)
     {
-        auto cell = a.removeFromLeft (width);
-        g.setColour (t.textDim.withAlpha (0.7f));
-        const float w = st::fonts::stringWidth (g.getCurrentFont(), label);
-        g.drawText (label, cell.removeFromLeft (w), juce::Justification::centredLeft, false);
-        g.setColour (t.text.withAlpha (0.9f));
-        g.drawText (value, cell, juce::Justification::centredLeft, false);
+        const auto font = st::fonts::medium (14.0f);
+        style::drawText (g, label, x, baseline, font, t.textFaint);
+        style::drawText (g, value, x + st::fonts::stringWidth (font, label) + 5.6f, baseline, st::fonts::semibold (14.0f), t.text);
     };
     const int n = proc.getLastNote();
-    pair ("MIDI  ", n < 0 ? juce::String (juce::CharPointer_UTF8 ("\xe2\x80\x94"))
-                          : notes::name (n) + juce::String (juce::CharPointer_UTF8 ("  \xc2\xb7  ")) + juce::String (proc.getLastVelocity()), 150.0f);
-    pair ("Playing  ", juce::String (juce::jmax (0, shownVoices)), 110.0f);
+    pair (midiX, "MIDI", n < 0 ? juce::String (juce::CharPointer_UTF8 ("\xe2\x80\x94"))
+                               : notes::name (n) + juce::String (juce::CharPointer_UTF8 (" \xc2\xb7 ")) + juce::String (proc.getLastVelocity()));
+    pair (playingX, "Playing", juce::String (juce::jmax (0, shownVoices)));
 }
 
 void FooterBar::resized()
 {
-    auto r = getLocalBounds().reduced (24, 0);
-    dividers.clear();
-    auto divide = [this, &r] { dividers.push_back ((float) r.getX() + 10.0f); r.removeFromLeft (20); };
-
-    noteNames.setBounds (r.removeFromLeft (128));
-    divide();
-    voices.setBounds (r.removeFromLeft (110));
-    divide();
-    midiArea = r.removeFromLeft (270);
-
-    output.setBounds (r.removeFromRight (96));
-    dividers.push_back ((float) output.getX() - 12.0f);
+    const int h = getHeight();
+    noteNames.setBounds (27, 0, 109, h);
+    voices.setBounds (152, 0, 98, h);
+    midiArea = { 270, 0, 250, h };
+    output.setBounds (924, 0, 94, h);
 }
 
 } // namespace stsample

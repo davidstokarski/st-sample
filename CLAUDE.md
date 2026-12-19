@@ -5,7 +5,7 @@ ST Sample is a drum sampler instrument (16 pads, 4 layers per pad, XY blend). It
 
 - `../st-shell/CLAUDE.md` — non-negotiables (design, real-time safety, native menus, verification)
 - `../st-shell/docs/DESIGN.md`, `../st-shell/docs/ARCHITECTURE.md`, `../st-shell/docs/EXAMPLES.md`
-- `../st-sat` is the reference plugin; `../st-dc` for the list sidebar, `../st-split` for glass bars and the tray.
+- `../st-sat` is the reference plugin; `../st-dc` for the list sidebar, `../st-split` for glass panels.
 
 Plugin-specific notes:
 
@@ -23,9 +23,15 @@ Plugin-specific notes:
   when a voice starts and copies `shared_ptr`s; it never frees sample memory. Offline-testable.
 - Built-in sounds: `Source/dsp/FactorySounds.cpp` (deterministic synthesis). Factory kits: `Source/FactoryKits.cpp`
   (presets with a `KIT` child; index 1 "ST Kit" is what a new instance loads, "Init" is the empty kit).
-- UI: `Source/ui/PadList` (pads), `PadView` (selected pad: header, `WaveDisplay`, `XYPad`, Level / Velocity,
-  `LayerPanel` x4; rebuilt per selection and cross-faded), `Keyboard` (MIDI map), `Footer`, `Style` (ink-violet
-  theme, layer colours coral / gold / teal / sky). Components talk to the editor through `Services` (`ui/Common.h`).
+- UI: `Source/ui/PadList` (pads), `PadView` (selected pad: header, `WaveDisplay`, `XYPad`, Level / Velocity dials,
+  `LayerPanel` x4; rebuilt per selection and cross-faded), `Keyboard` (MIDI map), `Footer`, `Style`. Components talk to
+  the editor through `Services` (`ui/Common.h`).
+- Look: the shell's silk style (`Theme::Style::silk`, set in `style::applyTheme`) on the graphite shared with ST EQ /
+  ST Sat. One warm white accent for the selection, the pad's dials and the keys; the layer colours (A orange, B purple,
+  C blue, D green, `layerColour`) only for things of that layer; red only for missing files. `Style` holds the fixed
+  positions (`style::layout`), the backdrop (gradient, header strip and the glass of the four layer panels, rendered once
+  per pixel scale) and `drawText` (text by baseline). Tabs are `st::paint::liftedTab`; their edge is 1 px inside the
+  component. `PadDial` is the shell's dial knob with our own ring of 41 ticks (Pan) around Level.
 - Verify: `StSamplePluginTests` (engine, loading, undo, state, A/B, presets, block sizes, CPU),
   `StSamplePluginTests --snapshot <dir>` (look at the PNGs), `auval -v aumu Stsm StAu`.
   Website videos: `StSamplePluginTests --usecases <dir> [scene ...]` (`tests/UseCases.cpp`, on the shell's

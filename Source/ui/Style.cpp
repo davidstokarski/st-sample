@@ -3,10 +3,16 @@
 namespace stsample::style
 {
 
+namespace
+{
+    const juce::Colour panelDark { 0xff1c1b20 };
+}
+
 void applyTheme()
 {
     // The same graphite as ST EQ / ST Sat; warm white accent so the four layer colours are the only hues.
     auto& t = st::Theme::get();
+    t.style = st::Theme::Style::silk;
     t.bg0 = juce::Colour (0xff111013);
     t.bg1 = juce::Colour (0xff18171b);
     t.bg2 = juce::Colour (0xff1f1e23);
@@ -26,93 +32,120 @@ void applyTheme()
     t.curve = juce::Colour (0xfff5f1ec);
 }
 
+juce::Colour emptyInk() { return juce::Colour (0xff77757f); }
+
+juce::Colour tinted (juce::Colour c, float amount) { return panelDark.interpolatedWith (c, amount); }
+
+juce::Path softRect (juce::Rectangle<float> r, float c)
+{
+    const float x = r.getX(), y = r.getY(), x1 = r.getRight(), y1 = r.getBottom();
+    juce::Path p;
+    p.startNewSubPath (x + c, y);
+    p.lineTo (x1 - c, y);   p.quadraticTo (x1, y, x1, y + c);
+    p.lineTo (x1, y1 - c);  p.quadraticTo (x1, y1, x1 - c, y1);
+    p.lineTo (x + c, y1);   p.quadraticTo (x, y1, x, y1 - c);
+    p.lineTo (x, y + c);    p.quadraticTo (x, y, x + c, y);
+    p.closeSubPath();
+    return p;
+}
+
 void paintBackdrop (juce::Graphics& g, juce::Rectangle<float> r)
 {
-    const auto& t = st::Theme::get();
-    juce::ColourGradient base (t.displayTop, r.getCentreX(), r.getY(), t.bg0, r.getCentreX(), r.getBottom(), false);
-    base.addColour (0.42, t.displayTop.interpolatedWith (t.bg0, 0.55f));
-    base.addColour (0.78, t.bg1.interpolatedWith (t.bg0, 0.5f));
+    const auto white = juce::Colours::white;
+    constexpr float top = layout::headerBottom, bottom = 649.6f;
+    juce::ColourGradient base (juce::Colour (0xff26242b), 0.0f, top, juce::Colour (0xff0f0e11), 0.0f, bottom, false);
+    base.addColour (0.42, juce::Colour (0xff18171b));
+    base.addColour (0.75, juce::Colour (0xff111013));
     g.setGradientFill (base);
     g.fillRect (r);
 
-    auto pool = [&] (juce::Point<float> c, float radius, juce::Colour col, float alpha)
-    {
-        juce::ColourGradient rg (col.withAlpha (alpha), c.x, c.y, col.withAlpha (0.0f), c.x + radius, c.y, true);
-        g.setGradientFill (rg);
-        g.fillRect (r);
-    };
-    pool ({ r.getCentreX() + r.getWidth() * 0.1f, r.getY() - r.getHeight() * 0.12f }, r.getWidth() * 0.62f, t.displayGlow, 0.5f);
-    pool ({ r.getX() + r.getWidth() * 0.08f, r.getY() + r.getHeight() * 0.55f }, r.getWidth() * 0.3f, t.accent, 0.045f);
-    pool ({ r.getRight() - r.getWidth() * 0.12f, r.getY() + r.getHeight() * 0.38f }, r.getWidth() * 0.32f, t.accent2, 0.04f);
+    g.setGradientFill (juce::ColourGradient (juce::Colour (0xff1b1a1e), 0.0f, 0.0f, juce::Colour (0xff161518), 0.0f, top, false));
+    g.fillRect (r.withHeight (top));
+    g.setColour (white.withAlpha (0.06f));
+    g.fillRect (r.getX(), top, r.getWidth(), 0.8f);
 
-    juce::ColourGradient vignette (juce::Colours::transparentBlack, r.getCentreX(), r.getY() + r.getHeight() * 0.42f,
-                                   juce::Colours::black.withAlpha (0.42f), r.getX() - r.getWidth() * 0.05f, r.getY() + r.getHeight() * 0.42f, true);
-    g.setGradientFill (vignette);
+    st::paint::fadedLine (g, { 239.2f, 64.0f }, { 239.2f, 552.0f }, white.withAlpha (0.05f), 0.8f, 0.06f);
+
+    for (int l = 0; l < kNumLayers; ++l)
+        paintGlassPanel (g, layout::layerPanel (l));
+}
+
+void paintFooter (juce::Graphics& g, juce::Rectangle<float> r)
+{
+    g.setColour (juce::Colour (0xff161518));
     g.fillRect (r);
+    g.setColour (juce::Colours::white.withAlpha (0.07f));
+    g.fillRect (r.withHeight (0.8f));
 }
 
-void paintTray (juce::Graphics& g, juce::Rectangle<float> r)
+void paintGlassPanel (juce::Graphics& g, juce::Rectangle<float> box)
 {
-    const auto& t = st::Theme::get();
-    juce::Path bar;
-    bar.addRoundedRectangle (r.getX() + 6.0f, r.getY(), r.getWidth() - 12.0f, r.getHeight() + 20.0f, 16.0f, 16.0f, true, true, false, false);
-    g.setGradientFill (juce::ColourGradient (t.bg2.withAlpha (0.92f), 0.0f, r.getY(), t.bg0.withAlpha (0.96f), 0.0f, r.getBottom(), false));
-    g.fillPath (bar);
-    st::paint::fadedLine (g, { r.getX() + 24.0f, r.getY() + 0.5f }, { r.getRight() - 24.0f, r.getY() + 0.5f },
-                          juce::Colours::white.withAlpha (0.10f), 1.0f, 0.18f);
-}
+    const auto outline = softRect (box, layout::panelRadius);
+    juce::DropShadow (juce::Colours::black.withAlpha (0.24f), 19, { 0, 6 }).drawForPath (g, outline);
+    g.setColour (juce::Colour (0xff0c0b0e).withAlpha (0.45f));
+    g.fillPath (outline);
+    g.setColour (juce::Colour (0xff151418).withAlpha (0.75f));
+    g.fillPath (outline);
 
-void paintGlassBar (juce::Graphics& g, juce::Rectangle<float> box, juce::Colour edge)
-{
-    const auto& t = st::Theme::get();
-    g.setColour (juce::Colours::black.withAlpha (0.35f));
-    g.fillRoundedRectangle (box.translated (0.0f, 3.0f).expanded (2.0f), 9.0f);
-    g.setColour (t.glassPanel);
-    g.fillRoundedRectangle (box, 8.0f);
-    g.setColour (juce::Colours::white.withAlpha (0.035f));
-    g.drawRoundedRectangle (box.reduced (0.5f), 8.0f, 1.0f);
+    juce::ColourGradient smoke (juce::Colour (0xff3a3840).withAlpha (0.42f), 0.0f, box.getY(),
+                                juce::Colour (0xff131216).withAlpha (0.74f), 0.0f, box.getBottom(), false);
+    smoke.addColour (0.45, juce::Colour (0xff1d1c21).withAlpha (0.62f));
+    g.setGradientFill (smoke);
+    g.fillPath (outline);
 
-    const auto light = edge.isTransparent() ? juce::Colours::white.withAlpha (0.13f) : edge.withAlpha (0.55f);
-    juce::ColourGradient top (light.withAlpha (0.0f), box.getX(), 0.0f, light.withAlpha (0.0f), box.getRight(), 0.0f, false);
-    top.addColour (0.25, light);
-    top.addColour (0.75, light);
-    g.setGradientFill (top);
-    g.fillRect (box.getX() + 8.0f, box.getY() + 0.5f, box.getWidth() - 16.0f, 1.0f);
+    juce::ColourGradient edge (juce::Colours::white.withAlpha (0.26f), 0.0f, box.getY(), juce::Colours::white.withAlpha (0.12f), 0.0f, box.getBottom(), false);
+    edge.addColour (0.3, juce::Colours::white.withAlpha (0.11f));
+    g.setGradientFill (edge);
+    g.strokePath (outline, juce::PathStrokeType (0.88f));
 }
 
 void paintWell (juce::Graphics& g, juce::Rectangle<float> box, float radius, juce::Colour tint)
 {
-    const auto& t = st::Theme::get();
-    auto fill = t.bg0.withAlpha (0.62f);
-    if (! tint.isTransparent()) fill = fill.interpolatedWith (tint, 0.05f);
+    auto fill = st::Theme::get().silkWell.withAlpha (0.5f);
+    if (! tint.isTransparent()) fill = fill.interpolatedWith (tint.withAlpha (0.5f), 0.02f);
     g.setColour (fill);
     g.fillRoundedRectangle (box, radius);
-
-    // inner shadow from the top edge, kept inside the well
-    g.saveState();
-    juce::Path clip;
-    clip.addRoundedRectangle (box, radius);
-    g.reduceClipRegion (clip);
-    g.setGradientFill (juce::ColourGradient (juce::Colours::black.withAlpha (0.35f), 0.0f, box.getY(),
-                                             juce::Colours::transparentBlack, 0.0f, box.getY() + 10.0f, false));
-    g.fillRect (box.withHeight (10.0f));
-    g.restoreState();
-
-    g.setColour (juce::Colours::white.withAlpha (0.045f));
-    g.drawRoundedRectangle (box.reduced (0.5f), radius, 1.0f);
+    g.setColour (juce::Colours::white.withAlpha (0.075f));
+    g.drawRoundedRectangle (box.reduced (0.4f), radius - 0.4f, 0.8f);
 }
 
-void paintLayerBadge (juce::Graphics& g, juce::Rectangle<float> box, int layer, bool dim)
+void drawText (juce::Graphics& g, const juce::String& text, float x, float baseline, const juce::Font& font, juce::Colour c,
+               Anchor anchor, float maxWidth)
 {
-    const auto c = layerColour (layer);
-    const float rad = box.getHeight() * 0.3f;
-    g.setColour (c.withAlpha (dim ? 0.12f : 0.2f));
-    g.fillRoundedRectangle (box, rad);
-    g.setColour (c.withAlpha (dim ? 0.35f : 0.8f));
-    g.drawRoundedRectangle (box.reduced (0.5f), rad, 1.0f);
-    g.setColour (dim ? c.withAlpha (0.5f) : c.brighter (0.25f));
-    g.setFont (st::fonts::bold (box.getHeight() * 0.62f));
-    g.drawText (layerLetter (layer), box, juce::Justification::centred, false);
+    if (text.isEmpty()) return;
+    juce::GlyphArrangement line;
+    if (maxWidth > 0.0f) line.addCurtailedLineOfText (font, text, 0.0f, 0.0f, maxWidth, true);
+    else                 line.addLineOfText (font, text, 0.0f, 0.0f);
+    if (anchor != Anchor::left)
+        x -= line.getBoundingBox (0, -1, true).getWidth() * (anchor == Anchor::centre ? 0.5f : 1.0f);
+    g.setColour (c);
+    line.draw (g, juce::AffineTransform::translation (x, baseline));
+}
+
+void drawHeadphones (juce::Graphics& g, juce::Point<float> c, juce::Colour col, float scale)
+{
+    const float u = 0.8f * scale;
+    const auto place = juce::AffineTransform::scale (u).translated (c.x, c.y);
+    juce::Path band, cups;
+    band.startNewSubPath (-6.5f, 2.0f);
+    band.lineTo (-6.5f, 0.0f);
+    band.addCentredArc (0.0f, 0.0f, 6.5f, 6.5f, 0.0f, -juce::MathConstants<float>::halfPi, juce::MathConstants<float>::halfPi);
+    band.lineTo (6.5f, 2.0f);
+    cups.addRoundedRectangle (-7.5f, 0.5f, 4.0f, 6.0f, 1.8f);
+    cups.addRoundedRectangle (3.5f, 0.5f, 4.0f, 6.0f, 1.8f);
+    g.setColour (col);
+    g.strokePath (band, juce::PathStrokeType (1.5f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded), place);
+    g.fillPath (cups, place);
+}
+
+void drawPhase (juce::Graphics& g, juce::Point<float> c, juce::Colour col)
+{
+    juce::Path p;
+    p.addEllipse (juce::Rectangle<float> (7.36f, 7.36f).withCentre (c));
+    p.startNewSubPath (c.translated (-4.4f, 4.4f));
+    p.lineTo (c.translated (4.4f, -4.4f));
+    g.setColour (col);
+    g.strokePath (p, juce::PathStrokeType (1.2f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
 }
 
 } // namespace stsample::style

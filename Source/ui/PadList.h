@@ -4,8 +4,8 @@
 namespace stsample
 {
 
-/** The 16 pads, one row each (ST DC's drum-part list style): hit light, mapped note, name, layer dots,
-    mute / solo tags. Click selects (and auditions with Option), double-click renames, right-click opens the pad
+/** The 16 pads, one row each: hit light, mapped note, name, four dashes for the layers that hold a sample, mute / solo
+    tags. The selected row is a softly lifted pill. Click selects (and auditions with Option), double-click renames, right-click opens the pad
     menu, drag a row onto the keyboard to map it, drop audio files on a row to load them into that pad. */
 class PadList : public juce::Component, public juce::FileDragAndDropTarget, public juce::SettableTooltipClient,
                 private juce::ChangeListener

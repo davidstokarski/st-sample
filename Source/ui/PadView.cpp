@@ -19,13 +19,11 @@ void NotePill::setNote (int n)
 void NotePill::paint (juce::Graphics& g)
 {
     const auto& t = st::Theme::get();
-    auto r = getLocalBounds().toFloat().reduced (0.5f);
-    st::paint::greyButton (g, r, t.radius - 1.0f, isMouseOver() || dragging, false);
-    auto face = r.withTrimmedBottom (2.0f);
-    st::icons::draw (g, st::icons::Icon::chevronDown, face.removeFromRight (18.0f).withSizeKeepingCentre (9.0f, 9.0f), t.text.withAlpha (0.6f), 1.6f);
-    g.setColour (t.text);
-    g.setFont (st::fonts::semibold (13.0f));
-    g.drawText (notes::name (proc.getPadNote (pad)), face.withTrimmedLeft (6.0f), juce::Justification::centred, false);
+    const bool hot = isMouseOver() || dragging;
+    const float mid = (float) getHeight() * 0.5f, w = (float) getWidth();
+    st::paint::liftedTab (g, getLocalBounds().toFloat().reduced (0.5f), 6.4f, hot);
+    style::drawText (g, notes::name (proc.getPadNote (pad)), w * 0.5f - 6.4f, mid + 4.2f, st::fonts::semibold (13.35f), t.text, style::Anchor::centre);
+    st::paint::menuArrow (g, { w - 15.4f, mid + 0.1f }, hot ? t.text : t.textDim, 7.2f);
 }
 
 void NotePill::mouseDown (const juce::MouseEvent& e)
@@ -97,6 +95,98 @@ void NotePill::mouseWheelMove (const juce::MouseEvent&, const juce::MouseWheelDe
 }
 
 //==============================================================================
+void TabMenu::paint (juce::Graphics& g)
+{
+    const auto& t = st::Theme::get();
+    const bool hot = isMouseOver() && isEnabled();
+    const float mid = (float) getHeight() * 0.5f, w = (float) getWidth();
+    st::paint::liftedTab (g, getLocalBounds().toFloat().reduced (0.5f), 6.4f, hot);
+    style::drawText (g, getParameter().getCurrentValueAsText(), 12.2f, mid + 4.1f, st::fonts::semibold (13.05f), t.text, style::Anchor::left, w - 36.0f);
+    st::paint::menuArrow (g, { w - 15.4f, mid + 0.1f }, hot ? t.text : t.textDim, 7.2f);
+}
+
+//==============================================================================
+namespace
+{
+    constexpr float dialFace = 0.6f, dialWell = 0.8133f;                              // of the dial's radius (st::Knob, ticks)
+    constexpr float dialTravel = 140.0f * juce::MathConstants<float>::pi / 180.0f;
+}
+
+PadDial::PadDial (juce::RangedAudioParameter& p, juce::UndoManager* um, const juce::String& text, float faceRadius)
+    : st::Knob (p, um, text), caption (text)
+{
+    setLook (Look::dial);
+    setRimStyle (RimStyle::ticks);
+    setSize (Size::medium);
+    setCentreReadout (true);
+    setDialSize (2.0f * faceRadius / dialFace);
+}
+
+void PadDial::setRing (juce::RangedAudioParameter& p, const juce::String& text)
+{
+    ring = &p;
+    ringCaption = text;
+    setRimParameter (&p, text);
+}
+
+void PadDial::paint (juce::Graphics& g)
+{
+    const auto& t = st::Theme::get();
+    const auto dial = getDialBounds();
+    const auto c = dial.getCentre();
+    const float R = dial.getWidth() * 0.5f, face = R * dialFace;
+    auto circle = [c] (float r) { return juce::Rectangle<float> (2.0f * r, 2.0f * r).withCentre (c); };
+
+    if (ring != nullptr)
+    {
+        const bool hot = isEnabled() && isRimActive();
+        g.setColour (t.silkWell.withAlpha (0.8f));
+        g.fillEllipse (circle (R * dialWell));
+        g.setColour (juce::Colours::white.withAlpha (hot ? 0.18f : 0.1f));
+        g.drawEllipse (circle (R * dialWell), 0.8f);
+
+        auto radial = [c] (juce::Path& p, float r0, float r1, float angle)
+        {
+            p.startNewSubPath (c.getPointOnCircumference (r0, angle));
+            p.lineTo (c.getPointOnCircumference (r1, angle));
+        };
+        const float r0 = face + 2.6f;
+        juce::Path ticks, mark;
+        for (int i = 0; i <= 40; ++i)
+            radial (ticks, r0, r0 + (i == 20 ? 6.4f : i % 5 == 0 ? 5.2f : 3.2f), dialTravel * ((float) i / 20.0f - 1.0f));
+        g.setColour (hot ? t.silkTick.brighter (0.3f) : t.silkTick);
+        g.strokePath (ticks, juce::PathStrokeType (1.36f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+        radial (mark, r0, r0 + 7.2f, dialTravel * (2.0f * ring->getValue() - 1.0f));
+        g.setColour (t.silkMark);
+        g.strokePath (mark, juce::PathStrokeType (2.08f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+
+        for (int side : { -1, 1 })
+            style::drawText (g, side < 0 ? "L" : "R", c.x + 30.4f * (float) side, c.y + 41.6f, st::fonts::semibold (11.15f), hot ? t.text : t.textDim, style::Anchor::centre);
+    }
+
+    // face, value arc and number come from the shell; its caption only for the two-part one
+    juce::Path shell;
+    shell.addEllipse (circle (face));
+    shell.addPieSegment (circle (face + 0.8f), -2.47f, 2.47f, 0.0f);
+    if (ring != nullptr) shell.addRectangle (getLocalBounds().toFloat().removeFromBottom (19.0f));
+    else style::drawText (g, caption, c.x, c.y + 48.8f, st::fonts::caption (11.8f), isEnabled() ? t.silkInk : t.textFaint, style::Anchor::centre);
+    {
+        juce::Graphics::ScopedSaveState state (g);
+        g.reduceClipRegion (shell);
+        st::Knob::paint (g);
+    }
+
+    // "L 40" belongs on one line: the shell takes what follows the space for a unit. Its face again, with our text.
+    if (const auto value = ring != nullptr && isRimActive() ? ring->getCurrentValueAsText() : juce::String(); value.containsChar (' '))
+    {
+        g.setGradientFill (juce::ColourGradient (t.silkFaceTop, c.x, c.y - face, t.silkFace, c.x, c.y + face, false));
+        g.fillEllipse (circle (face * 0.76f));
+        style::drawText (g, value, c.x, c.y + 4.8f, st::fonts::semibold (16.5f), t.text, style::Anchor::centre);
+        style::drawText (g, ringCaption, c.x, c.y + 16.2f, st::fonts::medium (10.2f), t.silkInk, style::Anchor::centre);
+    }
+}
+
+//==============================================================================
 PadView::PadView (Services& s, int p)
     : services (s), proc (s.getProcessor()), pad (p), note (proc, p), wave (s, p), xy (s, p)
 {
@@ -114,11 +204,9 @@ PadView::PadView (Services& s, int p)
     };
     addAndMakeVisible (learn);
 
-    mode = std::make_unique<st::Dropdown> (proc.padParam (pad, "mode"), um);
-    mode->setGreyStyle (true);
+    mode = std::make_unique<TabMenu> (proc.padParam (pad, "mode"), um);
     mode->setTooltip ("One-shot plays the whole sample; Gate stops it (with a short fade) when the key is released");
-    choke = std::make_unique<st::Dropdown> (proc.padParam (pad, "choke"), um);
-    choke->setGreyStyle (true);
+    choke = std::make_unique<TabMenu> (proc.padParam (pad, "choke"), um);
     choke->buildMenu = [] (int current)
     {
         juce::PopupMenu m;
@@ -132,9 +220,7 @@ PadView::PadView (Services& s, int p)
     addAndMakeVisible (*choke);
 
     mute = std::make_unique<st::ToggleChip> (proc.padParam (pad, "mute"), um, "M", t.textDim);
-    solo = std::make_unique<st::ToggleChip> (proc.padParam (pad, "solo"), um, "S", t.warning);
-    mute->setGreyStyle (true);
-    solo->setGreyStyle (true);
+    solo = std::make_unique<st::ToggleChip> (proc.padParam (pad, "solo"), um, "S", t.accent);
     mute->setTooltip ("Mute this pad");
     solo->setTooltip ("Solo this pad");
     addAndMakeVisible (*mute);
@@ -145,16 +231,16 @@ PadView::PadView (Services& s, int p)
     addAndMakeVisible (wave);
     addAndMakeVisible (xy);
 
-    level = std::make_unique<st::Knob> (proc.padParam (pad, "level"), um, "Level");
-    level->setLook (st::Knob::Look::ringed);
+    level = std::make_unique<PadDial> (proc.padParam (pad, "level"), um, "Level", 31.4f);
     level->setColour (t.accent);
-    level->setRimParameter (&proc.padParam (pad, "pan"), "Pan");
+    level->setRing (proc.padParam (pad, "pan"), "Pan");
+    level->setCaptionOverlap (6.7f);
     level->setTooltip ("Pad level; drag the rim for pan");
-    level->setSize (st::Knob::Size::medium);
-    velocity = std::make_unique<st::Knob> (proc.padParam (pad, "vel"), um, "Velocity");
-    velocity->setSize (st::Knob::Size::small);
+    velocity = std::make_unique<PadDial> (proc.padParam (pad, "vel"), um, "Velocity", 32.0f);
+    velocity->setColour (t.accent);
+    velocity->setCaptionOverlap (18.4f);
     velocity->setTooltip ("Velocity floor: how loud the softest hit plays (100% ignores velocity)");
-    velocity->valueToText = [] (float v) { return "Floor " + juce::String (juce::roundToInt (v)) + "%"; };
+    velocity->valueToText = [] (float v) { return juce::String (juce::roundToInt (v)) + " %"; };
     addAndMakeVisible (*level);
     addAndMakeVisible (*velocity);
 
@@ -206,63 +292,43 @@ void PadView::tick (double dt)
 
 void PadView::resized()
 {
-    auto r = getLocalBounds();
-    auto header = r.removeFromTop (34);
+    // positions in the window, see style::layout
+    auto at = [] (float x, float y, int w, int h) { return juce::Rectangle<int> (juce::roundToInt (x) - originX, juce::roundToInt (y) - originY, w, h); };
+    // a tab draws its edge 1 px inside its bounds
+    auto tab = [&at] (float x, float w) { return at (x - 1.0f, 52.6f, juce::roundToInt (w) + 2, 26); };
 
-    // right side of the header: play, solo, mute, choke, mode
-    auto right = header.withTrimmedBottom (4);
-    play.setBounds (right.removeFromRight (32));
-    right.removeFromRight (6);
-    solo->setBounds (right.removeFromRight (30));
-    right.removeFromRight (4);
-    mute->setBounds (right.removeFromRight (30));
-    right.removeFromRight (12);
-    choke->setBounds (right.removeFromRight (110));
-    right.removeFromRight (6);
-    mode->setBounds (right.removeFromRight (100));
+    const float nameW = juce::jlimit (48.0f, 300.0f, st::fonts::stringWidth (nameFont, shownName));
+    nameArea = at (246.4f, 51.0f, (int) std::ceil (nameW), 28);
+    const float noteX = 246.4f + nameW + 12.0f;
+    note.setBounds (tab (noteX, 56.0f));
+    learn.setBounds (tab (noteX + 62.4f, learning ? 80.0f : 51.2f));
 
-    // left: name, note, learn
-    juce::Font nameFont = st::fonts::semibold (19.0f);
-    const int nameW = juce::jlimit (60, 300, (int) st::fonts::stringWidth (nameFont, shownName) + 6);
-    nameArea = header.withWidth (nameW).withTrimmedBottom (4);
-    note.setBounds (nameArea.getRight() + 12, 3, 58, 26);
-    learn.setBounds (note.getRight() + 6, 5, learning ? 84 : 58, 22);
-    gmArea = { learn.getRight() + 10, 0, juce::jmax (0, mode->getX() - learn.getRight() - 20), 30 };
+    mode->setBounds (tab (699.2f, 97.6f));
+    choke->setBounds (tab (804.8f, 107.2f));
+    mute->setBounds (tab (921.6f, 27.2f));
+    solo->setBounds (tab (955.2f, 27.2f));
+    play.setBounds (tab (990.4f, 35.2f));
+    gmArea = learn.getBounds().withLeft (learn.getRight() + 12).withRight (mode->getX() - 10);
 
-    r.removeFromTop (10);
-    auto display = r.removeFromTop (260);
-    wave.setBounds (display.removeFromLeft (414));
-    display.removeFromLeft (12);
-    xy.setBounds (display.removeFromLeft (252).withSizeKeepingCentre (252, 252));
-    display.removeFromLeft (4);
-    level->setBounds (display.removeFromTop (128).withSizeKeepingCentre (100, 120));
-    velocity->setBounds (display.removeFromTop (110).withSizeKeepingCentre (84, 96));
+    // lanes 246.4..660 x 96.8..355.2, blend pad 247.2 square from 674.4, 102.4
+    wave.setBounds (at (246.0f, 97.0f, 414, 258));
+    xy.setBounds (at (674.0f, 102.0f, 248, 248));
+    level->setBounds (at (925.0f, 94.0f, 105, 119));
+    velocity->setBounds (at (924.0f, 220.0f, 107, 109));
 
-    r.removeFromTop (14);
-    const int gap = 10;
-    const int w = (r.getWidth() - gap * (kNumLayers - 1)) / kNumLayers;
-    for (int l = 0; l < kNumLayers; ++l)
-    {
-        layers[(size_t) l]->setBounds (r.removeFromLeft (w).withHeight (190));
-        r.removeFromLeft (gap);
-    }
+    for (auto& l : layers) l->place ({ originX, originY });
 }
 
 void PadView::paint (juce::Graphics& g)
 {
     const auto& t = st::Theme::get();
-    g.setFont (st::fonts::semibold (19.0f));
-    g.setColour (t.text);
-    g.drawText (shownName, nameArea, juce::Justification::centredLeft, true);
+    style::drawText (g, shownName, 246.4f - (float) originX, 72.0f - (float) originY, nameFont, t.text, style::Anchor::left, (float) nameArea.getWidth() + 1.0f);
 
     // what the note is in General MIDI, as a hint
     const auto gm = gmDrumName (proc.getPadNote (pad));
     if (gm.isNotEmpty() && gm != shownName && gmArea.getWidth() > 40)
-    {
-        g.setFont (st::fonts::regular (11.5f));
-        g.setColour (t.textFaint.brighter (0.2f));
-        g.drawText ("GM " + gm, gmArea, juce::Justification::centredLeft, true);
-    }
+        style::drawText (g, "GM " + gm, (float) gmArea.getX(), 69.6f - (float) originY, st::fonts::medium (12.4f), t.textFaint,
+                         style::Anchor::left, (float) gmArea.getWidth());
 }
 
 void PadView::mouseDown (const juce::MouseEvent& e)
