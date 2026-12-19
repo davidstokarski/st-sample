@@ -33,7 +33,7 @@ namespace ids
 
 /** "A".."D" */
 inline juce::String layerLetter (int l) { return juce::String::charToString ((juce::juce_wchar) ('A' + l)); }
-/** Identity colour of each layer (coral, gold, teal, sky). */
+/** Identity colour of each layer (orange, purple, blue, green). */
 juce::Colour layerColour (int l);
 
 /** Note names. Middle C (60) is "C3" by default (Logic, Ableton, Cubase, Studio One); some hosts call it C4 or C5. */

@@ -94,8 +94,8 @@ namespace
             .withStringFromValueFunction ([] (float v, int)
             {
                 const bool whole = std::abs (v - std::round (v)) < 0.005f;
-                auto s = juce::String (v, whole ? 0 : 2);
-                if (s == "-0") s = "0";
+                // rounded first: juce::String (float, 0) prints every decimal of a value a hair off ("+0.999999")
+                const auto s = whole ? juce::String (juce::roundToInt (v)) : juce::String (v, 2);
                 return (v > 0.004f ? "+" : "") + s + " st";
             })
             .withValueFromStringFunction ([] (const juce::String& s) { return s.retainCharacters ("-+.0123456789").getFloatValue(); })

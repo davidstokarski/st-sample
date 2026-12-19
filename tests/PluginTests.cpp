@@ -491,6 +491,19 @@ void processorTests()
         p.presets.loadPreset (1);
         kit.waitUntilLoaded();
 
+        // pitch texts: whole semitones read as whole numbers, and typing the text back gives the same pitch
+        {
+            auto& pitch = p.layerParam (0, 0, "pitch");
+            bool ok = true;
+            for (int st = -24; st <= 24; ++st)
+            {
+                const auto text = pitch.getText (pitch.convertTo0to1 ((float) st), 64);
+                ok &= text == (st > 0 ? "+" : "") + juce::String (st) + " st";
+                ok &= std::abs (pitch.convertFrom0to1 (pitch.getValueForText (text)) - (float) st) < 0.006f;
+            }
+            check (ok, "pitch texts are clean at every semitone");
+        }
+
         // mono output
         p.setPlayConfigDetails (0, 1, 48000.0, 512);
         p.prepareToPlay (48000.0, 512);
