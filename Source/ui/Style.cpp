@@ -5,32 +5,25 @@ namespace stsample::style
 
 void applyTheme()
 {
-    // Near-black with an ink-violet cast: neutral enough that the four layer colours read true.
+    // The same graphite as ST EQ / ST Sat; warm white accent so the four layer colours are the only hues.
     auto& t = st::Theme::get();
-    t.bg0 = juce::Colour (0xff09080c);
-    t.bg1 = juce::Colour (0xff0f0e14);
-    t.bg2 = juce::Colour (0xff16141c);
-    t.bg3 = juce::Colour (0xff1f1c27);
-    t.bg4 = juce::Colour (0xff2a2633);
-    t.stroke = juce::Colour (0xff2a2632);
-    t.strokeSoft = juce::Colour (0xff19171f);
-    t.highlight = juce::Colour (0x12ffffff);
-    t.displayTop = juce::Colour (0xff1b1626);    // violet haze at the top of the window
-    t.displayGlow = juce::Colour (0xff34284d);
-    t.glassPanel = juce::Colour (0xb81b1823);
-    t.knobLight = juce::Colour (0xffb9b7bf);
-    t.knobDark = juce::Colour (0xff6a6772);
-    t.buttonTop = juce::Colour (0xff57535f);
-    t.buttonBottom = juce::Colour (0xff3e3b46);
-    t.text = juce::Colour (0xffedebf2);
-    t.textDim = juce::Colour (0xffa8a3b3);
-    t.textFaint = juce::Colour (0xff6b6677);
-    t.accent = juce::Colour (0xff9479ff);        // violet
-    t.accent2 = juce::Colour (0xffd08cff);       // orchid
-    t.spectrum = juce::Colour (0xffc6c0d6);
-    t.curve = juce::Colour (0xffece8f5);
-    t.danger = juce::Colour (0xffe5554a);
-    t.warning = juce::Colour (0xffe9c35c);
+    t.bg0 = juce::Colour (0xff111013);
+    t.bg1 = juce::Colour (0xff18171b);
+    t.bg2 = juce::Colour (0xff1f1e23);
+    t.bg3 = juce::Colour (0xff29282e);
+    t.bg4 = juce::Colour (0xff36353c);
+    t.stroke = juce::Colour (0xff36353b);
+    t.strokeSoft = juce::Colour (0xff201f24);
+    t.displayTop = juce::Colour (0xff27252c);
+    t.displayGlow = juce::Colour (0xff3b3a43);
+    t.glassPanel = juce::Colour (0xa8292830);
+    t.text = juce::Colour (0xffeeedf1);
+    t.textDim = juce::Colour (0xffa3a1aa);
+    t.textFaint = juce::Colour (0xff8f8d97);
+    t.accent = juce::Colour (0xffe6dccd);
+    t.accent2 = juce::Colour (0xffe6dccd);
+    t.spectrum = juce::Colour (0xffd9d7e0);
+    t.curve = juce::Colour (0xfff5f1ec);
 }
 
 void paintBackdrop (juce::Graphics& g, juce::Rectangle<float> r)

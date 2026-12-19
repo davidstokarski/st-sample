@@ -6,10 +6,10 @@ namespace stsample
 juce::Colour layerColour (int l)
 {
     static const juce::Colour colours[kNumLayers] = {
-        juce::Colour (0xffff8a5c),   // A coral
-        juce::Colour (0xfff0c24f),   // B gold
-        juce::Colour (0xff3fd0ae),   // C teal
-        juce::Colour (0xff5ba8ff),   // D sky
+        juce::Colour (0xfff09a3d),   // A orange
+        juce::Colour (0xffa873f2),   // B purple
+        juce::Colour (0xff5b9bf0),   // C blue
+        juce::Colour (0xff4cd07d),   // D green
     };
     return colours[juce::jlimit (0, kNumLayers - 1, l)];
 }
