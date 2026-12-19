@@ -50,7 +50,7 @@ struct Tally
     {
         add (got == was, name + " = \"" + got + "\", was \"" + was + "\"");
     }
-    void near (double got, double was, double tolerance, const juce::String& name)
+    void isNear (double got, double was, double tolerance, const juce::String& name)
     {
         const double d = std::abs (got - was);
         worst = juce::jmax (worst, d);
@@ -152,9 +152,9 @@ void compareXml (Tally& t, const juce::XmlElement* got, const juce::XmlElement* 
         const auto label = here + " " + name;
         if (! got->hasAttribute (name)) t.add (false, label + " is missing");
         else if (a == b) t.add (true, {});
-        else if (name == "value") t.near (a.getDoubleValue(), b.getDoubleValue(), valueTolerance * 200.0, label);   // checked per range elsewhere
-        else if (name == "scale") t.near (a.getDoubleValue(), b.getDoubleValue(), 1.0e-6, label);
-        else if (name == "peak") t.near (a.getDoubleValue(), b.getDoubleValue(), 2.0e-4, label);                    // 4 decimals
+        else if (name == "value") t.isNear (a.getDoubleValue(), b.getDoubleValue(), valueTolerance * 200.0, label);   // checked per range elsewhere
+        else if (name == "scale") t.isNear (a.getDoubleValue(), b.getDoubleValue(), 1.0e-6, label);
+        else if (name == "peak") t.isNear (a.getDoubleValue(), b.getDoubleValue(), 2.0e-4, label);                    // 4 decimals
         else t.same (a, b, label);
     }
     for (int i = 0; i < got->getNumAttributes(); ++i)
@@ -191,8 +191,8 @@ void compareValues (Tally& t, StSampleProcessor& p, const Released& r, const juc
         const auto& range = q->getNormalisableRange();
         const double tolerance = kValueTolerance * (range.end - range.start);
         const float was = row[column].getFloatValue(), plain = p.apvts.getRawParameterValue (row[0])->load();
-        t.near (plain, was, tolerance, label);                                                         // what is heard
-        t.near (q->convertFrom0to1 (q->getValue()), was, tolerance, label + " (host)");                // what the host shows
+        t.isNear (plain, was, tolerance, label);                                                         // what is heard
+        t.isNear (q->convertFrom0to1 (q->getValue()), was, tolerance, label + " (host)");                // what the host shows
         identical += juce::exactlyEqual (plain, was) ? 1 : 0;
     }
     t.info = juce::String (identical) + " of " + juce::String ((int) r.values.size() - 1) + " the same float";
@@ -232,7 +232,7 @@ void compareSound (Tally& t, const juce::AudioBuffer<float>& got, const Released
     for (int w = 0; w < kNumWindows; ++w)
         for (int c = 0; c < channels; ++c)
             for (int i = 0; i < kWindowLength; ++i)
-                t.near (got.getSample (c, windowStart (w) + i), in.readFloat(), kSoundTolerance, render + " sample " + juce::String (windowStart (w) + i));
+                t.isNear (got.getSample (c, windowStart (w) + i), in.readFloat(), kSoundTolerance, render + " sample " + juce::String (windowStart (w) + i));
 
     int identical = 0, total = 0;
     for (auto& row : r.segments)
@@ -242,8 +242,8 @@ void compareSound (Tally& t, const juce::AudioBuffer<float>& got, const Released
         const auto label = render + " samples " + juce::String (s * kSegment) + "+ channel " + juce::String (c);
         ++total;
         if (hashOf (got.getReadPointer (c, s * kSegment), kSegment) == (juce::uint32) row[3].getHexValue32()) ++identical;
-        t.near (got.getMagnitude (c, s * kSegment, kSegment), row[4].getDoubleValue(), kSoundTolerance, label + " peak");
-        t.near (got.getRMSLevel (c, s * kSegment, kSegment), row[5].getDoubleValue(), kSoundTolerance, label + " RMS");
+        t.isNear (got.getMagnitude (c, s * kSegment, kSegment), row[4].getDoubleValue(), kSoundTolerance, label + " peak");
+        t.isNear (got.getRMSLevel (c, s * kSegment, kSegment), row[5].getDoubleValue(), kSoundTolerance, label + " RMS");
     }
     t.add (total == kNumSegments * channels, render + " is complete in renders.csv");
     t.info = juce::String (identical) + " of " + juce::String (total) + " blocks bit-identical, worst difference " + juce::String (t.worst, 9);
@@ -278,7 +278,7 @@ void parameterList (const Released& r)
             const auto text = column.startsWith ("typed_") ? was[r.params[0].indexOf ("text_" + column.substring (6))] : was[c];
             if ((column.startsWith ("text_") || column.startsWith ("typed_")) && text.contains ("e-")) continue;
             if (column == "min" || column == "max" || column == "step" || column == "skew" || column == "default" || column.startsWith ("typed_"))
-                t.near (now[i][c].getDoubleValue(), was[c].getDoubleValue(), kValueTolerance * size, label);
+                t.isNear (now[i][c].getDoubleValue(), was[c].getDoubleValue(), kValueTolerance * size, label);
             else t.same (now[i][c], was[c], label);
         }
     }
