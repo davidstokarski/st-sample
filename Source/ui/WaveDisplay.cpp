@@ -1,11 +1,15 @@
 #include "WaveDisplay.h"
+#include "DisplayText.h"
 
 namespace stsample
 {
 
 namespace
 {
-    constexpr float laneGap = 6.0f, labelHeight = 16.0f, handleGrab = 6.0f;
+    constexpr float laneGap = 7.2f, laneRadius = 10.4f, handleGrab = 6.0f;
+    constexpr float waveCentre = 37.6f, waveHalf = 18.1f;      // from the lane's top
+    constexpr float handleTop = 16.0f, lineBottom = 55.2f;     // handles and playheads
+    constexpr float playheadWidth = 1.44f;
 }
 
 WaveDisplay::WaveDisplay (Services& s, int p) : services (s), proc (s.getProcessor()), pad (p)
@@ -21,13 +25,15 @@ WaveDisplay::~WaveDisplay()
 
 juce::Rectangle<float> WaveDisplay::laneBounds (int layer) const
 {
-    const float h = ((float) getHeight() - laneGap * (kNumLayers - 1)) / (float) kNumLayers;
-    return { 0.0f, (float) layer * (h + laneGap), (float) getWidth(), h };
+    const auto r = getLocalBounds().toFloat().reduced (0.4f, 0.8f);
+    const float h = (r.getHeight() - laneGap * (kNumLayers - 1)) / (float) kNumLayers;
+    return { r.getX(), r.getY() + (float) layer * (h + laneGap), r.getWidth(), h };
 }
 
 juce::Rectangle<float> WaveDisplay::waveArea (int layer) const
 {
-    return laneBounds (layer).reduced (10.0f, 3.0f).withTrimmedTop (labelHeight - 2.0f);
+    const auto lane = laneBounds (layer);
+    return { lane.getX() + 9.6f, lane.getY() + waveCentre - waveHalf, lane.getWidth() - 20.0f, waveHalf * 2.0f };
 }
 
 float WaveDisplay::xForPosition (int layer, float pos01) const
@@ -69,216 +75,204 @@ WaveDisplay::Hover WaveDisplay::hitTestHandles (juce::Point<float> p) const
     return { l, Handle::none };
 }
 
-const juce::Path& WaveDisplay::wavePath (int layer, const SampleData& d, juce::Rectangle<float> a)
+void WaveDisplay::readShown()
 {
-    auto& c = cache[(size_t) layer];
-    if (c.data == &d && c.w == (int) a.getWidth() && c.h == (int) a.getHeight()) return c.path;
-
-    c.data = &d;
-    c.w = (int) a.getWidth();
-    c.h = (int) a.getHeight();
-    c.path.clear();
-
-    // symmetric min / max envelope, normalised to the sample's peak so quiet samples stay readable
-    const int bins = (int) d.peakMax.size();
-    const int cols = juce::jmax (2, (int) a.getWidth());
-    const float norm = d.peak > 1.0e-6f ? 0.92f / d.peak : 1.0f;
-    const float mid = a.getCentreY(), half = a.getHeight() * 0.5f;
-    std::vector<float> top ((size_t) cols), bottom ((size_t) cols);
-    for (int x = 0; x < cols; ++x)
+    const auto weights = blendWeights (proc.getPadValue (pad, "x"), proc.getPadValue (pad, "y"), proc.getEngine().getLoadedMask (pad));
+    for (int l = 0; l < kNumLayers; ++l)
     {
-        const int b0 = x * bins / cols, b1 = juce::jmax (b0 + 1, (x + 1) * bins / cols);
-        float lo = 0.0f, hi = 0.0f;
-        for (int b = b0; b < juce::jmin (b1, bins); ++b)
-        {
-            lo = juce::jmin (lo, d.peakMin[(size_t) b]);
-            hi = juce::jmax (hi, d.peakMax[(size_t) b]);
-        }
-        top[(size_t) x] = mid - juce::jmax (0.6f, hi * norm * half);
-        bottom[(size_t) x] = mid - juce::jmin (-0.6f, lo * norm * half);
+        const Shown now { startOf (l), endOf (l), display::presence (weights[(size_t) l]) };
+        auto& was = shown[(size_t) l];
+        if (now == was) continue;
+        was = now;
+        repaintLane (l);
     }
-    const float step = a.getWidth() / (float) (cols - 1);
-    c.path.startNewSubPath (a.getX(), top[0]);
-    for (int x = 1; x < cols; ++x) c.path.lineTo (a.getX() + (float) x * step, top[(size_t) x]);
-    for (int x = cols - 1; x >= 0; --x) c.path.lineTo (a.getX() + (float) x * step, bottom[(size_t) x]);
-    c.path.closeSubPath();
-    return c.path;
+}
+
+void WaveDisplay::repaintLane (int layer)
+{
+    if (layer >= 0) repaint (laneBounds (layer).expanded (1.0f).getSmallestIntegerContainer());
+}
+
+void WaveDisplay::changeListenerCallback (juce::ChangeBroadcaster*)
+{
+    for (int l = 0; l < kNumLayers; ++l)
+        if (proc.getKit().getLayer (pad, l).data == nullptr) waves[(size_t) l].set (nullptr, {}, {});
+    repaint();
 }
 
 void WaveDisplay::tick (double)
 {
-    bool changed = false;
+    readShown();
+
     for (int l = 0; l < kNumLayers; ++l)
     {
         const float ph = proc.getEngine().getPlayhead (pad, l);
-        if (std::abs (ph - playheads[(size_t) l]) > 1.0e-4f) { playheads[(size_t) l] = ph; changed = true; }
+        auto& was = playheads[(size_t) l];
+        if (std::abs (ph - was) <= 1.0e-4f) continue;
+        const auto lane = laneBounds (l);
+        for (float p : { was, ph })
+            if (p >= 0.0f)
+                repaint (juce::Rectangle<float> (xForPosition (l, p) - 1.5f, lane.getY() + 18.0f, 3.0f, lineBottom - 17.0f).getSmallestIntegerContainer());
+        was = ph;
     }
-
-    // start / length / gain / blend can change from automation, undo or the knobs below
-    juce::int64 sig = 0;
-    for (int l = 0; l < kNumLayers; ++l)
-        sig = sig * 1000003 + (juce::int64) (startOf (l) * 9973.0f) * 31 + (juce::int64) (endOf (l) * 9973.0f);
-    sig = sig * 131 + (juce::int64) (proc.getPadValue (pad, "x") * 997.0f) * 7 + (juce::int64) (proc.getPadValue (pad, "y") * 997.0f);
-    if (sig != paramSignature) { paramSignature = sig; changed = true; }
-
-    if (changed) repaint();
 }
 
 void WaveDisplay::paint (juce::Graphics& g)
 {
-    const auto& t = st::Theme::get();
-    auto& kit = proc.getKit();
-    const auto weights = blendWeights (proc.getPadValue (pad, "x"), proc.getPadValue (pad, "y"), proc.getEngine().getLoadedMask (pad));
-
+    readShown();
+    const auto clip = g.getClipBounds().toFloat();
     for (int l = 0; l < kNumLayers; ++l)
+        if (clip.intersects (laneBounds (l).expanded (1.0f))) paintLane (g, l);
+}
+
+void WaveDisplay::paintLane (juce::Graphics& g, int l)
+{
+    const auto& t = st::Theme::get();
+    const auto& layer = proc.getKit().getLayer (pad, l);
+    const auto lane = laneBounds (l);
+    const auto colour = layerColour (l);
+    const bool empty = layer.source.isEmpty(), missing = layer.status == Kit::Status::missing, hovered = hover.lane == l;
+    const auto edge = juce::Colours::white;
+
+    // panel
+    g.setColour (t.silkWell.withAlpha (empty ? 0.3f : 0.5f));
+    g.fillRoundedRectangle (lane, laneRadius);
+    if (dropLane == l)
     {
-        const auto lane = laneBounds (l);
-        const auto colour = layerColour (l);
-        const auto& layer = kit.getLayer (pad, l);
-        const bool hasData = layer.data != nullptr;
-        style::paintWell (g, lane, 7.0f, colour);
+        g.setColour (colour.withAlpha (0.12f));
+        g.fillRoundedRectangle (lane, laneRadius);
+        g.setColour (colour.withAlpha (0.85f));
+        g.drawRoundedRectangle (lane.reduced (0.35f), laneRadius, 1.5f);
+    }
+    else if (empty && layer.data == nullptr)
+    {
+        // free lane: the same panel, only dashed
+        juce::Path outline, dashed;
+        outline.addRoundedRectangle (lane, laneRadius);
+        const float dash[] = { 4.0f, 4.0f };
+        juce::PathStrokeType (0.8f).createDashedStroke (dashed, outline, dash, 2);
+        g.setColour (edge.withAlpha (hovered ? 0.22f : 0.12f));
+        g.fillPath (dashed);
+    }
+    else
+    {
+        g.setColour (edge.withAlpha (0.075f));
+        g.drawRoundedRectangle (lane, laneRadius, 0.8f);
+    }
 
-        if (dropLane == l)
-        {
-            g.setColour (colour.withAlpha (0.12f));
-            g.fillRoundedRectangle (lane, 7.0f);
-            g.setColour (colour.withAlpha (0.85f));
-            g.drawRoundedRectangle (lane.reduced (0.75f), 7.0f, 1.5f);
-        }
-
-        // label: letter + name, length on the right
-        auto label = lane.reduced (10.0f, 0.0f).withHeight (labelHeight + 2.0f).withTrimmedTop (3.0f);
-        g.setFont (st::fonts::bold (11.0f));
-        g.setColour (colour.withAlpha (layer.source.isEmpty() ? 0.45f : 0.95f));
-        g.drawText (layerLetter (l), label.removeFromLeft (14.0f), juce::Justification::centredLeft, false);
-        if (hasData)
-        {
-            const double secs = layer.data->getLengthSeconds() * (endOf (l) - startOf (l));
-            g.setFont (st::fonts::medium (10.5f));
-            g.setColour (t.textDim.withAlpha (0.7f));
-            const auto len = st::params::formatMs ((float) (secs * 1000.0));
-            g.drawText (len, label.removeFromRight (60.0f), juce::Justification::centredRight, false);
-        }
-        g.setFont (st::fonts::medium (11.0f));
-        g.setColour (layer.status == Kit::Status::missing ? t.danger.withAlpha (0.9f) : t.textDim.withAlpha (layer.source.isEmpty() ? 0.0f : 0.85f));
+    // letter + name, length on the right
+    const float baseline = lane.getY() + 14.0f;
+    float nameWidth = lane.getWidth() - 34.4f;
+    display::text (g, layerLetter (l), { lane.getX() + 9.6f, baseline }, 14.0f, st::fonts::bold (12.4f), colour.withAlpha (empty ? 0.45f : 1.0f));
+    if (layer.data != nullptr)
+    {
+        const auto& s = shown[(size_t) l];
+        const auto length = st::params::formatMs ((float) (layer.data->getLengthSeconds() * (s.end - s.start) * 1000.0));
+        display::text (g, length, { lane.getRight() - 10.4f, baseline }, 64.0f, st::fonts::medium (11.8f), t.textFaint, juce::Justification::right);
+        nameWidth -= 64.0f;
+    }
+    if (! empty)
+    {
         juce::String name = layer.name;
-        if (layer.status == Kit::Status::missing) name << "  (" << layer.error << ")";
-        else if (layer.status == Kit::Status::loading && ! hasData) name << "  (loading)";
-        g.drawText (name, label, juce::Justification::centredLeft, true);
-
-        auto area = waveArea (l);
-        if (! hasData)
-        {
-            if (layer.source.isEmpty())
-            {
-                // empty lane: a quiet invitation, dashed like the ST Split "Add plug-in" row
-                auto box = lane.reduced (10.0f, 9.0f);
-                juce::Path outline;
-                outline.addRoundedRectangle (box, 5.0f);
-                juce::Path dashed;
-                const float dash[] = { 4.0f, 4.0f };
-                juce::PathStrokeType (1.0f).createDashedStroke (dashed, outline, dash, 2);
-                g.setColour (juce::Colours::white.withAlpha (hover.lane == l ? 0.16f : 0.08f));
-                g.fillPath (dashed);
-                g.setFont (st::fonts::medium (11.5f));
-                g.setColour (hover.lane == l ? t.textDim : t.textFaint);
-                g.drawText ("Drop a sample or click to browse", box, juce::Justification::centred, false);
-            }
-            continue;
-        }
-
-        const auto& d = *layer.data;
-        const float w = weights[(size_t) l];
-        const float xs = xForPosition (l, startOf (l)), xe = xForPosition (l, endOf (l));
-        const auto& path = wavePath (l, d, area);
-
-        // centre line
-        st::paint::fadedLine (g, { area.getX(), area.getCentreY() }, { area.getRight(), area.getCentreY() },
-                              colour.withAlpha (0.18f), 1.0f, 0.1f);
-
-        // outside the region: dim; inside: the layer colour, brighter the more the XY blend uses it
-        g.setColour (colour.withAlpha (0.16f));
-        g.fillPath (path);
-        {
-            g.saveState();
-            g.reduceClipRegion (juce::Rectangle<float> (xs, lane.getY(), juce::jmax (0.0f, xe - xs), lane.getHeight()).toNearestInt());
-            const float a = 0.28f + 0.62f * juce::jlimit (0.0f, 1.0f, w);
-            juce::ColourGradient fill (colour.withAlpha (a), 0.0f, area.getY(), colour.withAlpha (a * 0.7f), 0.0f, area.getBottom(), false);
-            g.setGradientFill (fill);
-            g.fillPath (path);
-            // fade over the cut at the end (when shortened)
-            if (endOf (l) < 0.9995f)
-            {
-                const double regionFrames = (endOf (l) - startOf (l)) * d.numFrames;
-                const double fadeFrames = juce::jlimit (0.002 * d.sampleRate, juce::jmax (0.002 * d.sampleRate, 0.06 * d.sampleRate), regionFrames * 0.2);
-                const float fx = xe - (float) (fadeFrames / d.numFrames) * area.getWidth();
-                g.setGradientFill (juce::ColourGradient (t.bg0.withAlpha (0.0f), fx, 0.0f, t.bg0.withAlpha (0.75f), xe, 0.0f, false));
-                g.fillRect (juce::Rectangle<float> (fx, lane.getY(), xe - fx, lane.getHeight()));
-            }
-            g.restoreState();
-        }
-
-        // handles: thin lines with a small grip at the top
-        for (auto [x, which] : { std::pair { xs, Handle::start }, std::pair { xe, Handle::end } })
-        {
-            const bool hot = (hover.lane == l && hover.handle == which) || (drag.lane == l && drag.handle == which);
-            const bool atEdge = which == Handle::start ? startOf (l) <= 0.0001f : endOf (l) >= 0.9999f;
-            if (atEdge && ! hot && hover.lane != l) continue;
-            st::paint::fadedLine (g, { x, area.getY() - 2.0f }, { x, area.getBottom() + 1.0f },
-                                  juce::Colours::white.withAlpha (hot ? 0.85f : 0.45f), hot ? 1.5f : 1.0f, 0.12f);
-            auto grip = juce::Rectangle<float> (9.0f, 7.0f).withCentre ({ x, area.getY() - 1.0f });
-            juce::Path tab;
-            tab.addTriangle (grip.getX(), grip.getY(), grip.getRight(), grip.getY(), grip.getCentreX(), grip.getBottom());
-            g.setColour (juce::Colours::white.withAlpha (hot ? 0.95f : 0.6f));
-            g.fillPath (tab);
-        }
-
-        // playhead
-        const float ph = playheads[(size_t) l];
-        if (ph >= 0.0f)
-        {
-            const float px = xForPosition (l, ph);
-            g.setColour (juce::Colours::white.withAlpha (0.85f));
-            g.fillRect (juce::Rectangle<float> (px - 0.5f, area.getY(), 1.25f, area.getHeight()));
-            g.setColour (colour.withAlpha (0.35f));
-            g.fillRect (juce::Rectangle<float> (px - 3.0f, area.getY(), 6.0f, area.getHeight()));
-        }
-
-        // value readout while dragging a handle
-        if (drag.lane == l && drag.handle != Handle::none)
-        {
-            const double ms = d.getLengthSeconds() * 1000.0 * (drag.handle == Handle::start ? startOf (l) : endOf (l));
-            const auto txt = (drag.handle == Handle::start ? "Start " : "End ") + st::params::formatMs ((float) ms);
-            g.setFont (st::fonts::medium (11.0f));
-            const float tw = st::fonts::stringWidth (g.getCurrentFont(), txt) + 14.0f;
-            const float hx = drag.handle == Handle::start ? xs : xe;
-            auto box = juce::Rectangle<float> (tw, 18.0f).withCentre ({ juce::jlimit (area.getX() + tw * 0.5f, area.getRight() - tw * 0.5f, hx), area.getCentreY() });
-            g.setColour (t.bg1.withAlpha (0.92f));
-            g.fillRoundedRectangle (box, 4.0f);
-            g.setColour (t.text);
-            g.drawText (txt, box, juce::Justification::centred, false);
-        }
+        if (missing) name << "  (" << layer.error << ")";
+        else if (layer.status == Kit::Status::loading && layer.data == nullptr) name << "  (loading)";
+        display::text (g, name, { lane.getX() + 24.0f, baseline }, nameWidth, st::fonts::medium (12.4f), missing ? t.danger.withAlpha (0.9f) : t.silkInk);
     }
-}
 
-void WaveDisplay::mouseMove (const juce::MouseEvent& e)
-{
-    const auto h = hitTestHandles (e.position);
-    if (h.lane != hover.lane || h.handle != hover.handle)
+    if (layer.data == nullptr)
     {
-        hover = h;
-        setMouseCursor (h.handle != Handle::none ? juce::MouseCursor::LeftRightResizeCursor
-                        : (h.lane >= 0 ? juce::MouseCursor::PointingHandCursor : juce::MouseCursor::NormalCursor));
-        repaint();
+        if (empty)
+        {
+            g.setFont (st::fonts::medium (12.0f));
+            g.setColour (hovered ? t.textDim : t.textFaint.withAlpha (0.8f));
+            g.drawText ("Drop a sample or click to browse", lane, juce::Justification::centred, false);
+        }
+        return;
     }
+
+    // the wave: threads where the layer plays, the plain waveform around it
+    const auto& d = *layer.data;
+    const auto& s = shown[(size_t) l];
+    const auto area = waveArea (l);
+    const float xs = xForPosition (l, s.start), xe = xForPosition (l, s.end);
+    auto& wave = waves[(size_t) l];
+    wave.set (&d, area, colour);
+    const auto phase = ThreadWave::pixelPhase (*this, g.getInternalContext().getPhysicalPixelScaleFactor());
+    if (s.start > 0.0f) wave.draw (g, ThreadWave::Part::plain, area.getX() - 1.0f, xs, s.presence, phase);
+    if (s.end < 1.0f) wave.draw (g, ThreadWave::Part::plain, xe, area.getRight() + 1.0f, s.presence, phase);
+    wave.draw (g, ThreadWave::Part::threads, s.start > 0.0f ? xs : area.getX() - 1.0f, s.end < 1.0f ? xe : area.getRight() + 1.0f, s.presence, phase);
+
+    // the end fades over the cut (as long as the engine's fade)
+    if (s.end < 0.9995f)
+    {
+        const double region = (double) (s.end - s.start) * d.numFrames;
+        const double shortest = 0.002 * d.sampleRate, longest = 0.06 * d.sampleRate;
+        const float fx = xe - (float) (juce::jlimit (shortest, longest, region * 0.2) / (double) d.numFrames) * area.getWidth();
+        g.setGradientFill (juce::ColourGradient (t.silkWell.withAlpha (0.0f), fx, 0.0f, t.silkWell.withAlpha (0.5f), xe, 0.0f, false));
+        g.fillRect (juce::Rectangle<float> (fx, area.getY() - 1.0f, xe - fx, area.getHeight() + 2.0f));
+    }
+
+    paintHandle (g, l, Handle::start, xs);
+    paintHandle (g, l, Handle::end, xe);
+
+    if (const float ph = playheads[(size_t) l]; ph >= 0.0f)
+    {
+        g.setColour (t.silkMark);
+        g.fillRoundedRectangle (xForPosition (l, ph) - playheadWidth * 0.5f, lane.getY() + 18.5f, playheadWidth, lineBottom - 17.8f, playheadWidth * 0.5f);
+    }
+
+    if (drag.lane == l && drag.handle != Handle::none) paintReadout (g, l, drag.handle == Handle::start ? xs : xe);
 }
 
-void WaveDisplay::mouseExit (const juce::MouseEvent&)
+void WaveDisplay::paintHandle (juce::Graphics& g, int l, Handle which, float x)
 {
-    hover = {};
-    setMouseCursor (juce::MouseCursor::NormalCursor);
-    repaint();
+    const auto& s = shown[(size_t) l];
+    const bool hot = (hover.lane == l && hover.handle == which) || (drag.lane == l && drag.handle == which);
+    const bool atEdge = which == Handle::start ? s.start <= 0.0001f : s.end >= 0.9999f;
+    if (atEdge && ! hot && hover.lane != l) return;   // an untrimmed end shows its handle under the pointer only
+
+    const auto c = st::Theme::get().silkMark.withMultipliedAlpha (atEdge && ! hot ? 0.6f : 1.0f);
+    const float y = laneBounds (l).getY(), top = y + handleTop, w = hot ? 1.5f : 1.04f, grip = hot ? 4.6f : 4.0f;
+    g.setColour (c.withMultipliedAlpha (hot ? 1.0f : 0.75f));
+    g.fillRect (juce::Rectangle<float> (x - w * 0.5f, top + 4.8f, w, lineBottom - handleTop - 4.8f));
+    juce::Path tent;
+    tent.addTriangle (x - grip, top, x + grip, top, x, top + grip * 1.4f);
+    g.setColour (c);
+    g.fillPath (tent);
 }
+
+void WaveDisplay::paintReadout (juce::Graphics& g, int l, float x)
+{
+    const auto& t = st::Theme::get();
+    const auto& s = shown[(size_t) l];
+    const auto area = waveArea (l);
+    const bool start = drag.handle == Handle::start;
+    const double ms = proc.getKit().getLayer (pad, l).data->getLengthSeconds() * 1000.0 * (start ? s.start : s.end);
+    const auto txt = (start ? "Start " : "End ") + st::params::formatMs ((float) ms);
+    const auto font = st::fonts::medium (11.8f);
+    const float w = st::fonts::stringWidth (font, txt) + 16.0f;
+    const auto box = juce::Rectangle<float> (w, 20.0f).withCentre ({ juce::jlimit (area.getX() + w * 0.5f, area.getRight() - w * 0.5f, x), area.getCentreY() });
+    g.setColour (t.silkFaceTop.withAlpha (0.94f));
+    g.fillRoundedRectangle (box, 7.0f);
+    g.setColour (juce::Colours::white.withAlpha (0.13f));
+    g.drawRoundedRectangle (box, 7.0f, 0.8f);
+    g.setFont (font);
+    g.setColour (t.text);
+    g.drawText (txt, box, juce::Justification::centred, false);
+}
+
+void WaveDisplay::setHover (Hover h)
+{
+    if (h.lane == hover.lane && h.handle == hover.handle) return;
+    repaintLane (hover.lane);
+    hover = h;
+    repaintLane (hover.lane);
+    setMouseCursor (h.handle != Handle::none ? juce::MouseCursor::LeftRightResizeCursor
+                    : (h.lane >= 0 ? juce::MouseCursor::PointingHandCursor : juce::MouseCursor::NormalCursor));
+}
+
+void WaveDisplay::mouseMove (const juce::MouseEvent& e) { setHover (hitTestHandles (e.position)); }
+void WaveDisplay::mouseExit (const juce::MouseEvent&) { setHover ({}); }
 
 void WaveDisplay::mouseDown (const juce::MouseEvent& e)
 {
@@ -334,15 +328,16 @@ void WaveDisplay::mouseDrag (const juce::MouseEvent& e)
         auto& lp = proc.layerParam (pad, l, "length");
         lp.setValueNotifyingHost (lp.convertTo0to1 (juce::jlimit (1.0f, 100.0f, (pos - s) / juce::jmax (1.0e-4f, 1.0f - s) * 100.0f)));
     }
-    repaint();
+    repaintLane (l);
 }
 
 void WaveDisplay::mouseUp (const juce::MouseEvent&)
 {
     if (drag.handle != Handle::none)
         proc.layerParam (pad, drag.lane, drag.handle == Handle::start ? "start" : "length").endChangeGesture();
+    const int was = drag.lane;
     drag = {};
-    repaint();
+    repaintLane (was);
 }
 
 void WaveDisplay::mouseDoubleClick (const juce::MouseEvent& e)
