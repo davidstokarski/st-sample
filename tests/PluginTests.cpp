@@ -5,6 +5,7 @@
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
 #include <st_shell/testing/st_test_app.h>
+#include <st_shell/testing/st_gestures.h>
 
 using namespace stsample;
 
@@ -532,6 +533,14 @@ void processorTests()
         const double ms = juce::Time::getMillisecondCounterHiRes() - t0;
         std::cout << "  info CPU: 10 s of busy drums rendered in " << juce::String (ms, 1) << " ms ("
                   << juce::String (100.0 * ms / 10000.0, 2) << "% of real time)\n";
+    }
+
+    // ---- double-click types, Cmd-click resets, on every control that holds a number
+    {
+        std::unique_ptr<juce::AudioProcessorEditor> gestureEditor (p.createEditor());
+        gestureEditor->setSize (StSampleEditor::designWidth, StSampleEditor::designHeight);
+        const int tried = st::testing::checkGestures (*gestureEditor, [] (bool ok, const juce::String& what) { if (! ok) check (false, what); });
+        check (tried > 8, "gestures: " + juce::String (tried) + " knobs and values type on double-click and reset on Cmd-click");
     }
 }
 
