@@ -1,13 +1,16 @@
 #pragma once
 #include "Common.h"
+#include "ThreadWave.h"
 
 namespace stsample
 {
 
-/** The selected pad's four layers as stacked waveform lanes (A–D, in their colours, brightness = XY blend weight).
-    Each lane has a start handle and an end handle (Saturn-style dashed lines with tent grips) dragged sideways; the
-    end fades over the cut. Live playheads. Click plays the layer alone, an empty lane opens the file chooser,
-    right-click opens the sample menu, dropping a file loads it into that lane. */
+/** The selected pad's four layers as stacked lanes (A-D, in their colours), each drawn as woven threads (`ThreadWave`);
+    a layer the blend barely uses is quieter. Outside start..end the plain waveform shows faintly. White handles at the
+    start and the end are dragged sideways; the end fades over the cut. Live playheads. Click plays the layer alone, an
+    empty lane opens the file chooser, right-click opens the sample menu, dropping a file loads it into that lane.
+
+    Waves are kept as images; a moving playhead repaints only its own strip. */
 class WaveDisplay : public juce::Component, public juce::FileDragAndDropTarget, private juce::ChangeListener
 {
 public:
@@ -17,7 +20,7 @@ public:
     void tick (double dt);
 
     void paint (juce::Graphics&) override;
-    void resized() override { cache = {}; }
+    void resized() override { repaint(); }
     void mouseMove (const juce::MouseEvent&) override;
     void mouseExit (const juce::MouseEvent&) override;
     void mouseDown (const juce::MouseEvent&) override;
@@ -42,10 +45,18 @@ private:
     Hover hover, drag;
     int dropLane = -1;
     std::array<float, kNumLayers> playheads {};
-    juce::int64 paramSignature = 0;
 
-    struct LaneCache { const SampleData* data = nullptr; int w = 0, h = 0; juce::Path path; };
-    std::array<LaneCache, kNumLayers> cache;
+    /** What a lane shows of the parameters (they can change from automation, undo or the knobs below). */
+    struct Shown
+    {
+        float start = 0.0f, end = 1.0f, presence = 1.0f;
+        bool operator== (const Shown& o) const noexcept
+        {
+            return juce::exactlyEqual (start, o.start) && juce::exactlyEqual (end, o.end) && juce::exactlyEqual (presence, o.presence);
+        }
+    };
+    std::array<Shown, kNumLayers> shown;
+    std::array<ThreadWave, kNumLayers> waves;
 
     juce::Rectangle<float> waveArea (int layer) const;
     float xForPosition (int layer, float pos01) const;
@@ -54,8 +65,13 @@ private:
     float endOf (int layer);
     Hover hitTestHandles (juce::Point<float>) const;
     int laneAt (juce::Point<float>) const;
-    const juce::Path& wavePath (int layer, const SampleData&, juce::Rectangle<float> area);
-    void changeListenerCallback (juce::ChangeBroadcaster*) override { cache = {}; repaint(); }
+    void readShown();
+    void repaintLane (int layer);
+    void setHover (Hover);
+    void paintLane (juce::Graphics&, int layer);
+    void paintHandle (juce::Graphics&, int layer, Handle, float x);
+    void paintReadout (juce::Graphics&, int layer, float x);
+    void changeListenerCallback (juce::ChangeBroadcaster*) override;
 };
 
 } // namespace stsample

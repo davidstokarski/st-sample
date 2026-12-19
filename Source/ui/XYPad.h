@@ -4,9 +4,10 @@
 namespace stsample
 {
 
-/** XY blend between the pad's four layers (A top-left, B top-right, C bottom-left, D bottom-right). Each corner cell
-    glows in its layer's colour as much as the blend uses it; empty corners stay dark. Drag the puck (click jumps,
-    Shift = fine, double-click centres, Cmd-click centres), drop a sample on a cell to load that layer. */
+/** XY blend between the pad's four layers (A top-left, B top-right, C bottom-left, D bottom-right). Every loaded layer
+    glows from its corner with contour lines around it, quieter where the blend barely uses it; empty corners stay dark.
+    Drag the puck (click jumps, Shift = fine, double-click centres, Cmd-click centres), drop a sample on a corner to load
+    that layer. The glow is kept as an image; moving the puck repaints only the puck and its cross-hair. */
 class XYPad : public juce::Component, public juce::FileDragAndDropTarget, public juce::SettableTooltipClient,
               private juce::ChangeListener
 {
@@ -39,7 +40,21 @@ private:
     int dropCell = -1;
     juce::Point<float> dragStart, valueAtStart;
 
-    juce::Rectangle<float> field() const;
+    /** The glowing field without puck and text, at the display's resolution, and what each corner adds to it. */
+    juce::Image glow;
+    std::array<juce::Image, kNumLayers> cornerGlow;
+    float glowScale = 0.0f;
+    std::array<float, kNumLayers> glowPresence {}, shownPresence {};
+
+    juce::Rectangle<float> field() const;       // reacts to the mouse
+    juce::Rectangle<float> panel() const;       // drawn
+    juce::Point<float> puckAt (float x, float y) const;
+    std::array<float, kNumLayers> presences() const;   // 0 = empty corner
+    bool showsShares() const noexcept { return dragging || hovering; }
+    void repaintPuck (float x, float y);
+    void repaintCorners();
+    void renderGlow (float scale);
+    void paintCorner (juce::Graphics&, int layer, float presence, float weight);
     int cellAt (juce::Point<float>) const;
     juce::Point<float> valueAt (juce::Point<float>) const;
     void setValue (juce::Point<float>);

@@ -1,7 +1,17 @@
 #include "XYPad.h"
+#include "DisplayText.h"
 
 namespace stsample
 {
+
+namespace
+{
+    constexpr float puckInset = 11.0f;                        // the puck's travel stops short of the edges
+    constexpr float panelRadius = 14.4f, textMargin = 14.4f;
+    constexpr float contourStep = 18.4f;
+    constexpr int contours = 8;
+    constexpr float cornerTextHeight = 62.0f;
+}
 
 XYPad::XYPad (Services& s, int p)
     : services (s), proc (s.getProcessor()), pad (p),
@@ -19,6 +29,26 @@ XYPad::~XYPad()
 juce::Rectangle<float> XYPad::field() const
 {
     return getLocalBounds().toFloat().reduced (1.0f);
+}
+
+juce::Rectangle<float> XYPad::panel() const
+{
+    return getLocalBounds().toFloat().reduced (2.4f);
+}
+
+juce::Point<float> XYPad::puckAt (float x, float y) const
+{
+    const auto a = getLocalBounds().toFloat().reduced (puckInset);
+    return { a.getX() + x * a.getWidth(), a.getY() + y * a.getHeight() };
+}
+
+std::array<float, kNumLayers> XYPad::presences() const
+{
+    const unsigned mask = proc.getEngine().getLoadedMask (pad);
+    auto w = blendWeights (proc.getPadValue (pad, "x"), proc.getPadValue (pad, "y"), mask);
+    for (int l = 0; l < kNumLayers; ++l)
+        w[(size_t) l] = ((mask >> l) & 1u) ? display::presence (w[(size_t) l]) : 0.0f;
+    return w;
 }
 
 int XYPad::cellAt (juce::Point<float> p) const
@@ -46,85 +76,162 @@ void XYPad::tick (double)
     const float x = proc.getPadValue (pad, "x"), y = proc.getPadValue (pad, "y");
     if (std::abs (x - shownX) > 1.0e-5f || std::abs (y - shownY) > 1.0e-5f)
     {
+        repaintPuck (shownX, shownY);
+        repaintPuck (x, y);
+        if (showsShares()) repaintCorners();
         shownX = x;
         shownY = y;
+    }
+    if (const auto now = presences(); now != shownPresence)
+    {
+        shownPresence = now;
         repaint();
     }
+}
+
+void XYPad::repaintPuck (float x, float y)
+{
+    const auto c = puckAt (x, y);
+    const auto p = panel();
+    repaint (juce::Rectangle<float> (40.0f, 40.0f).withCentre (c).getSmallestIntegerContainer());
+    repaint (juce::Rectangle<float> (p.getX(), c.y - 1.0f, p.getWidth(), 2.0f).getSmallestIntegerContainer());
+    repaint (juce::Rectangle<float> (c.x - 1.0f, p.getY(), 2.0f, p.getHeight()).getSmallestIntegerContainer());
+}
+
+void XYPad::repaintCorners()
+{
+    auto p = panel().getSmallestIntegerContainer();
+    repaint (p.removeFromTop ((int) (textMargin + cornerTextHeight)));
+    repaint (p.removeFromBottom ((int) (textMargin + cornerTextHeight)));
+}
+
+void XYPad::renderGlow (float scale)
+{
+    const auto p = panel();
+    juce::Path shape;
+    shape.addRoundedRectangle (p, panelRadius);
+    const auto blank = [&] { return juce::Image (juce::Image::ARGB, juce::jmax (1, juce::roundToInt ((float) getWidth() * scale)),
+                                                 juce::jmax (1, juce::roundToInt ((float) getHeight() * scale)), true); };
+
+    // every corner's light and contour lines at full strength, once per size
+    if (glow.isNull() || ! juce::exactlyEqual (scale, glowScale) || glow.getBounds() != blank().getBounds())
+    {
+        glowScale = scale;
+        for (int l = 0; l < kNumLayers; ++l)
+        {
+            auto& img = cornerGlow[(size_t) l];
+            img = blank();
+            juce::Graphics g (img);
+            g.addTransform (juce::AffineTransform::scale (scale));
+            g.reduceClipRegion (shape);
+            const auto c = layerColour (l);
+            const juce::Point<float> corner (l % 2 == 0 ? p.getX() : p.getRight(), l / 2 == 0 ? p.getY() : p.getBottom());
+            juce::ColourGradient pool (c.withAlpha (0.4f), corner, c.withAlpha (0.0f), corner.translated (p.getWidth() * 0.95f, 0.0f), true);
+            pool.addColour (0.45, c.withAlpha (0.16f));
+            g.setGradientFill (pool);
+            g.fillRect (p);
+            for (int k = 1; k <= contours; ++k)
+            {
+                const float r = contourStep * (float) k;
+                g.setColour (c.withAlpha (0.62f - 0.06f * (float) k));
+                g.drawEllipse (juce::Rectangle<float> (r * 2.0f, r * 2.0f).withCentre (corner), 0.8f);
+            }
+        }
+    }
+
+    glowPresence = presences();
+    glow = blank();
+    juce::Graphics g (glow);
+    {
+        juce::Graphics::ScopedSaveState state (g);
+        g.addTransform (juce::AffineTransform::scale (scale));
+        g.setColour (st::Theme::get().bg0);
+        g.fillPath (shape);
+    }
+    for (int l = 0; l < kNumLayers; ++l)
+        if (glowPresence[(size_t) l] > 0.0f)
+        {
+            g.setOpacity (glowPresence[(size_t) l]);
+            g.drawImageAt (cornerGlow[(size_t) l], 0, 0);
+        }
+    g.addTransform (juce::AffineTransform::scale (scale));
+    g.setColour (juce::Colours::white.withAlpha (0.12f));
+    g.drawRoundedRectangle (p.reduced (0.4f), panelRadius, 0.8f);
+}
+
+void XYPad::paintCorner (juce::Graphics& g, int l, float presence, float weight)
+{
+    const auto& t = st::Theme::get();
+    const auto& layer = proc.getKit().getLayer (pad, l);
+    const auto p = panel();
+    const bool loaded = presence > 0.0f, right = l % 2 == 1, bottom = l / 2 == 1;
+    const auto side = right ? juce::Justification::right : juce::Justification::left;
+    const float x = right ? p.getRight() - textMargin : p.getX() + textMargin, width = p.getWidth() * 0.5f - textMargin - 6.0f;
+
+    // letter, name and (while the pointer is here) the layer's share, inwards from the edge at the top
+    const float letterY = bottom ? p.getBottom() - 30.4f : p.getY() + 25.6f;
+    const float nameY = bottom ? p.getBottom() - 14.4f : p.getY() + 41.6f;
+    const float shareY = bottom ? p.getBottom() - 51.2f : p.getY() + 56.8f;
+    display::text (g, layerLetter (l), { x, letterY }, 30.0f, st::fonts::semibold (21.3f),
+                   loaded ? layerColour (l).withAlpha (presence) : t.textFaint.withAlpha (0.5f), side);
+    display::text (g, layer.source.isEmpty() ? juce::String ("Empty") : layer.name, { x, nameY }, width, st::fonts::medium (12.1f),
+                   loaded ? t.silkInk.withAlpha (presence) : t.textFaint.withAlpha (0.6f), side);
+    if (loaded && showsShares())
+        display::text (g, juce::String (juce::roundToInt (weight * weight * 100.0f)) + "%", { x, shareY }, width, st::fonts::semibold (12.1f),
+                       t.text.withAlpha (0.5f + 0.5f * presence), side);
 }
 
 void XYPad::paint (juce::Graphics& g)
 {
     const auto& t = st::Theme::get();
-    auto& kit = proc.getKit();
-    const auto f = field();
+    const auto p = panel();
     const float x = proc.getPadValue (pad, "x"), y = proc.getPadValue (pad, "y");
-    const unsigned mask = proc.getEngine().getLoadedMask (pad);
-    const auto weights = blendWeights (x, y, mask);
+    const auto weights = blendWeights (x, y, proc.getEngine().getLoadedMask (pad));
+    const auto now = presences();
 
-    style::paintWell (g, f, 10.0f);
+    const float scale = g.getInternalContext().getPhysicalPixelScaleFactor();
+    if (glow.isNull() || ! juce::exactlyEqual (scale, glowScale) || now != glowPresence || glow.getWidth() != juce::roundToInt ((float) getWidth() * scale)) renderGlow (scale);
+    g.setOpacity (1.0f);
+    g.drawImage (glow, getLocalBounds().toFloat());
 
-    // corner cells, lit by their weight
-    const float gap = 3.0f;
-    const auto inner = f.reduced (6.0f);
-    for (int l = 0; l < kNumLayers; ++l)
+    if (dropCell >= 0)
     {
-        const int cx = l % 2, cy = l / 2;
-        auto cell = juce::Rectangle<float> (inner.getX() + (float) cx * (inner.getWidth() + gap) * 0.5f,
-                                            inner.getY() + (float) cy * (inner.getHeight() + gap) * 0.5f,
-                                            (inner.getWidth() - gap) * 0.5f, (inner.getHeight() - gap) * 0.5f);
-        const auto colour = layerColour (l);
-        const bool loaded = ((mask >> l) & 1u) != 0;
-        const float w = weights[(size_t) l];
-
-        g.setColour (loaded ? colour.withAlpha (0.05f + 0.16f * w) : juce::Colours::black.withAlpha (0.25f));
-        g.fillRoundedRectangle (cell, 6.0f);
-        if (loaded && w > 0.01f)
-        {
-            // light pooling from the outer corner
-            const auto corner = juce::Point<float> (cx == 0 ? cell.getX() : cell.getRight(), cy == 0 ? cell.getY() : cell.getBottom());
-            juce::ColourGradient pool (colour.withAlpha (0.28f * w), corner.x, corner.y, colour.withAlpha (0.0f),
-                                       corner.x + cell.getWidth() * (cx == 0 ? 1.1f : -1.1f), corner.y, true);
-            g.setGradientFill (pool);
-            g.fillRoundedRectangle (cell, 6.0f);
-        }
-        if (dropCell == l)
-        {
-            g.setColour (colour.withAlpha (0.85f));
-            g.drawRoundedRectangle (cell.reduced (0.75f), 6.0f, 1.5f);
-        }
-
-        // letter + name + weight
-        g.setFont (st::fonts::semibold (24.0f));
-        g.setColour (loaded ? colour.withAlpha (0.35f + 0.6f * w) : t.textFaint.withAlpha (0.5f));
-        g.drawText (layerLetter (l), cell.withTrimmedBottom (cell.getHeight() * 0.18f), juce::Justification::centred, false);
-        g.setFont (st::fonts::medium (10.5f));
-        const auto& layer = kit.getLayer (pad, l);
-        g.setColour (loaded ? t.textDim.withAlpha (0.55f + 0.4f * w) : t.textFaint.withAlpha (0.6f));
-        const auto sub = cell.withTrimmedTop (cell.getHeight() * 0.6f).reduced (6.0f, 0.0f).withHeight (14.0f);
-        g.drawText (layer.source.isEmpty() ? juce::String ("Empty") : layer.name, sub, juce::Justification::centred, true);
-        if (loaded && (dragging || hovering))
-        {
-            g.setColour (colour.withAlpha (0.9f));
-            g.drawText (juce::String (juce::roundToInt (w * w * 100.0f)) + "%", sub.translated (0.0f, 13.0f), juce::Justification::centred, false);
-        }
+        // the quarter a dropped sample would load into lights up
+        const auto quarter = p.withSize (p.getWidth() * 0.5f, p.getHeight() * 0.5f)
+                              .translated ((float) (dropCell % 2) * p.getWidth() * 0.5f, (float) (dropCell / 2) * p.getHeight() * 0.5f).reduced (4.0f);
+        g.setColour (layerColour (dropCell).withAlpha (0.14f));
+        g.fillRoundedRectangle (quarter, panelRadius - 4.0f);
+        g.setColour (layerColour (dropCell).withAlpha (0.85f));
+        g.drawRoundedRectangle (quarter.reduced (0.75f), panelRadius - 4.0f, 1.5f);
     }
 
-    // crosshair through the puck (faded ends) and the puck itself
-    const auto area = f.reduced (10.0f);
-    const juce::Point<float> c { area.getX() + x * area.getWidth(), area.getY() + y * area.getHeight() };
-    const auto line = juce::Colours::white.withAlpha (dragging ? 0.3f : 0.16f);
-    st::paint::fadedLine (g, { f.getX() + 4.0f, c.y }, { f.getRight() - 4.0f, c.y }, line, 1.0f, 0.3f);
-    st::paint::fadedLine (g, { c.x, f.getY() + 4.0f }, { c.x, f.getBottom() - 4.0f }, line, 1.0f, 0.3f);
+    for (int l = 0; l < kNumLayers; ++l) paintCorner (g, l, now[(size_t) l], weights[(size_t) l]);
 
-    const float r = dragging ? 9.0f : 8.0f;
-    g.setColour (t.accent.withAlpha (dragging || hovering ? 0.28f : 0.16f));
-    g.fillEllipse (juce::Rectangle<float> (r * 4.0f, r * 4.0f).withCentre (c));
-    g.setColour (juce::Colours::black.withAlpha (0.5f));
-    g.fillEllipse (juce::Rectangle<float> (r * 2.0f + 2.0f, r * 2.0f + 2.0f).withCentre (c.translated (0.0f, 1.5f)));
-    g.setGradientFill (juce::ColourGradient (t.knobLight, c.x, c.y - r, t.knobDark, c.x, c.y + r, false));
-    g.fillEllipse (juce::Rectangle<float> (r * 2.0f, r * 2.0f).withCentre (c));
-    g.setColour (juce::Colours::white);
-    g.fillEllipse (juce::Rectangle<float> (r * 0.8f, r * 0.8f).withCentre (c));
+    // cross-hair and puck
+    const auto c = puckAt (x, y);
+    const auto line = juce::Colours::white.withAlpha (dragging ? 0.32f : 0.2f);
+    st::paint::fadedLine (g, { p.getX() + 8.0f, c.y }, { p.getRight() - 8.0f, c.y }, line, 0.8f, 0.03f);
+    st::paint::fadedLine (g, { c.x, p.getY() + 8.0f }, { c.x, p.getBottom() - 8.0f }, line, 0.8f, 0.03f);
+
+    const auto disc = [&] (float r) { return juce::Rectangle<float> (r * 2.0f, r * 2.0f).withCentre (c); };
+    {
+        // halo and shadow stay inside the panel when the puck is at its edge
+        juce::Graphics::ScopedSaveState state (g);
+        juce::Path shape;
+        shape.addRoundedRectangle (p, panelRadius);
+        g.reduceClipRegion (shape);
+        g.setColour (juce::Colours::white.withAlpha (showsShares() ? 0.16f : 0.1f));
+        g.fillEllipse (disc (13.6f));
+        juce::ColourGradient shadow (juce::Colours::black.withAlpha (0.4f), c.translated (0.0f, 2.4f), juce::Colours::transparentBlack, c.translated (14.0f, 2.4f), true);
+        shadow.addColour (0.5, juce::Colours::black.withAlpha (0.3f));
+        g.setGradientFill (shadow);
+        g.fillEllipse (disc (14.0f).translated (0.0f, 2.4f));
+    }
+    g.setColour (t.silkFace);
+    g.fillEllipse (disc (7.2f));
+    g.setColour (t.silkMark);
+    g.drawEllipse (disc (7.2f), 1.76f);
+    g.fillEllipse (disc (1.92f));
 }
 
 void XYPad::mouseMove (const juce::MouseEvent&)
