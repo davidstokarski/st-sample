@@ -31,7 +31,9 @@ Plugin-specific notes:
   C blue, D green, `layerColour`) only for things of that layer; red only for missing files. `Style` holds the fixed
   positions (`style::layout`), the backdrop (gradient, header strip and the glass of the four layer panels, rendered once
   per pixel scale) and `drawText` (text by baseline). Tabs are `st::paint::liftedTab`; their edge is 1 px inside the
-  component. `PadDial` is the shell's dial knob with our own ring of 41 ticks (Pan) around Level.
+  component. `PadDial` is the shell's dial knob with our own ring of 41 ticks (Pan) around Level. `WaveDisplay` (woven
+  lanes, outlines from `ThreadWave`) and `XYPad` draw their own wells and panel edges inside their bounds.
+  Needs st-shell 99b7b5f or newer.
 - Verify: `StSamplePluginTests` (engine, loading, undo, state, A/B, presets, block sizes, CPU),
   `StSamplePluginTests --snapshot <dir>` (look at the PNGs), `auval -v aumu Stsm StAu`.
   Website videos: `StSamplePluginTests --usecases <dir> [scene ...]` (`tests/UseCases.cpp`, on the shell's

@@ -30,12 +30,6 @@ namespace stsample::style
     /** Footer strip: flat and dark with a faint line along its top. */
     void paintFooter (juce::Graphics&, juce::Rectangle<float> area);
 
-    /** Smoked glass: soft shadow, dark translucent fill, an edge lit from above. */
-    void paintGlassPanel (juce::Graphics&, juce::Rectangle<float> box);
-
-    /** Recessed display well (wave lanes): dark fill and a faint hairline. */
-    void paintWell (juce::Graphics&, juce::Rectangle<float> box, float radius, juce::Colour tint = {});
-
     /** Rectangle with the soft corners of the glass panels. */
     juce::Path softRect (juce::Rectangle<float>, float radius);
 

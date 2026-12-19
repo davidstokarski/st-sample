@@ -310,9 +310,9 @@ void PadView::resized()
     play.setBounds (tab (990.4f, 35.2f));
     gmArea = learn.getBounds().withLeft (learn.getRight() + 12).withRight (mode->getX() - 10);
 
-    // lanes 246.4..660 x 96.8..355.2, blend pad 247.2 square from 674.4, 102.4
-    wave.setBounds (at (246.0f, 97.0f, 414, 258));
-    xy.setBounds (at (674.0f, 102.0f, 248, 248));
+    // both draw inside their bounds: lanes 246.4..660 x 96.8..355.2, blend pad 247.2 square from 674.4, 102.4
+    wave.setBounds (at (246.0f, 96.0f, 414, 260));
+    xy.setBounds (at (672.0f, 100.0f, 252, 252));
     level->setBounds (at (925.0f, 94.0f, 105, 119));
     velocity->setBounds (at (924.0f, 220.0f, 107, 109));
 

@@ -49,6 +49,28 @@ juce::Path softRect (juce::Rectangle<float> r, float c)
     return p;
 }
 
+/** Smoked glass: soft shadow, dark translucent fill, an edge lit from above. */
+static void paintGlassPanel (juce::Graphics& g, juce::Rectangle<float> box)
+{
+    const auto outline = softRect (box, layout::panelRadius);
+    juce::DropShadow (juce::Colours::black.withAlpha (0.24f), 19, { 0, 6 }).drawForPath (g, outline);
+    g.setColour (juce::Colour (0xff0c0b0e).withAlpha (0.45f));
+    g.fillPath (outline);
+    g.setColour (juce::Colour (0xff151418).withAlpha (0.75f));
+    g.fillPath (outline);
+
+    juce::ColourGradient smoke (juce::Colour (0xff3a3840).withAlpha (0.42f), 0.0f, box.getY(),
+                                juce::Colour (0xff131216).withAlpha (0.74f), 0.0f, box.getBottom(), false);
+    smoke.addColour (0.45, juce::Colour (0xff1d1c21).withAlpha (0.62f));
+    g.setGradientFill (smoke);
+    g.fillPath (outline);
+
+    juce::ColourGradient edge (juce::Colours::white.withAlpha (0.26f), 0.0f, box.getY(), juce::Colours::white.withAlpha (0.12f), 0.0f, box.getBottom(), false);
+    edge.addColour (0.3, juce::Colours::white.withAlpha (0.11f));
+    g.setGradientFill (edge);
+    g.strokePath (outline, juce::PathStrokeType (0.88f));
+}
+
 void paintBackdrop (juce::Graphics& g, juce::Rectangle<float> r)
 {
     const auto white = juce::Colours::white;
@@ -76,37 +98,6 @@ void paintFooter (juce::Graphics& g, juce::Rectangle<float> r)
     g.fillRect (r);
     g.setColour (juce::Colours::white.withAlpha (0.07f));
     g.fillRect (r.withHeight (0.8f));
-}
-
-void paintGlassPanel (juce::Graphics& g, juce::Rectangle<float> box)
-{
-    const auto outline = softRect (box, layout::panelRadius);
-    juce::DropShadow (juce::Colours::black.withAlpha (0.24f), 19, { 0, 6 }).drawForPath (g, outline);
-    g.setColour (juce::Colour (0xff0c0b0e).withAlpha (0.45f));
-    g.fillPath (outline);
-    g.setColour (juce::Colour (0xff151418).withAlpha (0.75f));
-    g.fillPath (outline);
-
-    juce::ColourGradient smoke (juce::Colour (0xff3a3840).withAlpha (0.42f), 0.0f, box.getY(),
-                                juce::Colour (0xff131216).withAlpha (0.74f), 0.0f, box.getBottom(), false);
-    smoke.addColour (0.45, juce::Colour (0xff1d1c21).withAlpha (0.62f));
-    g.setGradientFill (smoke);
-    g.fillPath (outline);
-
-    juce::ColourGradient edge (juce::Colours::white.withAlpha (0.26f), 0.0f, box.getY(), juce::Colours::white.withAlpha (0.12f), 0.0f, box.getBottom(), false);
-    edge.addColour (0.3, juce::Colours::white.withAlpha (0.11f));
-    g.setGradientFill (edge);
-    g.strokePath (outline, juce::PathStrokeType (0.88f));
-}
-
-void paintWell (juce::Graphics& g, juce::Rectangle<float> box, float radius, juce::Colour tint)
-{
-    auto fill = st::Theme::get().silkWell.withAlpha (0.5f);
-    if (! tint.isTransparent()) fill = fill.interpolatedWith (tint.withAlpha (0.5f), 0.02f);
-    g.setColour (fill);
-    g.fillRoundedRectangle (box, radius);
-    g.setColour (juce::Colours::white.withAlpha (0.075f));
-    g.drawRoundedRectangle (box.reduced (0.4f), radius - 0.4f, 0.8f);
 }
 
 void drawText (juce::Graphics& g, const juce::String& text, float x, float baseline, const juce::Font& font, juce::Colour c,
