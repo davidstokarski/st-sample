@@ -1,11 +1,14 @@
 // Whole-plugin tests (engine, sample loading, kit state, undo, stress) and editor snapshots.
 //   StSamplePluginTests                    run the tests
+//   StSamplePluginTests --state-compat     only the sessions of released versions (StateCompat.cpp)
 //   StSamplePluginTests --snapshot <dir>   render the editor to PNGs
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
 #include <st_shell/testing/st_test_app.h>
 
 using namespace stsample;
+
+int runStateCompat();   // StateCompat.cpp: the number of failures
 
 namespace
 {
@@ -524,6 +527,7 @@ int runTests()
     juce::ScopedJuceInitialiser_GUI gui;
     engineTests();
     processorTests();
+    failures += runStateCompat();
     std::cout << (failures == 0 ? "\nAll tests passed\n" : "\n" + juce::String (failures) + " FAILED\n");
     return failures == 0 ? 0 : 1;
 }
@@ -718,6 +722,11 @@ int runUseCaseVideos (int argc, char** argv);   // UseCases.cpp
 int main (int argc, char** argv)
 {
     juce::StringArray args (argv + 1, argc - 1);
+    if (args.contains ("--state-compat"))
+    {
+        juce::ScopedJuceInitialiser_GUI gui;
+        return runStateCompat() == 0 ? 0 : 1;
+    }
     if (args.contains ("--usecases"))
         return runUseCaseVideos (argc, argv);
     if (args.contains ("--video"))

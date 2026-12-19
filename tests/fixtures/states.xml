@@ -1,0 +1,2197 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<STATES>
+  <STATE name="default" preset="ST Kit" modified="0" canUndo="0">
+    <KIT>
+      <PAD i="0" name="Kick">
+        <LAYER i="0" source="factory:Kick Deep"/>
+        <LAYER i="1" source="factory:Kick Punch"/>
+        <LAYER i="2" source="factory:Kick Click"/>
+      </PAD>
+      <PAD i="1" name="Side Stick">
+        <LAYER i="0" source="factory:Rim"/>
+      </PAD>
+      <PAD i="2" name="Snare">
+        <LAYER i="0" source="factory:Snare Crack"/>
+        <LAYER i="1" source="factory:Snare Body"/>
+        <LAYER i="2" source="factory:Snare Rattle"/>
+      </PAD>
+      <PAD i="3" name="Clap">
+        <LAYER i="0" source="factory:Clap"/>
+      </PAD>
+      <PAD i="4" name="Snare 2">
+        <LAYER i="0" source="factory:Snare Body"/>
+        <LAYER i="1" source="factory:Clap"/>
+      </PAD>
+      <PAD i="5" name="Low Floor Tom">
+        <LAYER i="0" source="factory:Tom Low"/>
+      </PAD>
+      <PAD i="6" name="Closed Hat">
+        <LAYER i="0" source="factory:Closed Hat"/>
+      </PAD>
+      <PAD i="7" name="High Floor Tom">
+        <LAYER i="0" source="factory:Tom Low"/>
+      </PAD>
+      <PAD i="8" name="Pedal Hat">
+        <LAYER i="0" source="factory:Pedal Hat"/>
+      </PAD>
+      <PAD i="9" name="Low Tom">
+        <LAYER i="0" source="factory:Tom Mid"/>
+      </PAD>
+      <PAD i="10" name="Open Hat">
+        <LAYER i="0" source="factory:Open Hat"/>
+      </PAD>
+      <PAD i="11" name="Low-Mid Tom">
+        <LAYER i="0" source="factory:Tom Mid"/>
+      </PAD>
+      <PAD i="12" name="Hi-Mid Tom">
+        <LAYER i="0" source="factory:Tom High"/>
+      </PAD>
+      <PAD i="13" name="Crash">
+        <LAYER i="0" source="factory:Crash"/>
+      </PAD>
+      <PAD i="14" name="High Tom">
+        <LAYER i="0" source="factory:Tom High"/>
+      </PAD>
+      <PAD i="15" name="Ride">
+        <LAYER i="0" source="factory:Ride"/>
+      </PAD>
+    </KIT>
+    <PADS>
+      <PAD i="0" shownName="Kick" customName="1" note="36" engineMask="7">
+        <LAYER i="0" source="factory:Kick Deep" name="Kick Deep" status="ready"
+               frames="45600" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="1" source="factory:Kick Punch" name="Kick Punch" status="ready"
+               frames="24000" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="2" source="factory:Kick Click" name="Kick Click" status="ready"
+               frames="3840" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="1" shownName="Side Stick" customName="1" note="37" engineMask="1">
+        <LAYER i="0" source="factory:Rim" name="Rim" status="ready" frames="6720"
+               rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="2" shownName="Snare" customName="1" note="38" engineMask="7">
+        <LAYER i="0" source="factory:Snare Crack" name="Snare Crack" status="ready"
+               frames="19200" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="1" source="factory:Snare Body" name="Snare Body" status="ready"
+               frames="21600" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="2" source="factory:Snare Rattle" name="Snare Rattle" status="ready"
+               frames="26400" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="3" shownName="Clap" customName="1" note="39" engineMask="1">
+        <LAYER i="0" source="factory:Clap" name="Clap" status="ready" frames="26400"
+               rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="4" shownName="Snare 2" customName="1" note="40" engineMask="3">
+        <LAYER i="0" source="factory:Snare Body" name="Snare Body" status="ready"
+               frames="21600" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="1" source="factory:Clap" name="Clap" status="ready" frames="26400"
+               rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="5" shownName="Low Floor Tom" customName="1" note="41" engineMask="1">
+        <LAYER i="0" source="factory:Tom Low" name="Tom Low" status="ready"
+               frames="40800" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="6" shownName="Closed Hat" customName="1" note="42" engineMask="1">
+        <LAYER i="0" source="factory:Closed Hat" name="Closed Hat" status="ready"
+               frames="7680" rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="7" shownName="High Floor Tom" customName="1" note="43" engineMask="1">
+        <LAYER i="0" source="factory:Tom Low" name="Tom Low" status="ready"
+               frames="40800" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="8" shownName="Pedal Hat" customName="1" note="44" engineMask="1">
+        <LAYER i="0" source="factory:Pedal Hat" name="Pedal Hat" status="ready"
+               frames="12480" rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="9" shownName="Low Tom" customName="1" note="45" engineMask="1">
+        <LAYER i="0" source="factory:Tom Mid" name="Tom Mid" status="ready"
+               frames="36000" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="10" shownName="Open Hat" customName="1" note="46" engineMask="1">
+        <LAYER i="0" source="factory:Open Hat" name="Open Hat" status="ready"
+               frames="52800" rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="11" shownName="Low-Mid Tom" customName="1" note="47" engineMask="1">
+        <LAYER i="0" source="factory:Tom Mid" name="Tom Mid" status="ready"
+               frames="36000" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="12" shownName="Hi-Mid Tom" customName="1" note="48" engineMask="1">
+        <LAYER i="0" source="factory:Tom High" name="Tom High" status="ready"
+               frames="31200" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="13" shownName="Crash" customName="1" note="49" engineMask="1">
+        <LAYER i="0" source="factory:Crash" name="Crash" status="ready" frames="124800"
+               rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="14" shownName="High Tom" customName="1" note="50" engineMask="1">
+        <LAYER i="0" source="factory:Tom High" name="Tom High" status="ready"
+               frames="31200" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="15" shownName="Ride" customName="1" note="51" engineMask="1">
+        <LAYER i="0" source="factory:Ride" name="Ride" status="ready" frames="115200"
+               rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+    </PADS>
+    <UI/>
+    <EDITOR width="1040" height="690" selectedPad="0" middleC="3">
+      <UI scale="1.0" selectedPad="0"/>
+    </EDITOR>
+  </STATE>
+  <STATE name="init" preset="Init" modified="0" canUndo="0">
+    <PADS>
+      <PAD i="0" shownName="Pad 1" customName="0" note="36" engineMask="0"/>
+      <PAD i="1" shownName="Pad 2" customName="0" note="37" engineMask="0"/>
+      <PAD i="2" shownName="Pad 3" customName="0" note="38" engineMask="0"/>
+      <PAD i="3" shownName="Pad 4" customName="0" note="39" engineMask="0"/>
+      <PAD i="4" shownName="Pad 5" customName="0" note="40" engineMask="0"/>
+      <PAD i="5" shownName="Pad 6" customName="0" note="41" engineMask="0"/>
+      <PAD i="6" shownName="Pad 7" customName="0" note="42" engineMask="0"/>
+      <PAD i="7" shownName="Pad 8" customName="0" note="43" engineMask="0"/>
+      <PAD i="8" shownName="Pad 9" customName="0" note="44" engineMask="0"/>
+      <PAD i="9" shownName="Pad 10" customName="0" note="45" engineMask="0"/>
+      <PAD i="10" shownName="Pad 11" customName="0" note="46" engineMask="0"/>
+      <PAD i="11" shownName="Pad 12" customName="0" note="47" engineMask="0"/>
+      <PAD i="12" shownName="Pad 13" customName="0" note="48" engineMask="0"/>
+      <PAD i="13" shownName="Pad 14" customName="0" note="49" engineMask="0"/>
+      <PAD i="14" shownName="Pad 15" customName="0" note="50" engineMask="0"/>
+      <PAD i="15" shownName="Pad 16" customName="0" note="51" engineMask="0"/>
+    </PADS>
+    <UI/>
+    <EDITOR width="1040" height="690" selectedPad="0" middleC="3">
+      <UI scale="1.0" selectedPad="0"/>
+    </EDITOR>
+  </STATE>
+  <STATE name="layer_lab" preset="Layer Lab" modified="0" canUndo="0">
+    <KIT>
+      <PAD i="0" name="Kick Morph">
+        <LAYER i="0" source="factory:Kick Deep"/>
+        <LAYER i="1" source="factory:Kick Punch"/>
+        <LAYER i="2" source="factory:Kick Sub"/>
+        <LAYER i="3" source="factory:Kick Click"/>
+      </PAD>
+      <PAD i="1" name="Rim">
+        <LAYER i="0" source="factory:Rim"/>
+      </PAD>
+      <PAD i="2" name="Snare Morph">
+        <LAYER i="0" source="factory:Snare Crack"/>
+        <LAYER i="1" source="factory:Snare Body"/>
+        <LAYER i="2" source="factory:Snare Rattle"/>
+        <LAYER i="3" source="factory:Clap"/>
+      </PAD>
+      <PAD i="3" name="Clap Stack">
+        <LAYER i="0" source="factory:Clap"/>
+        <LAYER i="1" source="factory:Snare Rattle"/>
+      </PAD>
+      <PAD i="6" name="Closed Hat">
+        <LAYER i="0" source="factory:Closed Hat"/>
+        <LAYER i="1" source="factory:Shaker"/>
+      </PAD>
+      <PAD i="8" name="Pedal Hat">
+        <LAYER i="0" source="factory:Pedal Hat"/>
+      </PAD>
+      <PAD i="10" name="Open Hat">
+        <LAYER i="0" source="factory:Open Hat"/>
+      </PAD>
+      <PAD i="13" name="Crash">
+        <LAYER i="0" source="factory:Crash"/>
+      </PAD>
+      <PAD i="15" name="Ride">
+        <LAYER i="0" source="factory:Ride"/>
+      </PAD>
+    </KIT>
+    <PADS>
+      <PAD i="0" shownName="Kick Morph" customName="1" note="36" engineMask="15">
+        <LAYER i="0" source="factory:Kick Deep" name="Kick Deep" status="ready"
+               frames="45600" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="1" source="factory:Kick Punch" name="Kick Punch" status="ready"
+               frames="24000" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="2" source="factory:Kick Sub" name="Kick Sub" status="ready"
+               frames="67200" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="3" source="factory:Kick Click" name="Kick Click" status="ready"
+               frames="3840" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="1" shownName="Rim" customName="1" note="37" engineMask="1">
+        <LAYER i="0" source="factory:Rim" name="Rim" status="ready" frames="6720"
+               rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="2" shownName="Snare Morph" customName="1" note="38" engineMask="15">
+        <LAYER i="0" source="factory:Snare Crack" name="Snare Crack" status="ready"
+               frames="19200" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="1" source="factory:Snare Body" name="Snare Body" status="ready"
+               frames="21600" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="2" source="factory:Snare Rattle" name="Snare Rattle" status="ready"
+               frames="26400" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="3" source="factory:Clap" name="Clap" status="ready" frames="26400"
+               rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="3" shownName="Clap Stack" customName="1" note="39" engineMask="3">
+        <LAYER i="0" source="factory:Clap" name="Clap" status="ready" frames="26400"
+               rate="48000.0" channels="2" peak="0.8910"/>
+        <LAYER i="1" source="factory:Snare Rattle" name="Snare Rattle" status="ready"
+               frames="26400" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="4" shownName="Pad 5" customName="0" note="40" engineMask="0"/>
+      <PAD i="5" shownName="Pad 6" customName="0" note="41" engineMask="0"/>
+      <PAD i="6" shownName="Closed Hat" customName="1" note="42" engineMask="3">
+        <LAYER i="0" source="factory:Closed Hat" name="Closed Hat" status="ready"
+               frames="7680" rate="48000.0" channels="2" peak="0.8910"/>
+        <LAYER i="1" source="factory:Shaker" name="Shaker" status="ready" frames="8640"
+               rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="7" shownName="Pad 8" customName="0" note="43" engineMask="0"/>
+      <PAD i="8" shownName="Pedal Hat" customName="1" note="44" engineMask="1">
+        <LAYER i="0" source="factory:Pedal Hat" name="Pedal Hat" status="ready"
+               frames="12480" rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="9" shownName="Pad 10" customName="0" note="45" engineMask="0"/>
+      <PAD i="10" shownName="Open Hat" customName="1" note="46" engineMask="1">
+        <LAYER i="0" source="factory:Open Hat" name="Open Hat" status="ready"
+               frames="52800" rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="11" shownName="Pad 12" customName="0" note="47" engineMask="0"/>
+      <PAD i="12" shownName="Pad 13" customName="0" note="48" engineMask="0"/>
+      <PAD i="13" shownName="Crash" customName="1" note="49" engineMask="1">
+        <LAYER i="0" source="factory:Crash" name="Crash" status="ready" frames="124800"
+               rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="14" shownName="Pad 15" customName="0" note="50" engineMask="0"/>
+      <PAD i="15" shownName="Ride" customName="1" note="51" engineMask="1">
+        <LAYER i="0" source="factory:Ride" name="Ride" status="ready" frames="115200"
+               rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+    </PADS>
+    <UI/>
+    <EDITOR width="1040" height="690" selectedPad="0" middleC="3">
+      <UI scale="1.0" selectedPad="0"/>
+    </EDITOR>
+  </STATE>
+  <STATE name="boom" preset="Boom Kit" modified="0" canUndo="0">
+    <KIT>
+      <PAD i="0" name="Boom">
+        <LAYER i="0" source="factory:Kick Sub"/>
+        <LAYER i="1" source="factory:Kick Click"/>
+      </PAD>
+      <PAD i="1" name="Rim">
+        <LAYER i="0" source="factory:Rim"/>
+      </PAD>
+      <PAD i="2" name="Snare">
+        <LAYER i="0" source="factory:Snare Body"/>
+        <LAYER i="1" source="factory:Snare Rattle"/>
+      </PAD>
+      <PAD i="3" name="Clap">
+        <LAYER i="0" source="factory:Clap"/>
+      </PAD>
+      <PAD i="5" name="Tom Low">
+        <LAYER i="0" source="factory:Tom Low"/>
+      </PAD>
+      <PAD i="6" name="Closed Hat">
+        <LAYER i="0" source="factory:Closed Hat"/>
+      </PAD>
+      <PAD i="7" name="Tom Mid">
+        <LAYER i="0" source="factory:Tom Mid"/>
+      </PAD>
+      <PAD i="9" name="Tom High">
+        <LAYER i="0" source="factory:Tom High"/>
+      </PAD>
+      <PAD i="10" name="Open Hat">
+        <LAYER i="0" source="factory:Open Hat"/>
+      </PAD>
+      <PAD i="11" name="Shaker">
+        <LAYER i="0" source="factory:Shaker"/>
+      </PAD>
+      <PAD i="12" name="Cowbell">
+        <LAYER i="0" source="factory:Cowbell"/>
+      </PAD>
+      <PAD i="13" name="Crash">
+        <LAYER i="0" source="factory:Crash"/>
+      </PAD>
+    </KIT>
+    <PADS>
+      <PAD i="0" shownName="Boom" customName="1" note="36" engineMask="3">
+        <LAYER i="0" source="factory:Kick Sub" name="Kick Sub" status="ready"
+               frames="67200" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="1" source="factory:Kick Click" name="Kick Click" status="ready"
+               frames="3840" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="1" shownName="Rim" customName="1" note="37" engineMask="1">
+        <LAYER i="0" source="factory:Rim" name="Rim" status="ready" frames="6720"
+               rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="2" shownName="Snare" customName="1" note="38" engineMask="3">
+        <LAYER i="0" source="factory:Snare Body" name="Snare Body" status="ready"
+               frames="21600" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="1" source="factory:Snare Rattle" name="Snare Rattle" status="ready"
+               frames="26400" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="3" shownName="Clap" customName="1" note="39" engineMask="1">
+        <LAYER i="0" source="factory:Clap" name="Clap" status="ready" frames="26400"
+               rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="4" shownName="Pad 5" customName="0" note="40" engineMask="0"/>
+      <PAD i="5" shownName="Tom Low" customName="1" note="41" engineMask="1">
+        <LAYER i="0" source="factory:Tom Low" name="Tom Low" status="ready"
+               frames="40800" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="6" shownName="Closed Hat" customName="1" note="42" engineMask="1">
+        <LAYER i="0" source="factory:Closed Hat" name="Closed Hat" status="ready"
+               frames="7680" rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="7" shownName="Tom Mid" customName="1" note="43" engineMask="1">
+        <LAYER i="0" source="factory:Tom Mid" name="Tom Mid" status="ready"
+               frames="36000" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="8" shownName="Pad 9" customName="0" note="44" engineMask="0"/>
+      <PAD i="9" shownName="Tom High" customName="1" note="45" engineMask="1">
+        <LAYER i="0" source="factory:Tom High" name="Tom High" status="ready"
+               frames="31200" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="10" shownName="Open Hat" customName="1" note="46" engineMask="1">
+        <LAYER i="0" source="factory:Open Hat" name="Open Hat" status="ready"
+               frames="52800" rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="11" shownName="Shaker" customName="1" note="47" engineMask="1">
+        <LAYER i="0" source="factory:Shaker" name="Shaker" status="ready" frames="8640"
+               rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="12" shownName="Cowbell" customName="1" note="48" engineMask="1">
+        <LAYER i="0" source="factory:Cowbell" name="Cowbell" status="ready"
+               frames="19200" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="13" shownName="Crash" customName="1" note="49" engineMask="1">
+        <LAYER i="0" source="factory:Crash" name="Crash" status="ready" frames="124800"
+               rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="14" shownName="Pad 15" customName="0" note="50" engineMask="0"/>
+      <PAD i="15" shownName="Pad 16" customName="0" note="51" engineMask="0"/>
+    </PADS>
+    <UI/>
+    <EDITOR width="1040" height="690" selectedPad="0" middleC="3">
+      <UI scale="1.0" selectedPad="0"/>
+    </EDITOR>
+  </STATE>
+  <STATE name="sweep000" preset="ST Kit" modified="0" canUndo="0">
+    <KIT>
+      <PAD i="0" name="Kick">
+        <LAYER i="0" source="factory:Kick Deep"/>
+        <LAYER i="1" source="factory:Kick Punch"/>
+        <LAYER i="2" source="factory:Kick Click"/>
+      </PAD>
+      <PAD i="1" name="Side Stick">
+        <LAYER i="0" source="factory:Rim"/>
+      </PAD>
+      <PAD i="2" name="Snare">
+        <LAYER i="0" source="factory:Snare Crack"/>
+        <LAYER i="1" source="factory:Snare Body"/>
+        <LAYER i="2" source="factory:Snare Rattle"/>
+      </PAD>
+      <PAD i="3" name="Clap">
+        <LAYER i="0" source="factory:Clap"/>
+      </PAD>
+      <PAD i="4" name="Snare 2">
+        <LAYER i="0" source="factory:Snare Body"/>
+        <LAYER i="1" source="factory:Clap"/>
+      </PAD>
+      <PAD i="5" name="Low Floor Tom">
+        <LAYER i="0" source="factory:Tom Low"/>
+      </PAD>
+      <PAD i="6" name="Closed Hat">
+        <LAYER i="0" source="factory:Closed Hat"/>
+      </PAD>
+      <PAD i="7" name="High Floor Tom">
+        <LAYER i="0" source="factory:Tom Low"/>
+      </PAD>
+      <PAD i="8" name="Pedal Hat">
+        <LAYER i="0" source="factory:Pedal Hat"/>
+      </PAD>
+      <PAD i="9" name="Low Tom">
+        <LAYER i="0" source="factory:Tom Mid"/>
+      </PAD>
+      <PAD i="10" name="Open Hat">
+        <LAYER i="0" source="factory:Open Hat"/>
+      </PAD>
+      <PAD i="11" name="Low-Mid Tom">
+        <LAYER i="0" source="factory:Tom Mid"/>
+      </PAD>
+      <PAD i="12" name="Hi-Mid Tom">
+        <LAYER i="0" source="factory:Tom High"/>
+      </PAD>
+      <PAD i="13" name="Crash">
+        <LAYER i="0" source="factory:Crash"/>
+      </PAD>
+      <PAD i="14" name="High Tom">
+        <LAYER i="0" source="factory:Tom High"/>
+      </PAD>
+      <PAD i="15" name="Ride">
+        <LAYER i="0" source="factory:Ride"/>
+      </PAD>
+    </KIT>
+    <PADS>
+      <PAD i="0" shownName="Kick" customName="1" note="0" engineMask="7">
+        <LAYER i="0" source="factory:Kick Deep" name="Kick Deep" status="ready"
+               frames="45600" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="1" source="factory:Kick Punch" name="Kick Punch" status="ready"
+               frames="24000" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="2" source="factory:Kick Click" name="Kick Click" status="ready"
+               frames="3840" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="1" shownName="Side Stick" customName="1" note="0" engineMask="1">
+        <LAYER i="0" source="factory:Rim" name="Rim" status="ready" frames="6720"
+               rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="2" shownName="Snare" customName="1" note="0" engineMask="7">
+        <LAYER i="0" source="factory:Snare Crack" name="Snare Crack" status="ready"
+               frames="19200" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="1" source="factory:Snare Body" name="Snare Body" status="ready"
+               frames="21600" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="2" source="factory:Snare Rattle" name="Snare Rattle" status="ready"
+               frames="26400" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="3" shownName="Clap" customName="1" note="0" engineMask="1">
+        <LAYER i="0" source="factory:Clap" name="Clap" status="ready" frames="26400"
+               rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="4" shownName="Snare 2" customName="1" note="0" engineMask="3">
+        <LAYER i="0" source="factory:Snare Body" name="Snare Body" status="ready"
+               frames="21600" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="1" source="factory:Clap" name="Clap" status="ready" frames="26400"
+               rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="5" shownName="Low Floor Tom" customName="1" note="0" engineMask="1">
+        <LAYER i="0" source="factory:Tom Low" name="Tom Low" status="ready"
+               frames="40800" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="6" shownName="Closed Hat" customName="1" note="0" engineMask="1">
+        <LAYER i="0" source="factory:Closed Hat" name="Closed Hat" status="ready"
+               frames="7680" rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="7" shownName="High Floor Tom" customName="1" note="0" engineMask="1">
+        <LAYER i="0" source="factory:Tom Low" name="Tom Low" status="ready"
+               frames="40800" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="8" shownName="Pedal Hat" customName="1" note="0" engineMask="1">
+        <LAYER i="0" source="factory:Pedal Hat" name="Pedal Hat" status="ready"
+               frames="12480" rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="9" shownName="Low Tom" customName="1" note="0" engineMask="1">
+        <LAYER i="0" source="factory:Tom Mid" name="Tom Mid" status="ready"
+               frames="36000" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="10" shownName="Open Hat" customName="1" note="0" engineMask="1">
+        <LAYER i="0" source="factory:Open Hat" name="Open Hat" status="ready"
+               frames="52800" rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="11" shownName="Low-Mid Tom" customName="1" note="0" engineMask="1">
+        <LAYER i="0" source="factory:Tom Mid" name="Tom Mid" status="ready"
+               frames="36000" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="12" shownName="Hi-Mid Tom" customName="1" note="0" engineMask="1">
+        <LAYER i="0" source="factory:Tom High" name="Tom High" status="ready"
+               frames="31200" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="13" shownName="Crash" customName="1" note="0" engineMask="1">
+        <LAYER i="0" source="factory:Crash" name="Crash" status="ready" frames="124800"
+               rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="14" shownName="High Tom" customName="1" note="0" engineMask="1">
+        <LAYER i="0" source="factory:Tom High" name="Tom High" status="ready"
+               frames="31200" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="15" shownName="Ride" customName="1" note="0" engineMask="1">
+        <LAYER i="0" source="factory:Ride" name="Ride" status="ready" frames="115200"
+               rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+    </PADS>
+    <UI/>
+    <EDITOR width="1040" height="690" selectedPad="0" middleC="3">
+      <UI scale="1.0" selectedPad="0" keyboardLowest="0"/>
+    </EDITOR>
+  </STATE>
+  <STATE name="sweep037" preset="ST Kit" modified="0" canUndo="0">
+    <KIT>
+      <PAD i="0" name="Kick">
+        <LAYER i="0" source="factory:Kick Deep"/>
+        <LAYER i="1" source="factory:Kick Punch"/>
+        <LAYER i="2" source="factory:Kick Click"/>
+      </PAD>
+      <PAD i="1" name="Side Stick">
+        <LAYER i="0" source="factory:Rim"/>
+      </PAD>
+      <PAD i="2" name="Snare">
+        <LAYER i="0" source="factory:Snare Crack"/>
+        <LAYER i="1" source="factory:Snare Body"/>
+        <LAYER i="2" source="factory:Snare Rattle"/>
+      </PAD>
+      <PAD i="3" name="Clap">
+        <LAYER i="0" source="factory:Clap"/>
+      </PAD>
+      <PAD i="4" name="Snare 2">
+        <LAYER i="0" source="factory:Snare Body"/>
+        <LAYER i="1" source="factory:Clap"/>
+      </PAD>
+      <PAD i="5" name="Low Floor Tom">
+        <LAYER i="0" source="factory:Tom Low"/>
+      </PAD>
+      <PAD i="6" name="Closed Hat">
+        <LAYER i="0" source="factory:Closed Hat"/>
+      </PAD>
+      <PAD i="7" name="High Floor Tom">
+        <LAYER i="0" source="factory:Tom Low"/>
+      </PAD>
+      <PAD i="8" name="Pedal Hat">
+        <LAYER i="0" source="factory:Pedal Hat"/>
+      </PAD>
+      <PAD i="9" name="Low Tom">
+        <LAYER i="0" source="factory:Tom Mid"/>
+      </PAD>
+      <PAD i="10" name="Open Hat">
+        <LAYER i="0" source="factory:Open Hat"/>
+      </PAD>
+      <PAD i="11" name="Low-Mid Tom">
+        <LAYER i="0" source="factory:Tom Mid"/>
+      </PAD>
+      <PAD i="12" name="Hi-Mid Tom">
+        <LAYER i="0" source="factory:Tom High"/>
+      </PAD>
+      <PAD i="13" name="Crash">
+        <LAYER i="0" source="factory:Crash"/>
+      </PAD>
+      <PAD i="14" name="High Tom">
+        <LAYER i="0" source="factory:Tom High"/>
+      </PAD>
+      <PAD i="15" name="Ride">
+        <LAYER i="0" source="factory:Ride"/>
+      </PAD>
+    </KIT>
+    <PADS>
+      <PAD i="0" shownName="Kick" customName="1" note="47" engineMask="7">
+        <LAYER i="0" source="factory:Kick Deep" name="Kick Deep" status="ready"
+               frames="45600" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="1" source="factory:Kick Punch" name="Kick Punch" status="ready"
+               frames="24000" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="2" source="factory:Kick Click" name="Kick Click" status="ready"
+               frames="3840" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="1" shownName="Side Stick" customName="1" note="47" engineMask="1">
+        <LAYER i="0" source="factory:Rim" name="Rim" status="ready" frames="6720"
+               rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="2" shownName="Snare" customName="1" note="47" engineMask="7">
+        <LAYER i="0" source="factory:Snare Crack" name="Snare Crack" status="ready"
+               frames="19200" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="1" source="factory:Snare Body" name="Snare Body" status="ready"
+               frames="21600" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="2" source="factory:Snare Rattle" name="Snare Rattle" status="ready"
+               frames="26400" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="3" shownName="Clap" customName="1" note="47" engineMask="1">
+        <LAYER i="0" source="factory:Clap" name="Clap" status="ready" frames="26400"
+               rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="4" shownName="Snare 2" customName="1" note="47" engineMask="3">
+        <LAYER i="0" source="factory:Snare Body" name="Snare Body" status="ready"
+               frames="21600" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="1" source="factory:Clap" name="Clap" status="ready" frames="26400"
+               rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="5" shownName="Low Floor Tom" customName="1" note="47" engineMask="1">
+        <LAYER i="0" source="factory:Tom Low" name="Tom Low" status="ready"
+               frames="40800" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="6" shownName="Closed Hat" customName="1" note="47" engineMask="1">
+        <LAYER i="0" source="factory:Closed Hat" name="Closed Hat" status="ready"
+               frames="7680" rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="7" shownName="High Floor Tom" customName="1" note="47" engineMask="1">
+        <LAYER i="0" source="factory:Tom Low" name="Tom Low" status="ready"
+               frames="40800" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="8" shownName="Pedal Hat" customName="1" note="47" engineMask="1">
+        <LAYER i="0" source="factory:Pedal Hat" name="Pedal Hat" status="ready"
+               frames="12480" rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="9" shownName="Low Tom" customName="1" note="47" engineMask="1">
+        <LAYER i="0" source="factory:Tom Mid" name="Tom Mid" status="ready"
+               frames="36000" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="10" shownName="Open Hat" customName="1" note="47" engineMask="1">
+        <LAYER i="0" source="factory:Open Hat" name="Open Hat" status="ready"
+               frames="52800" rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="11" shownName="Low-Mid Tom" customName="1" note="47" engineMask="1">
+        <LAYER i="0" source="factory:Tom Mid" name="Tom Mid" status="ready"
+               frames="36000" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="12" shownName="Hi-Mid Tom" customName="1" note="47" engineMask="1">
+        <LAYER i="0" source="factory:Tom High" name="Tom High" status="ready"
+               frames="31200" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="13" shownName="Crash" customName="1" note="47" engineMask="1">
+        <LAYER i="0" source="factory:Crash" name="Crash" status="ready" frames="124800"
+               rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="14" shownName="High Tom" customName="1" note="47" engineMask="1">
+        <LAYER i="0" source="factory:Tom High" name="Tom High" status="ready"
+               frames="31200" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="15" shownName="Ride" customName="1" note="47" engineMask="1">
+        <LAYER i="0" source="factory:Ride" name="Ride" status="ready" frames="115200"
+               rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+    </PADS>
+    <UI/>
+    <EDITOR width="1040" height="690" selectedPad="0" middleC="3">
+      <UI scale="1.0" selectedPad="0"/>
+    </EDITOR>
+  </STATE>
+  <STATE name="sweep100" preset="ST Kit" modified="0" canUndo="0">
+    <KIT>
+      <PAD i="0" name="Kick">
+        <LAYER i="0" source="factory:Kick Deep"/>
+        <LAYER i="1" source="factory:Kick Punch"/>
+        <LAYER i="2" source="factory:Kick Click"/>
+      </PAD>
+      <PAD i="1" name="Side Stick">
+        <LAYER i="0" source="factory:Rim"/>
+      </PAD>
+      <PAD i="2" name="Snare">
+        <LAYER i="0" source="factory:Snare Crack"/>
+        <LAYER i="1" source="factory:Snare Body"/>
+        <LAYER i="2" source="factory:Snare Rattle"/>
+      </PAD>
+      <PAD i="3" name="Clap">
+        <LAYER i="0" source="factory:Clap"/>
+      </PAD>
+      <PAD i="4" name="Snare 2">
+        <LAYER i="0" source="factory:Snare Body"/>
+        <LAYER i="1" source="factory:Clap"/>
+      </PAD>
+      <PAD i="5" name="Low Floor Tom">
+        <LAYER i="0" source="factory:Tom Low"/>
+      </PAD>
+      <PAD i="6" name="Closed Hat">
+        <LAYER i="0" source="factory:Closed Hat"/>
+      </PAD>
+      <PAD i="7" name="High Floor Tom">
+        <LAYER i="0" source="factory:Tom Low"/>
+      </PAD>
+      <PAD i="8" name="Pedal Hat">
+        <LAYER i="0" source="factory:Pedal Hat"/>
+      </PAD>
+      <PAD i="9" name="Low Tom">
+        <LAYER i="0" source="factory:Tom Mid"/>
+      </PAD>
+      <PAD i="10" name="Open Hat">
+        <LAYER i="0" source="factory:Open Hat"/>
+      </PAD>
+      <PAD i="11" name="Low-Mid Tom">
+        <LAYER i="0" source="factory:Tom Mid"/>
+      </PAD>
+      <PAD i="12" name="Hi-Mid Tom">
+        <LAYER i="0" source="factory:Tom High"/>
+      </PAD>
+      <PAD i="13" name="Crash">
+        <LAYER i="0" source="factory:Crash"/>
+      </PAD>
+      <PAD i="14" name="High Tom">
+        <LAYER i="0" source="factory:Tom High"/>
+      </PAD>
+      <PAD i="15" name="Ride">
+        <LAYER i="0" source="factory:Ride"/>
+      </PAD>
+    </KIT>
+    <PADS>
+      <PAD i="0" shownName="Kick" customName="1" note="127" engineMask="7">
+        <LAYER i="0" source="factory:Kick Deep" name="Kick Deep" status="ready"
+               frames="45600" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="1" source="factory:Kick Punch" name="Kick Punch" status="ready"
+               frames="24000" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="2" source="factory:Kick Click" name="Kick Click" status="ready"
+               frames="3840" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="1" shownName="Side Stick" customName="1" note="127" engineMask="1">
+        <LAYER i="0" source="factory:Rim" name="Rim" status="ready" frames="6720"
+               rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="2" shownName="Snare" customName="1" note="127" engineMask="7">
+        <LAYER i="0" source="factory:Snare Crack" name="Snare Crack" status="ready"
+               frames="19200" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="1" source="factory:Snare Body" name="Snare Body" status="ready"
+               frames="21600" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="2" source="factory:Snare Rattle" name="Snare Rattle" status="ready"
+               frames="26400" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="3" shownName="Clap" customName="1" note="127" engineMask="1">
+        <LAYER i="0" source="factory:Clap" name="Clap" status="ready" frames="26400"
+               rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="4" shownName="Snare 2" customName="1" note="127" engineMask="3">
+        <LAYER i="0" source="factory:Snare Body" name="Snare Body" status="ready"
+               frames="21600" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="1" source="factory:Clap" name="Clap" status="ready" frames="26400"
+               rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="5" shownName="Low Floor Tom" customName="1" note="127" engineMask="1">
+        <LAYER i="0" source="factory:Tom Low" name="Tom Low" status="ready"
+               frames="40800" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="6" shownName="Closed Hat" customName="1" note="127" engineMask="1">
+        <LAYER i="0" source="factory:Closed Hat" name="Closed Hat" status="ready"
+               frames="7680" rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="7" shownName="High Floor Tom" customName="1" note="127" engineMask="1">
+        <LAYER i="0" source="factory:Tom Low" name="Tom Low" status="ready"
+               frames="40800" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="8" shownName="Pedal Hat" customName="1" note="127" engineMask="1">
+        <LAYER i="0" source="factory:Pedal Hat" name="Pedal Hat" status="ready"
+               frames="12480" rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="9" shownName="Low Tom" customName="1" note="127" engineMask="1">
+        <LAYER i="0" source="factory:Tom Mid" name="Tom Mid" status="ready"
+               frames="36000" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="10" shownName="Open Hat" customName="1" note="127" engineMask="1">
+        <LAYER i="0" source="factory:Open Hat" name="Open Hat" status="ready"
+               frames="52800" rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="11" shownName="Low-Mid Tom" customName="1" note="127" engineMask="1">
+        <LAYER i="0" source="factory:Tom Mid" name="Tom Mid" status="ready"
+               frames="36000" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="12" shownName="Hi-Mid Tom" customName="1" note="127" engineMask="1">
+        <LAYER i="0" source="factory:Tom High" name="Tom High" status="ready"
+               frames="31200" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="13" shownName="Crash" customName="1" note="127" engineMask="1">
+        <LAYER i="0" source="factory:Crash" name="Crash" status="ready" frames="124800"
+               rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="14" shownName="High Tom" customName="1" note="127" engineMask="1">
+        <LAYER i="0" source="factory:Tom High" name="Tom High" status="ready"
+               frames="31200" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="15" shownName="Ride" customName="1" note="127" engineMask="1">
+        <LAYER i="0" source="factory:Ride" name="Ride" status="ready" frames="115200"
+               rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+    </PADS>
+    <UI/>
+    <EDITOR width="1040" height="690" selectedPad="0" middleC="3">
+      <UI scale="1.0" selectedPad="0" keyboardLowest="48"/>
+    </EDITOR>
+  </STATE>
+  <STATE name="dense" preset="ST Kit" modified="0" canUndo="0">
+    <KIT>
+      <PAD i="0" name="Kick">
+        <LAYER i="0" source="factory:Kick Deep"/>
+        <LAYER i="1" source="factory:Kick Punch"/>
+        <LAYER i="2" source="factory:Kick Click"/>
+        <LAYER i="3" source="factory:Kick Sub"/>
+      </PAD>
+      <PAD i="1" name="Side Stick">
+        <LAYER i="0" source="factory:Rim"/>
+        <LAYER i="1" source="factory:Ride"/>
+        <LAYER i="2" source="factory:Snare Crack"/>
+        <LAYER i="3" source="factory:Open Hat"/>
+      </PAD>
+      <PAD i="2" name="Snare">
+        <LAYER i="0" source="factory:Snare Crack"/>
+        <LAYER i="1" source="factory:Snare Body"/>
+        <LAYER i="2" source="factory:Snare Rattle"/>
+        <LAYER i="3" source="factory:Kick Punch"/>
+      </PAD>
+      <PAD i="3" name="Clap">
+        <LAYER i="0" source="factory:Clap"/>
+        <LAYER i="1" source="factory:Crash"/>
+        <LAYER i="2" source="factory:Kick Click"/>
+        <LAYER i="3" source="factory:Pedal Hat"/>
+      </PAD>
+      <PAD i="4" name="Snare 2">
+        <LAYER i="0" source="factory:Snare Body"/>
+        <LAYER i="1" source="factory:Clap"/>
+        <LAYER i="2" source="factory:Tom Low"/>
+        <LAYER i="3" source="factory:Kick Deep"/>
+      </PAD>
+      <PAD i="5" name="Low Floor Tom">
+        <LAYER i="0" source="factory:Tom Low"/>
+        <LAYER i="1" source="factory:Tom High"/>
+        <LAYER i="2" source="factory:Kick Sub"/>
+        <LAYER i="3" source="factory:Closed Hat"/>
+      </PAD>
+      <PAD i="6" name="Closed Hat">
+        <LAYER i="0" source="factory:Closed Hat"/>
+        <LAYER i="1" source="factory:Snare Crack"/>
+        <LAYER i="2" source="factory:Open Hat"/>
+        <LAYER i="3" source="factory:Cowbell"/>
+      </PAD>
+      <PAD i="7" name="High Floor Tom">
+        <LAYER i="0" source="factory:Tom Low"/>
+        <LAYER i="1" source="factory:Tom Mid"/>
+        <LAYER i="2" source="factory:Kick Punch"/>
+        <LAYER i="3" source="factory:Rim"/>
+      </PAD>
+      <PAD i="8" name="Pedal Hat">
+        <LAYER i="0" source="factory:Pedal Hat"/>
+        <LAYER i="1" source="factory:Kick Click"/>
+        <LAYER i="2" source="factory:Pedal Hat"/>
+        <LAYER i="3" source="factory:Shaker"/>
+      </PAD>
+      <PAD i="9" name="Low Tom">
+        <LAYER i="0" source="factory:Tom Mid"/>
+        <LAYER i="1" source="factory:Tom Low"/>
+        <LAYER i="2" source="factory:Kick Deep"/>
+        <LAYER i="3" source="factory:Clap"/>
+      </PAD>
+      <PAD i="10" name="Open Hat">
+        <LAYER i="0" source="factory:Open Hat"/>
+        <LAYER i="1" source="factory:Kick Sub"/>
+        <LAYER i="2" source="factory:Closed Hat"/>
+        <LAYER i="3" source="factory:Ride"/>
+      </PAD>
+      <PAD i="11" name="Low-Mid Tom">
+        <LAYER i="0" source="factory:Tom Mid"/>
+        <LAYER i="1" source="factory:Open Hat"/>
+        <LAYER i="2" source="factory:Cowbell"/>
+        <LAYER i="3" source="factory:Snare Rattle"/>
+      </PAD>
+      <PAD i="12" name="Hi-Mid Tom">
+        <LAYER i="0" source="factory:Tom High"/>
+        <LAYER i="1" source="factory:Kick Punch"/>
+        <LAYER i="2" source="factory:Rim"/>
+        <LAYER i="3" source="factory:Crash"/>
+      </PAD>
+      <PAD i="13" name="Crash">
+        <LAYER i="0" source="factory:Crash"/>
+        <LAYER i="1" source="factory:Pedal Hat"/>
+        <LAYER i="2" source="factory:Shaker"/>
+        <LAYER i="3" source="factory:Snare Body"/>
+      </PAD>
+      <PAD i="14" name="High Tom">
+        <LAYER i="0" source="factory:Tom High"/>
+        <LAYER i="1" source="factory:Kick Deep"/>
+        <LAYER i="2" source="factory:Clap"/>
+        <LAYER i="3" source="factory:Tom High"/>
+      </PAD>
+      <PAD i="15" name="Ride">
+        <LAYER i="0" source="factory:Ride"/>
+        <LAYER i="1" source="factory:Closed Hat"/>
+        <LAYER i="2" source="factory:Ride"/>
+        <LAYER i="3" source="factory:Snare Crack"/>
+      </PAD>
+    </KIT>
+    <PADS>
+      <PAD i="0" shownName="Kick" customName="1" note="60" engineMask="15">
+        <LAYER i="0" source="factory:Kick Deep" name="Kick Deep" status="ready"
+               frames="45600" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="1" source="factory:Kick Punch" name="Kick Punch" status="ready"
+               frames="24000" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="2" source="factory:Kick Click" name="Kick Click" status="ready"
+               frames="3840" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="3" source="factory:Kick Sub" name="Kick Sub" status="ready"
+               frames="67200" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="1" shownName="Side Stick" customName="1" note="65" engineMask="15">
+        <LAYER i="0" source="factory:Rim" name="Rim" status="ready" frames="6720"
+               rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="1" source="factory:Ride" name="Ride" status="ready" frames="115200"
+               rate="48000.0" channels="2" peak="0.8910"/>
+        <LAYER i="2" source="factory:Snare Crack" name="Snare Crack" status="ready"
+               frames="19200" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="3" source="factory:Open Hat" name="Open Hat" status="ready"
+               frames="52800" rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="2" shownName="Snare" customName="1" note="70" engineMask="15">
+        <LAYER i="0" source="factory:Snare Crack" name="Snare Crack" status="ready"
+               frames="19200" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="1" source="factory:Snare Body" name="Snare Body" status="ready"
+               frames="21600" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="2" source="factory:Snare Rattle" name="Snare Rattle" status="ready"
+               frames="26400" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="3" source="factory:Kick Punch" name="Kick Punch" status="ready"
+               frames="24000" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="3" shownName="Clap" customName="1" note="75" engineMask="15">
+        <LAYER i="0" source="factory:Clap" name="Clap" status="ready" frames="26400"
+               rate="48000.0" channels="2" peak="0.8910"/>
+        <LAYER i="1" source="factory:Crash" name="Crash" status="ready" frames="124800"
+               rate="48000.0" channels="2" peak="0.8910"/>
+        <LAYER i="2" source="factory:Kick Click" name="Kick Click" status="ready"
+               frames="3840" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="3" source="factory:Pedal Hat" name="Pedal Hat" status="ready"
+               frames="12480" rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="4" shownName="Snare 2" customName="1" note="64" engineMask="15">
+        <LAYER i="0" source="factory:Snare Body" name="Snare Body" status="ready"
+               frames="21600" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="1" source="factory:Clap" name="Clap" status="ready" frames="26400"
+               rate="48000.0" channels="2" peak="0.8910"/>
+        <LAYER i="2" source="factory:Tom Low" name="Tom Low" status="ready"
+               frames="40800" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="3" source="factory:Kick Deep" name="Kick Deep" status="ready"
+               frames="45600" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="5" shownName="Low Floor Tom" customName="1" note="69" engineMask="15">
+        <LAYER i="0" source="factory:Tom Low" name="Tom Low" status="ready"
+               frames="40800" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="1" source="factory:Tom High" name="Tom High" status="ready"
+               frames="31200" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="2" source="factory:Kick Sub" name="Kick Sub" status="ready"
+               frames="67200" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="3" source="factory:Closed Hat" name="Closed Hat" status="ready"
+               frames="7680" rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="6" shownName="Closed Hat" customName="1" note="74" engineMask="15">
+        <LAYER i="0" source="factory:Closed Hat" name="Closed Hat" status="ready"
+               frames="7680" rate="48000.0" channels="2" peak="0.8910"/>
+        <LAYER i="1" source="factory:Snare Crack" name="Snare Crack" status="ready"
+               frames="19200" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="2" source="factory:Open Hat" name="Open Hat" status="ready"
+               frames="52800" rate="48000.0" channels="2" peak="0.8910"/>
+        <LAYER i="3" source="factory:Cowbell" name="Cowbell" status="ready"
+               frames="19200" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="7" shownName="High Floor Tom" customName="1" note="63" engineMask="15">
+        <LAYER i="0" source="factory:Tom Low" name="Tom Low" status="ready"
+               frames="40800" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="1" source="factory:Tom Mid" name="Tom Mid" status="ready"
+               frames="36000" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="2" source="factory:Kick Punch" name="Kick Punch" status="ready"
+               frames="24000" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="3" source="factory:Rim" name="Rim" status="ready" frames="6720"
+               rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="8" shownName="Pedal Hat" customName="1" note="68" engineMask="15">
+        <LAYER i="0" source="factory:Pedal Hat" name="Pedal Hat" status="ready"
+               frames="12480" rate="48000.0" channels="2" peak="0.8910"/>
+        <LAYER i="1" source="factory:Kick Click" name="Kick Click" status="ready"
+               frames="3840" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="2" source="factory:Pedal Hat" name="Pedal Hat" status="ready"
+               frames="12480" rate="48000.0" channels="2" peak="0.8910"/>
+        <LAYER i="3" source="factory:Shaker" name="Shaker" status="ready" frames="8640"
+               rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="9" shownName="Low Tom" customName="1" note="73" engineMask="15">
+        <LAYER i="0" source="factory:Tom Mid" name="Tom Mid" status="ready"
+               frames="36000" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="1" source="factory:Tom Low" name="Tom Low" status="ready"
+               frames="40800" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="2" source="factory:Kick Deep" name="Kick Deep" status="ready"
+               frames="45600" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="3" source="factory:Clap" name="Clap" status="ready" frames="26400"
+               rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="10" shownName="Open Hat" customName="1" note="62" engineMask="15">
+        <LAYER i="0" source="factory:Open Hat" name="Open Hat" status="ready"
+               frames="52800" rate="48000.0" channels="2" peak="0.8910"/>
+        <LAYER i="1" source="factory:Kick Sub" name="Kick Sub" status="ready"
+               frames="67200" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="2" source="factory:Closed Hat" name="Closed Hat" status="ready"
+               frames="7680" rate="48000.0" channels="2" peak="0.8910"/>
+        <LAYER i="3" source="factory:Ride" name="Ride" status="ready" frames="115200"
+               rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="11" shownName="Low-Mid Tom" customName="1" note="67" engineMask="15">
+        <LAYER i="0" source="factory:Tom Mid" name="Tom Mid" status="ready"
+               frames="36000" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="1" source="factory:Open Hat" name="Open Hat" status="ready"
+               frames="52800" rate="48000.0" channels="2" peak="0.8910"/>
+        <LAYER i="2" source="factory:Cowbell" name="Cowbell" status="ready"
+               frames="19200" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="3" source="factory:Snare Rattle" name="Snare Rattle" status="ready"
+               frames="26400" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="12" shownName="Hi-Mid Tom" customName="1" note="72" engineMask="15">
+        <LAYER i="0" source="factory:Tom High" name="Tom High" status="ready"
+               frames="31200" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="1" source="factory:Kick Punch" name="Kick Punch" status="ready"
+               frames="24000" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="2" source="factory:Rim" name="Rim" status="ready" frames="6720"
+               rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="3" source="factory:Crash" name="Crash" status="ready" frames="124800"
+               rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="13" shownName="Crash" customName="1" note="61" engineMask="15">
+        <LAYER i="0" source="factory:Crash" name="Crash" status="ready" frames="124800"
+               rate="48000.0" channels="2" peak="0.8910"/>
+        <LAYER i="1" source="factory:Pedal Hat" name="Pedal Hat" status="ready"
+               frames="12480" rate="48000.0" channels="2" peak="0.8910"/>
+        <LAYER i="2" source="factory:Shaker" name="Shaker" status="ready" frames="8640"
+               rate="48000.0" channels="2" peak="0.8910"/>
+        <LAYER i="3" source="factory:Snare Body" name="Snare Body" status="ready"
+               frames="21600" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="14" shownName="High Tom" customName="1" note="66" engineMask="15">
+        <LAYER i="0" source="factory:Tom High" name="Tom High" status="ready"
+               frames="31200" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="1" source="factory:Kick Deep" name="Kick Deep" status="ready"
+               frames="45600" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="2" source="factory:Clap" name="Clap" status="ready" frames="26400"
+               rate="48000.0" channels="2" peak="0.8910"/>
+        <LAYER i="3" source="factory:Tom High" name="Tom High" status="ready"
+               frames="31200" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="15" shownName="Ride" customName="1" note="71" engineMask="15">
+        <LAYER i="0" source="factory:Ride" name="Ride" status="ready" frames="115200"
+               rate="48000.0" channels="2" peak="0.8910"/>
+        <LAYER i="1" source="factory:Closed Hat" name="Closed Hat" status="ready"
+               frames="7680" rate="48000.0" channels="2" peak="0.8910"/>
+        <LAYER i="2" source="factory:Ride" name="Ride" status="ready" frames="115200"
+               rate="48000.0" channels="2" peak="0.8910"/>
+        <LAYER i="3" source="factory:Snare Crack" name="Snare Crack" status="ready"
+               frames="19200" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+    </PADS>
+    <UI/>
+    <EDITOR width="1040" height="690" selectedPad="0" middleC="3">
+      <UI scale="1.0" selectedPad="0"/>
+    </EDITOR>
+  </STATE>
+  <STATE name="dense_audible" preset="ST Kit" modified="0" canUndo="0">
+    <KIT>
+      <PAD i="0" name="Kick">
+        <LAYER i="0" source="factory:Kick Deep"/>
+        <LAYER i="1" source="factory:Kick Punch"/>
+        <LAYER i="2" source="factory:Kick Click"/>
+        <LAYER i="3" source="factory:Kick Sub"/>
+      </PAD>
+      <PAD i="1" name="Side Stick">
+        <LAYER i="0" source="factory:Rim"/>
+        <LAYER i="1" source="factory:Ride"/>
+        <LAYER i="2" source="factory:Snare Crack"/>
+        <LAYER i="3" source="factory:Open Hat"/>
+      </PAD>
+      <PAD i="2" name="Snare">
+        <LAYER i="0" source="factory:Snare Crack"/>
+        <LAYER i="1" source="factory:Snare Body"/>
+        <LAYER i="2" source="factory:Snare Rattle"/>
+        <LAYER i="3" source="factory:Kick Punch"/>
+      </PAD>
+      <PAD i="3" name="Clap">
+        <LAYER i="0" source="factory:Clap"/>
+        <LAYER i="1" source="factory:Crash"/>
+        <LAYER i="2" source="factory:Kick Click"/>
+        <LAYER i="3" source="factory:Pedal Hat"/>
+      </PAD>
+      <PAD i="4" name="Snare 2">
+        <LAYER i="0" source="factory:Snare Body"/>
+        <LAYER i="1" source="factory:Clap"/>
+        <LAYER i="2" source="factory:Tom Low"/>
+        <LAYER i="3" source="factory:Kick Deep"/>
+      </PAD>
+      <PAD i="5" name="Low Floor Tom">
+        <LAYER i="0" source="factory:Tom Low"/>
+        <LAYER i="1" source="factory:Tom High"/>
+        <LAYER i="2" source="factory:Kick Sub"/>
+        <LAYER i="3" source="factory:Closed Hat"/>
+      </PAD>
+      <PAD i="6" name="Closed Hat">
+        <LAYER i="0" source="factory:Closed Hat"/>
+        <LAYER i="1" source="factory:Snare Crack"/>
+        <LAYER i="2" source="factory:Open Hat"/>
+        <LAYER i="3" source="factory:Cowbell"/>
+      </PAD>
+      <PAD i="7" name="High Floor Tom">
+        <LAYER i="0" source="factory:Tom Low"/>
+        <LAYER i="1" source="factory:Tom Mid"/>
+        <LAYER i="2" source="factory:Kick Punch"/>
+        <LAYER i="3" source="factory:Rim"/>
+      </PAD>
+      <PAD i="8" name="Pedal Hat">
+        <LAYER i="0" source="factory:Pedal Hat"/>
+        <LAYER i="1" source="factory:Kick Click"/>
+        <LAYER i="2" source="factory:Pedal Hat"/>
+        <LAYER i="3" source="factory:Shaker"/>
+      </PAD>
+      <PAD i="9" name="Low Tom">
+        <LAYER i="0" source="factory:Tom Mid"/>
+        <LAYER i="1" source="factory:Tom Low"/>
+        <LAYER i="2" source="factory:Kick Deep"/>
+        <LAYER i="3" source="factory:Clap"/>
+      </PAD>
+      <PAD i="10" name="Open Hat">
+        <LAYER i="0" source="factory:Open Hat"/>
+        <LAYER i="1" source="factory:Kick Sub"/>
+        <LAYER i="2" source="factory:Closed Hat"/>
+        <LAYER i="3" source="factory:Ride"/>
+      </PAD>
+      <PAD i="11" name="Low-Mid Tom">
+        <LAYER i="0" source="factory:Tom Mid"/>
+        <LAYER i="1" source="factory:Open Hat"/>
+        <LAYER i="2" source="factory:Cowbell"/>
+        <LAYER i="3" source="factory:Snare Rattle"/>
+      </PAD>
+      <PAD i="12" name="Hi-Mid Tom">
+        <LAYER i="0" source="factory:Tom High"/>
+        <LAYER i="1" source="factory:Kick Punch"/>
+        <LAYER i="2" source="factory:Rim"/>
+        <LAYER i="3" source="factory:Crash"/>
+      </PAD>
+      <PAD i="13" name="Crash">
+        <LAYER i="0" source="factory:Crash"/>
+        <LAYER i="1" source="factory:Pedal Hat"/>
+        <LAYER i="2" source="factory:Shaker"/>
+        <LAYER i="3" source="factory:Snare Body"/>
+      </PAD>
+      <PAD i="14" name="High Tom">
+        <LAYER i="0" source="factory:Tom High"/>
+        <LAYER i="1" source="factory:Kick Deep"/>
+        <LAYER i="2" source="factory:Clap"/>
+        <LAYER i="3" source="factory:Tom High"/>
+      </PAD>
+      <PAD i="15" name="Ride">
+        <LAYER i="0" source="factory:Ride"/>
+        <LAYER i="1" source="factory:Closed Hat"/>
+        <LAYER i="2" source="factory:Ride"/>
+        <LAYER i="3" source="factory:Snare Crack"/>
+      </PAD>
+    </KIT>
+    <PADS>
+      <PAD i="0" shownName="Kick" customName="1" note="60" engineMask="15">
+        <LAYER i="0" source="factory:Kick Deep" name="Kick Deep" status="ready"
+               frames="45600" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="1" source="factory:Kick Punch" name="Kick Punch" status="ready"
+               frames="24000" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="2" source="factory:Kick Click" name="Kick Click" status="ready"
+               frames="3840" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="3" source="factory:Kick Sub" name="Kick Sub" status="ready"
+               frames="67200" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="1" shownName="Side Stick" customName="1" note="65" engineMask="15">
+        <LAYER i="0" source="factory:Rim" name="Rim" status="ready" frames="6720"
+               rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="1" source="factory:Ride" name="Ride" status="ready" frames="115200"
+               rate="48000.0" channels="2" peak="0.8910"/>
+        <LAYER i="2" source="factory:Snare Crack" name="Snare Crack" status="ready"
+               frames="19200" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="3" source="factory:Open Hat" name="Open Hat" status="ready"
+               frames="52800" rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="2" shownName="Snare" customName="1" note="70" engineMask="15">
+        <LAYER i="0" source="factory:Snare Crack" name="Snare Crack" status="ready"
+               frames="19200" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="1" source="factory:Snare Body" name="Snare Body" status="ready"
+               frames="21600" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="2" source="factory:Snare Rattle" name="Snare Rattle" status="ready"
+               frames="26400" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="3" source="factory:Kick Punch" name="Kick Punch" status="ready"
+               frames="24000" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="3" shownName="Clap" customName="1" note="75" engineMask="15">
+        <LAYER i="0" source="factory:Clap" name="Clap" status="ready" frames="26400"
+               rate="48000.0" channels="2" peak="0.8910"/>
+        <LAYER i="1" source="factory:Crash" name="Crash" status="ready" frames="124800"
+               rate="48000.0" channels="2" peak="0.8910"/>
+        <LAYER i="2" source="factory:Kick Click" name="Kick Click" status="ready"
+               frames="3840" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="3" source="factory:Pedal Hat" name="Pedal Hat" status="ready"
+               frames="12480" rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="4" shownName="Snare 2" customName="1" note="64" engineMask="15">
+        <LAYER i="0" source="factory:Snare Body" name="Snare Body" status="ready"
+               frames="21600" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="1" source="factory:Clap" name="Clap" status="ready" frames="26400"
+               rate="48000.0" channels="2" peak="0.8910"/>
+        <LAYER i="2" source="factory:Tom Low" name="Tom Low" status="ready"
+               frames="40800" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="3" source="factory:Kick Deep" name="Kick Deep" status="ready"
+               frames="45600" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="5" shownName="Low Floor Tom" customName="1" note="69" engineMask="15">
+        <LAYER i="0" source="factory:Tom Low" name="Tom Low" status="ready"
+               frames="40800" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="1" source="factory:Tom High" name="Tom High" status="ready"
+               frames="31200" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="2" source="factory:Kick Sub" name="Kick Sub" status="ready"
+               frames="67200" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="3" source="factory:Closed Hat" name="Closed Hat" status="ready"
+               frames="7680" rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="6" shownName="Closed Hat" customName="1" note="74" engineMask="15">
+        <LAYER i="0" source="factory:Closed Hat" name="Closed Hat" status="ready"
+               frames="7680" rate="48000.0" channels="2" peak="0.8910"/>
+        <LAYER i="1" source="factory:Snare Crack" name="Snare Crack" status="ready"
+               frames="19200" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="2" source="factory:Open Hat" name="Open Hat" status="ready"
+               frames="52800" rate="48000.0" channels="2" peak="0.8910"/>
+        <LAYER i="3" source="factory:Cowbell" name="Cowbell" status="ready"
+               frames="19200" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="7" shownName="High Floor Tom" customName="1" note="63" engineMask="15">
+        <LAYER i="0" source="factory:Tom Low" name="Tom Low" status="ready"
+               frames="40800" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="1" source="factory:Tom Mid" name="Tom Mid" status="ready"
+               frames="36000" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="2" source="factory:Kick Punch" name="Kick Punch" status="ready"
+               frames="24000" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="3" source="factory:Rim" name="Rim" status="ready" frames="6720"
+               rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="8" shownName="Pedal Hat" customName="1" note="68" engineMask="15">
+        <LAYER i="0" source="factory:Pedal Hat" name="Pedal Hat" status="ready"
+               frames="12480" rate="48000.0" channels="2" peak="0.8910"/>
+        <LAYER i="1" source="factory:Kick Click" name="Kick Click" status="ready"
+               frames="3840" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="2" source="factory:Pedal Hat" name="Pedal Hat" status="ready"
+               frames="12480" rate="48000.0" channels="2" peak="0.8910"/>
+        <LAYER i="3" source="factory:Shaker" name="Shaker" status="ready" frames="8640"
+               rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="9" shownName="Low Tom" customName="1" note="73" engineMask="15">
+        <LAYER i="0" source="factory:Tom Mid" name="Tom Mid" status="ready"
+               frames="36000" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="1" source="factory:Tom Low" name="Tom Low" status="ready"
+               frames="40800" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="2" source="factory:Kick Deep" name="Kick Deep" status="ready"
+               frames="45600" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="3" source="factory:Clap" name="Clap" status="ready" frames="26400"
+               rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="10" shownName="Open Hat" customName="1" note="62" engineMask="15">
+        <LAYER i="0" source="factory:Open Hat" name="Open Hat" status="ready"
+               frames="52800" rate="48000.0" channels="2" peak="0.8910"/>
+        <LAYER i="1" source="factory:Kick Sub" name="Kick Sub" status="ready"
+               frames="67200" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="2" source="factory:Closed Hat" name="Closed Hat" status="ready"
+               frames="7680" rate="48000.0" channels="2" peak="0.8910"/>
+        <LAYER i="3" source="factory:Ride" name="Ride" status="ready" frames="115200"
+               rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="11" shownName="Low-Mid Tom" customName="1" note="67" engineMask="15">
+        <LAYER i="0" source="factory:Tom Mid" name="Tom Mid" status="ready"
+               frames="36000" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="1" source="factory:Open Hat" name="Open Hat" status="ready"
+               frames="52800" rate="48000.0" channels="2" peak="0.8910"/>
+        <LAYER i="2" source="factory:Cowbell" name="Cowbell" status="ready"
+               frames="19200" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="3" source="factory:Snare Rattle" name="Snare Rattle" status="ready"
+               frames="26400" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="12" shownName="Hi-Mid Tom" customName="1" note="72" engineMask="15">
+        <LAYER i="0" source="factory:Tom High" name="Tom High" status="ready"
+               frames="31200" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="1" source="factory:Kick Punch" name="Kick Punch" status="ready"
+               frames="24000" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="2" source="factory:Rim" name="Rim" status="ready" frames="6720"
+               rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="3" source="factory:Crash" name="Crash" status="ready" frames="124800"
+               rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="13" shownName="Crash" customName="1" note="61" engineMask="15">
+        <LAYER i="0" source="factory:Crash" name="Crash" status="ready" frames="124800"
+               rate="48000.0" channels="2" peak="0.8910"/>
+        <LAYER i="1" source="factory:Pedal Hat" name="Pedal Hat" status="ready"
+               frames="12480" rate="48000.0" channels="2" peak="0.8910"/>
+        <LAYER i="2" source="factory:Shaker" name="Shaker" status="ready" frames="8640"
+               rate="48000.0" channels="2" peak="0.8910"/>
+        <LAYER i="3" source="factory:Snare Body" name="Snare Body" status="ready"
+               frames="21600" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="14" shownName="High Tom" customName="1" note="66" engineMask="15">
+        <LAYER i="0" source="factory:Tom High" name="Tom High" status="ready"
+               frames="31200" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="1" source="factory:Kick Deep" name="Kick Deep" status="ready"
+               frames="45600" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="2" source="factory:Clap" name="Clap" status="ready" frames="26400"
+               rate="48000.0" channels="2" peak="0.8910"/>
+        <LAYER i="3" source="factory:Tom High" name="Tom High" status="ready"
+               frames="31200" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="15" shownName="Ride" customName="1" note="71" engineMask="15">
+        <LAYER i="0" source="factory:Ride" name="Ride" status="ready" frames="115200"
+               rate="48000.0" channels="2" peak="0.8910"/>
+        <LAYER i="1" source="factory:Closed Hat" name="Closed Hat" status="ready"
+               frames="7680" rate="48000.0" channels="2" peak="0.8910"/>
+        <LAYER i="2" source="factory:Ride" name="Ride" status="ready" frames="115200"
+               rate="48000.0" channels="2" peak="0.8910"/>
+        <LAYER i="3" source="factory:Snare Crack" name="Snare Crack" status="ready"
+               frames="19200" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+    </PADS>
+    <UI/>
+    <EDITOR width="1040" height="690" selectedPad="0" middleC="3">
+      <UI scale="1.0" selectedPad="0"/>
+    </EDITOR>
+  </STATE>
+  <STATE name="solo" preset="ST Kit" modified="0" canUndo="0">
+    <KIT>
+      <PAD i="0" name="Kick">
+        <LAYER i="0" source="factory:Kick Deep"/>
+        <LAYER i="1" source="factory:Kick Punch"/>
+        <LAYER i="2" source="factory:Kick Click"/>
+        <LAYER i="3" source="factory:Kick Sub"/>
+      </PAD>
+      <PAD i="1" name="Side Stick">
+        <LAYER i="0" source="factory:Rim"/>
+        <LAYER i="1" source="factory:Ride"/>
+        <LAYER i="2" source="factory:Snare Crack"/>
+        <LAYER i="3" source="factory:Open Hat"/>
+      </PAD>
+      <PAD i="2" name="Snare">
+        <LAYER i="0" source="factory:Snare Crack"/>
+        <LAYER i="1" source="factory:Snare Body"/>
+        <LAYER i="2" source="factory:Snare Rattle"/>
+        <LAYER i="3" source="factory:Kick Punch"/>
+      </PAD>
+      <PAD i="3" name="Clap">
+        <LAYER i="0" source="factory:Clap"/>
+        <LAYER i="1" source="factory:Crash"/>
+        <LAYER i="2" source="factory:Kick Click"/>
+        <LAYER i="3" source="factory:Pedal Hat"/>
+      </PAD>
+      <PAD i="4" name="Snare 2">
+        <LAYER i="0" source="factory:Snare Body"/>
+        <LAYER i="1" source="factory:Clap"/>
+        <LAYER i="2" source="factory:Tom Low"/>
+        <LAYER i="3" source="factory:Kick Deep"/>
+      </PAD>
+      <PAD i="5" name="Low Floor Tom">
+        <LAYER i="0" source="factory:Tom Low"/>
+        <LAYER i="1" source="factory:Tom High"/>
+        <LAYER i="2" source="factory:Kick Sub"/>
+        <LAYER i="3" source="factory:Closed Hat"/>
+      </PAD>
+      <PAD i="6" name="Closed Hat">
+        <LAYER i="0" source="factory:Closed Hat"/>
+        <LAYER i="1" source="factory:Snare Crack"/>
+        <LAYER i="2" source="factory:Open Hat"/>
+        <LAYER i="3" source="factory:Cowbell"/>
+      </PAD>
+      <PAD i="7" name="High Floor Tom">
+        <LAYER i="0" source="factory:Tom Low"/>
+        <LAYER i="1" source="factory:Tom Mid"/>
+        <LAYER i="2" source="factory:Kick Punch"/>
+        <LAYER i="3" source="factory:Rim"/>
+      </PAD>
+      <PAD i="8" name="Pedal Hat">
+        <LAYER i="0" source="factory:Pedal Hat"/>
+        <LAYER i="1" source="factory:Kick Click"/>
+        <LAYER i="2" source="factory:Pedal Hat"/>
+        <LAYER i="3" source="factory:Shaker"/>
+      </PAD>
+      <PAD i="9" name="Low Tom">
+        <LAYER i="0" source="factory:Tom Mid"/>
+        <LAYER i="1" source="factory:Tom Low"/>
+        <LAYER i="2" source="factory:Kick Deep"/>
+        <LAYER i="3" source="factory:Clap"/>
+      </PAD>
+      <PAD i="10" name="Open Hat">
+        <LAYER i="0" source="factory:Open Hat"/>
+        <LAYER i="1" source="factory:Kick Sub"/>
+        <LAYER i="2" source="factory:Closed Hat"/>
+        <LAYER i="3" source="factory:Ride"/>
+      </PAD>
+      <PAD i="11" name="Low-Mid Tom">
+        <LAYER i="0" source="factory:Tom Mid"/>
+        <LAYER i="1" source="factory:Open Hat"/>
+        <LAYER i="2" source="factory:Cowbell"/>
+        <LAYER i="3" source="factory:Snare Rattle"/>
+      </PAD>
+      <PAD i="12" name="Hi-Mid Tom">
+        <LAYER i="0" source="factory:Tom High"/>
+        <LAYER i="1" source="factory:Kick Punch"/>
+        <LAYER i="2" source="factory:Rim"/>
+        <LAYER i="3" source="factory:Crash"/>
+      </PAD>
+      <PAD i="13" name="Crash">
+        <LAYER i="0" source="factory:Crash"/>
+        <LAYER i="1" source="factory:Pedal Hat"/>
+        <LAYER i="2" source="factory:Shaker"/>
+        <LAYER i="3" source="factory:Snare Body"/>
+      </PAD>
+      <PAD i="14" name="High Tom">
+        <LAYER i="0" source="factory:Tom High"/>
+        <LAYER i="1" source="factory:Kick Deep"/>
+        <LAYER i="2" source="factory:Clap"/>
+        <LAYER i="3" source="factory:Tom High"/>
+      </PAD>
+      <PAD i="15" name="Ride">
+        <LAYER i="0" source="factory:Ride"/>
+        <LAYER i="1" source="factory:Closed Hat"/>
+        <LAYER i="2" source="factory:Ride"/>
+        <LAYER i="3" source="factory:Snare Crack"/>
+      </PAD>
+    </KIT>
+    <PADS>
+      <PAD i="0" shownName="Kick" customName="1" note="60" engineMask="15">
+        <LAYER i="0" source="factory:Kick Deep" name="Kick Deep" status="ready"
+               frames="45600" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="1" source="factory:Kick Punch" name="Kick Punch" status="ready"
+               frames="24000" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="2" source="factory:Kick Click" name="Kick Click" status="ready"
+               frames="3840" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="3" source="factory:Kick Sub" name="Kick Sub" status="ready"
+               frames="67200" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="1" shownName="Side Stick" customName="1" note="65" engineMask="15">
+        <LAYER i="0" source="factory:Rim" name="Rim" status="ready" frames="6720"
+               rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="1" source="factory:Ride" name="Ride" status="ready" frames="115200"
+               rate="48000.0" channels="2" peak="0.8910"/>
+        <LAYER i="2" source="factory:Snare Crack" name="Snare Crack" status="ready"
+               frames="19200" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="3" source="factory:Open Hat" name="Open Hat" status="ready"
+               frames="52800" rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="2" shownName="Snare" customName="1" note="70" engineMask="15">
+        <LAYER i="0" source="factory:Snare Crack" name="Snare Crack" status="ready"
+               frames="19200" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="1" source="factory:Snare Body" name="Snare Body" status="ready"
+               frames="21600" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="2" source="factory:Snare Rattle" name="Snare Rattle" status="ready"
+               frames="26400" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="3" source="factory:Kick Punch" name="Kick Punch" status="ready"
+               frames="24000" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="3" shownName="Clap" customName="1" note="75" engineMask="15">
+        <LAYER i="0" source="factory:Clap" name="Clap" status="ready" frames="26400"
+               rate="48000.0" channels="2" peak="0.8910"/>
+        <LAYER i="1" source="factory:Crash" name="Crash" status="ready" frames="124800"
+               rate="48000.0" channels="2" peak="0.8910"/>
+        <LAYER i="2" source="factory:Kick Click" name="Kick Click" status="ready"
+               frames="3840" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="3" source="factory:Pedal Hat" name="Pedal Hat" status="ready"
+               frames="12480" rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="4" shownName="Snare 2" customName="1" note="64" engineMask="15">
+        <LAYER i="0" source="factory:Snare Body" name="Snare Body" status="ready"
+               frames="21600" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="1" source="factory:Clap" name="Clap" status="ready" frames="26400"
+               rate="48000.0" channels="2" peak="0.8910"/>
+        <LAYER i="2" source="factory:Tom Low" name="Tom Low" status="ready"
+               frames="40800" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="3" source="factory:Kick Deep" name="Kick Deep" status="ready"
+               frames="45600" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="5" shownName="Low Floor Tom" customName="1" note="69" engineMask="15">
+        <LAYER i="0" source="factory:Tom Low" name="Tom Low" status="ready"
+               frames="40800" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="1" source="factory:Tom High" name="Tom High" status="ready"
+               frames="31200" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="2" source="factory:Kick Sub" name="Kick Sub" status="ready"
+               frames="67200" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="3" source="factory:Closed Hat" name="Closed Hat" status="ready"
+               frames="7680" rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="6" shownName="Closed Hat" customName="1" note="74" engineMask="15">
+        <LAYER i="0" source="factory:Closed Hat" name="Closed Hat" status="ready"
+               frames="7680" rate="48000.0" channels="2" peak="0.8910"/>
+        <LAYER i="1" source="factory:Snare Crack" name="Snare Crack" status="ready"
+               frames="19200" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="2" source="factory:Open Hat" name="Open Hat" status="ready"
+               frames="52800" rate="48000.0" channels="2" peak="0.8910"/>
+        <LAYER i="3" source="factory:Cowbell" name="Cowbell" status="ready"
+               frames="19200" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="7" shownName="High Floor Tom" customName="1" note="63" engineMask="15">
+        <LAYER i="0" source="factory:Tom Low" name="Tom Low" status="ready"
+               frames="40800" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="1" source="factory:Tom Mid" name="Tom Mid" status="ready"
+               frames="36000" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="2" source="factory:Kick Punch" name="Kick Punch" status="ready"
+               frames="24000" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="3" source="factory:Rim" name="Rim" status="ready" frames="6720"
+               rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="8" shownName="Pedal Hat" customName="1" note="68" engineMask="15">
+        <LAYER i="0" source="factory:Pedal Hat" name="Pedal Hat" status="ready"
+               frames="12480" rate="48000.0" channels="2" peak="0.8910"/>
+        <LAYER i="1" source="factory:Kick Click" name="Kick Click" status="ready"
+               frames="3840" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="2" source="factory:Pedal Hat" name="Pedal Hat" status="ready"
+               frames="12480" rate="48000.0" channels="2" peak="0.8910"/>
+        <LAYER i="3" source="factory:Shaker" name="Shaker" status="ready" frames="8640"
+               rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="9" shownName="Low Tom" customName="1" note="73" engineMask="15">
+        <LAYER i="0" source="factory:Tom Mid" name="Tom Mid" status="ready"
+               frames="36000" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="1" source="factory:Tom Low" name="Tom Low" status="ready"
+               frames="40800" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="2" source="factory:Kick Deep" name="Kick Deep" status="ready"
+               frames="45600" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="3" source="factory:Clap" name="Clap" status="ready" frames="26400"
+               rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="10" shownName="Open Hat" customName="1" note="62" engineMask="15">
+        <LAYER i="0" source="factory:Open Hat" name="Open Hat" status="ready"
+               frames="52800" rate="48000.0" channels="2" peak="0.8910"/>
+        <LAYER i="1" source="factory:Kick Sub" name="Kick Sub" status="ready"
+               frames="67200" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="2" source="factory:Closed Hat" name="Closed Hat" status="ready"
+               frames="7680" rate="48000.0" channels="2" peak="0.8910"/>
+        <LAYER i="3" source="factory:Ride" name="Ride" status="ready" frames="115200"
+               rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="11" shownName="Low-Mid Tom" customName="1" note="67" engineMask="15">
+        <LAYER i="0" source="factory:Tom Mid" name="Tom Mid" status="ready"
+               frames="36000" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="1" source="factory:Open Hat" name="Open Hat" status="ready"
+               frames="52800" rate="48000.0" channels="2" peak="0.8910"/>
+        <LAYER i="2" source="factory:Cowbell" name="Cowbell" status="ready"
+               frames="19200" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="3" source="factory:Snare Rattle" name="Snare Rattle" status="ready"
+               frames="26400" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="12" shownName="Hi-Mid Tom" customName="1" note="72" engineMask="15">
+        <LAYER i="0" source="factory:Tom High" name="Tom High" status="ready"
+               frames="31200" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="1" source="factory:Kick Punch" name="Kick Punch" status="ready"
+               frames="24000" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="2" source="factory:Rim" name="Rim" status="ready" frames="6720"
+               rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="3" source="factory:Crash" name="Crash" status="ready" frames="124800"
+               rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="13" shownName="Crash" customName="1" note="61" engineMask="15">
+        <LAYER i="0" source="factory:Crash" name="Crash" status="ready" frames="124800"
+               rate="48000.0" channels="2" peak="0.8910"/>
+        <LAYER i="1" source="factory:Pedal Hat" name="Pedal Hat" status="ready"
+               frames="12480" rate="48000.0" channels="2" peak="0.8910"/>
+        <LAYER i="2" source="factory:Shaker" name="Shaker" status="ready" frames="8640"
+               rate="48000.0" channels="2" peak="0.8910"/>
+        <LAYER i="3" source="factory:Snare Body" name="Snare Body" status="ready"
+               frames="21600" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="14" shownName="High Tom" customName="1" note="66" engineMask="15">
+        <LAYER i="0" source="factory:Tom High" name="Tom High" status="ready"
+               frames="31200" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="1" source="factory:Kick Deep" name="Kick Deep" status="ready"
+               frames="45600" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="2" source="factory:Clap" name="Clap" status="ready" frames="26400"
+               rate="48000.0" channels="2" peak="0.8910"/>
+        <LAYER i="3" source="factory:Tom High" name="Tom High" status="ready"
+               frames="31200" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="15" shownName="Ride" customName="1" note="71" engineMask="15">
+        <LAYER i="0" source="factory:Ride" name="Ride" status="ready" frames="115200"
+               rate="48000.0" channels="2" peak="0.8910"/>
+        <LAYER i="1" source="factory:Closed Hat" name="Closed Hat" status="ready"
+               frames="7680" rate="48000.0" channels="2" peak="0.8910"/>
+        <LAYER i="2" source="factory:Ride" name="Ride" status="ready" frames="115200"
+               rate="48000.0" channels="2" peak="0.8910"/>
+        <LAYER i="3" source="factory:Snare Crack" name="Snare Crack" status="ready"
+               frames="19200" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+    </PADS>
+    <UI/>
+    <EDITOR width="1040" height="690" selectedPad="0" middleC="3">
+      <UI scale="1.0" selectedPad="0"/>
+    </EDITOR>
+  </STATE>
+  <STATE name="edited" preset="ST Kit" modified="0" canUndo="0">
+    <KIT>
+      <PAD i="0" name="Big &amp; &quot;Loud&quot; &lt;Kick&gt;">
+        <LAYER i="0" source="factory:Kick Deep"/>
+        <LAYER i="1" source=""/>
+        <LAYER i="2" source="factory:Kick Click"/>
+        <LAYER i="3" source="factory:Cowbell"/>
+      </PAD>
+      <PAD i="1" name="Side Stick">
+        <LAYER i="0" source="/tmp/st-sample-compat/Room Kick 03.wav"/>
+        <LAYER i="1" source="/tmp/st-sample-compat/Old Tape Hat.aiff"/>
+      </PAD>
+      <PAD i="2" name="Sn&#228;re &#22826;&#40723;">
+        <LAYER i="0" source="factory:Snare Crack"/>
+        <LAYER i="1" source="/tmp/st-sample-compat/Moved away/Lost Clap.wav"/>
+        <LAYER i="2" source="factory:Snare Rattle"/>
+      </PAD>
+      <PAD i="3" name="Clap">
+        <LAYER i="0" source="factory:Shaker"/>
+      </PAD>
+      <PAD i="4" name="Snare 2">
+        <LAYER i="0" source="factory:Snare Body"/>
+        <LAYER i="1" source="factory:Clap"/>
+      </PAD>
+      <PAD i="5" name="Low Floor Tom">
+        <LAYER i="0" source="factory:Tom Low"/>
+        <LAYER i="1" source="/tmp/st-sample-compat/Sn&#228;re &amp; Rim #2.flac"/>
+        <LAYER i="2" source="/tmp/st-sample-compat/Room Kick 03.wav"/>
+      </PAD>
+      <PAD i="6" name="Closed Hat">
+        <LAYER i="0" source="factory:Closed Hat"/>
+      </PAD>
+      <PAD i="7" name="High Floor Tom">
+        <LAYER i="0" source="factory:Tom Low"/>
+      </PAD>
+      <PAD i="8" name="Pedal Hat">
+        <LAYER i="0" source="factory:Pedal Hat"/>
+        <LAYER i="1" source="factory:No Such Sound"/>
+      </PAD>
+      <PAD i="9" name="Low Tom">
+        <LAYER i="0" source="factory:Tom Mid"/>
+      </PAD>
+      <PAD i="10" name="">
+        <LAYER i="0" source="factory:Open Hat"/>
+      </PAD>
+      <PAD i="11" name="">
+        <LAYER i="0" source=""/>
+      </PAD>
+      <PAD i="13" name="Crash">
+        <LAYER i="0" source="factory:Crash"/>
+      </PAD>
+      <PAD i="14" name="High Tom">
+        <LAYER i="0" source="factory:Tom High"/>
+      </PAD>
+      <PAD i="15" name="Ride">
+        <LAYER i="0" source="factory:Ride"/>
+      </PAD>
+      <PAD i="12" name="Copy of tom">
+        <LAYER i="0" source="factory:Tom Low"/>
+        <LAYER i="1" source="/tmp/st-sample-compat/Sn&#228;re &amp; Rim #2.flac"/>
+        <LAYER i="2" source="/tmp/st-sample-compat/Room Kick 03.wav"/>
+      </PAD>
+    </KIT>
+    <PADS>
+      <PAD i="0" shownName="Big &amp; &quot;Loud&quot; &lt;Kick&gt;" customName="1"
+           note="36" engineMask="13">
+        <LAYER i="0" source="factory:Kick Deep" name="Kick Deep" status="ready"
+               frames="45600" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="2" source="factory:Kick Click" name="Kick Click" status="ready"
+               frames="3840" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="3" source="factory:Cowbell" name="Cowbell" status="ready"
+               frames="19200" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="1" shownName="Side Stick" customName="1" note="37" engineMask="3">
+        <LAYER i="0" source="/tmp/st-sample-compat/Room Kick 03.wav" name="Room Kick 03"
+               status="ready" frames="15000" rate="44100.0" channels="2" peak="0.7303"/>
+        <LAYER i="1" source="/tmp/st-sample-compat/Old Tape Hat.aiff" name="Old Tape Hat"
+               status="ready" frames="4000" rate="22050.0" channels="1" peak="0.6899"/>
+      </PAD>
+      <PAD i="2" shownName="Sn&#228;re &#22826;&#40723;" customName="1"
+           note="38" engineMask="5">
+        <LAYER i="0" source="factory:Snare Crack" name="Snare Crack" status="ready"
+               frames="19200" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="1" source="/tmp/st-sample-compat/Moved away/Lost Clap.wav"
+               name="Lost Clap" status="missing" error="File not found"/>
+        <LAYER i="2" source="factory:Snare Rattle" name="Snare Rattle" status="ready"
+               frames="26400" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="3" shownName="Clap" customName="1" note="39" engineMask="1">
+        <LAYER i="0" source="factory:Shaker" name="Shaker" status="ready" frames="8640"
+               rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="4" shownName="Snare 2" customName="1" note="84" engineMask="3">
+        <LAYER i="0" source="factory:Snare Body" name="Snare Body" status="ready"
+               frames="21600" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="1" source="factory:Clap" name="Clap" status="ready" frames="26400"
+               rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="5" shownName="Low Floor Tom" customName="1" note="41" engineMask="7">
+        <LAYER i="0" source="factory:Tom Low" name="Tom Low" status="ready"
+               frames="40800" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="1" source="/tmp/st-sample-compat/Sn&#228;re &amp; Rim #2.flac"
+               name="Sn&#228;re &amp; Rim #2" status="ready" frames="20000"
+               rate="96000.0" channels="2" peak="0.7308"/>
+        <LAYER i="2" source="/tmp/st-sample-compat/Room Kick 03.wav" name="Room Kick 03"
+               status="ready" frames="15000" rate="44100.0" channels="2" peak="0.7303"/>
+      </PAD>
+      <PAD i="6" shownName="Closed Hat" customName="1" note="42" engineMask="1">
+        <LAYER i="0" source="factory:Closed Hat" name="Closed Hat" status="ready"
+               frames="7680" rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="7" shownName="High Floor Tom" customName="1" note="24" engineMask="1">
+        <LAYER i="0" source="factory:Tom Low" name="Tom Low" status="ready"
+               frames="40800" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="8" shownName="Pedal Hat" customName="1" note="44" engineMask="1">
+        <LAYER i="0" source="factory:Pedal Hat" name="Pedal Hat" status="ready"
+               frames="12480" rate="48000.0" channels="2" peak="0.8910"/>
+        <LAYER i="1" source="factory:No Such Sound" name="No Such Sound" status="missing"
+               error="Unknown built-in sound"/>
+      </PAD>
+      <PAD i="9" shownName="Low Tom" customName="1" note="36" engineMask="1">
+        <LAYER i="0" source="factory:Tom Mid" name="Tom Mid" status="ready"
+               frames="36000" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="10" shownName="Open Hat" customName="0" note="46" engineMask="1">
+        <LAYER i="0" source="factory:Open Hat" name="Open Hat" status="ready"
+               frames="52800" rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="11" shownName="Pad 12" customName="0" note="47" engineMask="0"/>
+      <PAD i="12" shownName="Copy of tom" customName="1" note="48" engineMask="7">
+        <LAYER i="0" source="factory:Tom Low" name="Tom Low" status="ready"
+               frames="40800" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="1" source="/tmp/st-sample-compat/Sn&#228;re &amp; Rim #2.flac"
+               name="Sn&#228;re &amp; Rim #2" status="ready" frames="20000"
+               rate="96000.0" channels="2" peak="0.7308"/>
+        <LAYER i="2" source="/tmp/st-sample-compat/Room Kick 03.wav" name="Room Kick 03"
+               status="ready" frames="15000" rate="44100.0" channels="2" peak="0.7303"/>
+      </PAD>
+      <PAD i="13" shownName="Crash" customName="1" note="49" engineMask="1">
+        <LAYER i="0" source="factory:Crash" name="Crash" status="ready" frames="124800"
+               rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="14" shownName="High Tom" customName="1" note="127" engineMask="1">
+        <LAYER i="0" source="factory:Tom High" name="Tom High" status="ready"
+               frames="31200" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="15" shownName="Ride" customName="1" note="51" engineMask="1">
+        <LAYER i="0" source="factory:Ride" name="Ride" status="ready" frames="115200"
+               rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+    </PADS>
+    <UI middleC="4" scale="1.25" selectedPad="4" lastFolder="/tmp/st-sample-compat"/>
+    <EDITOR width="1300" height="862" selectedPad="4" middleC="4">
+      <UI middleC="4" scale="1.25" selectedPad="4" lastFolder="/tmp/st-sample-compat"/>
+    </EDITOR>
+  </STATE>
+  <STATE name="ab_b" preset="Layer Lab" modified="0" canUndo="0">
+    <KIT>
+      <PAD i="0" name="Slot B">
+        <LAYER i="0" source="factory:Kick Sub"/>
+        <LAYER i="1" source="factory:Kick Punch"/>
+        <LAYER i="2" source="factory:Kick Sub"/>
+        <LAYER i="3" source="factory:Kick Click"/>
+      </PAD>
+      <PAD i="1" name="Rim">
+        <LAYER i="0" source="factory:Rim"/>
+      </PAD>
+      <PAD i="2" name="Snare Morph">
+        <LAYER i="0" source="factory:Snare Crack"/>
+        <LAYER i="1" source="factory:Snare Body"/>
+        <LAYER i="2" source="factory:Snare Rattle"/>
+        <LAYER i="3" source=""/>
+      </PAD>
+      <PAD i="3" name="Clap Stack">
+        <LAYER i="0" source="factory:Clap"/>
+        <LAYER i="1" source="factory:Snare Rattle"/>
+      </PAD>
+      <PAD i="6" name="Closed Hat">
+        <LAYER i="0" source="factory:Closed Hat"/>
+        <LAYER i="1" source="factory:Shaker"/>
+      </PAD>
+      <PAD i="8" name="Pedal Hat">
+        <LAYER i="0" source="factory:Pedal Hat"/>
+      </PAD>
+      <PAD i="10" name="Open Hat">
+        <LAYER i="0" source="factory:Open Hat"/>
+      </PAD>
+      <PAD i="13" name="Crash">
+        <LAYER i="0" source="factory:Crash"/>
+      </PAD>
+      <PAD i="15" name="Ride">
+        <LAYER i="0" source="factory:Ride"/>
+      </PAD>
+    </KIT>
+    <PADS>
+      <PAD i="0" shownName="Slot B" customName="1" note="36" engineMask="15">
+        <LAYER i="0" source="factory:Kick Sub" name="Kick Sub" status="ready"
+               frames="67200" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="1" source="factory:Kick Punch" name="Kick Punch" status="ready"
+               frames="24000" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="2" source="factory:Kick Sub" name="Kick Sub" status="ready"
+               frames="67200" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="3" source="factory:Kick Click" name="Kick Click" status="ready"
+               frames="3840" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="1" shownName="Rim" customName="1" note="37" engineMask="1">
+        <LAYER i="0" source="factory:Rim" name="Rim" status="ready" frames="6720"
+               rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="2" shownName="Snare Morph" customName="1" note="38" engineMask="7">
+        <LAYER i="0" source="factory:Snare Crack" name="Snare Crack" status="ready"
+               frames="19200" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="1" source="factory:Snare Body" name="Snare Body" status="ready"
+               frames="21600" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="2" source="factory:Snare Rattle" name="Snare Rattle" status="ready"
+               frames="26400" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="3" shownName="Clap Stack" customName="1" note="39" engineMask="3">
+        <LAYER i="0" source="factory:Clap" name="Clap" status="ready" frames="26400"
+               rate="48000.0" channels="2" peak="0.8910"/>
+        <LAYER i="1" source="factory:Snare Rattle" name="Snare Rattle" status="ready"
+               frames="26400" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="4" shownName="Pad 5" customName="0" note="40" engineMask="0"/>
+      <PAD i="5" shownName="Pad 6" customName="0" note="41" engineMask="0"/>
+      <PAD i="6" shownName="Closed Hat" customName="1" note="42" engineMask="3">
+        <LAYER i="0" source="factory:Closed Hat" name="Closed Hat" status="ready"
+               frames="7680" rate="48000.0" channels="2" peak="0.8910"/>
+        <LAYER i="1" source="factory:Shaker" name="Shaker" status="ready" frames="8640"
+               rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="7" shownName="Pad 8" customName="0" note="43" engineMask="0"/>
+      <PAD i="8" shownName="Pedal Hat" customName="1" note="44" engineMask="1">
+        <LAYER i="0" source="factory:Pedal Hat" name="Pedal Hat" status="ready"
+               frames="12480" rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="9" shownName="Pad 10" customName="0" note="45" engineMask="0"/>
+      <PAD i="10" shownName="Open Hat" customName="1" note="46" engineMask="1">
+        <LAYER i="0" source="factory:Open Hat" name="Open Hat" status="ready"
+               frames="52800" rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="11" shownName="Pad 12" customName="0" note="47" engineMask="0"/>
+      <PAD i="12" shownName="Pad 13" customName="0" note="48" engineMask="0"/>
+      <PAD i="13" shownName="Crash" customName="1" note="49" engineMask="1">
+        <LAYER i="0" source="factory:Crash" name="Crash" status="ready" frames="124800"
+               rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="14" shownName="Pad 15" customName="0" note="50" engineMask="0"/>
+      <PAD i="15" shownName="Ride" customName="1" note="51" engineMask="1">
+        <LAYER i="0" source="factory:Ride" name="Ride" status="ready" frames="115200"
+               rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+    </PADS>
+    <UI/>
+    <EDITOR width="1040" height="690" selectedPad="0" middleC="3">
+      <UI scale="1.0" selectedPad="0"/>
+    </EDITOR>
+  </STATE>
+  <STATE name="ab_a" preset="Layer Lab" modified="0" canUndo="0">
+    <KIT>
+      <PAD i="0" name="Slot A">
+        <LAYER i="0" source="factory:Kick Deep"/>
+        <LAYER i="1" source="factory:Kick Punch"/>
+        <LAYER i="2" source="factory:Kick Sub"/>
+        <LAYER i="3" source="factory:Kick Click"/>
+      </PAD>
+      <PAD i="1" name="Rim">
+        <LAYER i="0" source="factory:Rim"/>
+      </PAD>
+      <PAD i="2" name="Snare Morph">
+        <LAYER i="0" source="factory:Snare Crack"/>
+        <LAYER i="1" source="factory:Snare Body"/>
+        <LAYER i="2" source="factory:Snare Rattle"/>
+        <LAYER i="3" source="factory:Clap"/>
+      </PAD>
+      <PAD i="3" name="Clap Stack">
+        <LAYER i="0" source="factory:Clap"/>
+        <LAYER i="1" source="factory:Snare Rattle"/>
+      </PAD>
+      <PAD i="6" name="Closed Hat">
+        <LAYER i="0" source="factory:Closed Hat"/>
+        <LAYER i="1" source="factory:Shaker"/>
+      </PAD>
+      <PAD i="8" name="Pedal Hat">
+        <LAYER i="0" source="factory:Pedal Hat"/>
+      </PAD>
+      <PAD i="10" name="Open Hat">
+        <LAYER i="0" source="factory:Open Hat"/>
+      </PAD>
+      <PAD i="13" name="Crash">
+        <LAYER i="0" source="factory:Crash"/>
+      </PAD>
+      <PAD i="15" name="Ride">
+        <LAYER i="0" source="factory:Ride"/>
+      </PAD>
+    </KIT>
+    <PADS>
+      <PAD i="0" shownName="Slot A" customName="1" note="36" engineMask="15">
+        <LAYER i="0" source="factory:Kick Deep" name="Kick Deep" status="ready"
+               frames="45600" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="1" source="factory:Kick Punch" name="Kick Punch" status="ready"
+               frames="24000" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="2" source="factory:Kick Sub" name="Kick Sub" status="ready"
+               frames="67200" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="3" source="factory:Kick Click" name="Kick Click" status="ready"
+               frames="3840" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="1" shownName="Rim" customName="1" note="37" engineMask="1">
+        <LAYER i="0" source="factory:Rim" name="Rim" status="ready" frames="6720"
+               rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="2" shownName="Snare Morph" customName="1" note="38" engineMask="15">
+        <LAYER i="0" source="factory:Snare Crack" name="Snare Crack" status="ready"
+               frames="19200" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="1" source="factory:Snare Body" name="Snare Body" status="ready"
+               frames="21600" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="2" source="factory:Snare Rattle" name="Snare Rattle" status="ready"
+               frames="26400" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="3" source="factory:Clap" name="Clap" status="ready" frames="26400"
+               rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="3" shownName="Clap Stack" customName="1" note="39" engineMask="3">
+        <LAYER i="0" source="factory:Clap" name="Clap" status="ready" frames="26400"
+               rate="48000.0" channels="2" peak="0.8910"/>
+        <LAYER i="1" source="factory:Snare Rattle" name="Snare Rattle" status="ready"
+               frames="26400" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="4" shownName="Pad 5" customName="0" note="40" engineMask="0"/>
+      <PAD i="5" shownName="Pad 6" customName="0" note="41" engineMask="0"/>
+      <PAD i="6" shownName="Closed Hat" customName="1" note="42" engineMask="3">
+        <LAYER i="0" source="factory:Closed Hat" name="Closed Hat" status="ready"
+               frames="7680" rate="48000.0" channels="2" peak="0.8910"/>
+        <LAYER i="1" source="factory:Shaker" name="Shaker" status="ready" frames="8640"
+               rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="7" shownName="Pad 8" customName="0" note="43" engineMask="0"/>
+      <PAD i="8" shownName="Pedal Hat" customName="1" note="44" engineMask="1">
+        <LAYER i="0" source="factory:Pedal Hat" name="Pedal Hat" status="ready"
+               frames="12480" rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="9" shownName="Pad 10" customName="0" note="45" engineMask="0"/>
+      <PAD i="10" shownName="Open Hat" customName="1" note="46" engineMask="1">
+        <LAYER i="0" source="factory:Open Hat" name="Open Hat" status="ready"
+               frames="52800" rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="11" shownName="Pad 12" customName="0" note="47" engineMask="0"/>
+      <PAD i="12" shownName="Pad 13" customName="0" note="48" engineMask="0"/>
+      <PAD i="13" shownName="Crash" customName="1" note="49" engineMask="1">
+        <LAYER i="0" source="factory:Crash" name="Crash" status="ready" frames="124800"
+               rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="14" shownName="Pad 15" customName="0" note="50" engineMask="0"/>
+      <PAD i="15" shownName="Ride" customName="1" note="51" engineMask="1">
+        <LAYER i="0" source="factory:Ride" name="Ride" status="ready" frames="115200"
+               rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+    </PADS>
+    <UI/>
+    <EDITOR width="1040" height="690" selectedPad="0" middleC="3">
+      <UI scale="1.0" selectedPad="0"/>
+    </EDITOR>
+  </STATE>
+  <STATE name="ui_small" preset="ST Kit" modified="0" canUndo="0">
+    <KIT>
+      <PAD i="0" name="Kick">
+        <LAYER i="0" source="factory:Kick Deep"/>
+        <LAYER i="1" source="factory:Kick Punch"/>
+        <LAYER i="2" source="factory:Kick Click"/>
+      </PAD>
+      <PAD i="1" name="Side Stick">
+        <LAYER i="0" source="factory:Rim"/>
+      </PAD>
+      <PAD i="2" name="Snare">
+        <LAYER i="0" source="factory:Snare Crack"/>
+        <LAYER i="1" source="factory:Snare Body"/>
+        <LAYER i="2" source="factory:Snare Rattle"/>
+      </PAD>
+      <PAD i="3" name="Clap">
+        <LAYER i="0" source="factory:Clap"/>
+      </PAD>
+      <PAD i="4" name="Snare 2">
+        <LAYER i="0" source="factory:Snare Body"/>
+        <LAYER i="1" source="factory:Clap"/>
+      </PAD>
+      <PAD i="5" name="Low Floor Tom">
+        <LAYER i="0" source="factory:Tom Low"/>
+      </PAD>
+      <PAD i="6" name="Closed Hat">
+        <LAYER i="0" source="factory:Closed Hat"/>
+      </PAD>
+      <PAD i="7" name="High Floor Tom">
+        <LAYER i="0" source="factory:Tom Low"/>
+      </PAD>
+      <PAD i="8" name="Pedal Hat">
+        <LAYER i="0" source="factory:Pedal Hat"/>
+      </PAD>
+      <PAD i="9" name="Low Tom">
+        <LAYER i="0" source="factory:Tom Mid"/>
+      </PAD>
+      <PAD i="10" name="Open Hat">
+        <LAYER i="0" source="factory:Open Hat"/>
+      </PAD>
+      <PAD i="11" name="Low-Mid Tom">
+        <LAYER i="0" source="factory:Tom Mid"/>
+      </PAD>
+      <PAD i="12" name="Hi-Mid Tom">
+        <LAYER i="0" source="factory:Tom High"/>
+      </PAD>
+      <PAD i="13" name="Crash">
+        <LAYER i="0" source="factory:Crash"/>
+      </PAD>
+      <PAD i="14" name="High Tom">
+        <LAYER i="0" source="factory:Tom High"/>
+      </PAD>
+      <PAD i="15" name="Ride">
+        <LAYER i="0" source="factory:Ride"/>
+      </PAD>
+    </KIT>
+    <PADS>
+      <PAD i="0" shownName="Kick" customName="1" note="36" engineMask="7">
+        <LAYER i="0" source="factory:Kick Deep" name="Kick Deep" status="ready"
+               frames="45600" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="1" source="factory:Kick Punch" name="Kick Punch" status="ready"
+               frames="24000" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="2" source="factory:Kick Click" name="Kick Click" status="ready"
+               frames="3840" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="1" shownName="Side Stick" customName="1" note="37" engineMask="1">
+        <LAYER i="0" source="factory:Rim" name="Rim" status="ready" frames="6720"
+               rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="2" shownName="Snare" customName="1" note="38" engineMask="7">
+        <LAYER i="0" source="factory:Snare Crack" name="Snare Crack" status="ready"
+               frames="19200" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="1" source="factory:Snare Body" name="Snare Body" status="ready"
+               frames="21600" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="2" source="factory:Snare Rattle" name="Snare Rattle" status="ready"
+               frames="26400" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="3" shownName="Clap" customName="1" note="39" engineMask="1">
+        <LAYER i="0" source="factory:Clap" name="Clap" status="ready" frames="26400"
+               rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="4" shownName="Snare 2" customName="1" note="40" engineMask="3">
+        <LAYER i="0" source="factory:Snare Body" name="Snare Body" status="ready"
+               frames="21600" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="1" source="factory:Clap" name="Clap" status="ready" frames="26400"
+               rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="5" shownName="Low Floor Tom" customName="1" note="41" engineMask="1">
+        <LAYER i="0" source="factory:Tom Low" name="Tom Low" status="ready"
+               frames="40800" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="6" shownName="Closed Hat" customName="1" note="42" engineMask="1">
+        <LAYER i="0" source="factory:Closed Hat" name="Closed Hat" status="ready"
+               frames="7680" rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="7" shownName="High Floor Tom" customName="1" note="43" engineMask="1">
+        <LAYER i="0" source="factory:Tom Low" name="Tom Low" status="ready"
+               frames="40800" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="8" shownName="Pedal Hat" customName="1" note="44" engineMask="1">
+        <LAYER i="0" source="factory:Pedal Hat" name="Pedal Hat" status="ready"
+               frames="12480" rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="9" shownName="Low Tom" customName="1" note="45" engineMask="1">
+        <LAYER i="0" source="factory:Tom Mid" name="Tom Mid" status="ready"
+               frames="36000" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="10" shownName="Open Hat" customName="1" note="46" engineMask="1">
+        <LAYER i="0" source="factory:Open Hat" name="Open Hat" status="ready"
+               frames="52800" rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="11" shownName="Low-Mid Tom" customName="1" note="47" engineMask="1">
+        <LAYER i="0" source="factory:Tom Mid" name="Tom Mid" status="ready"
+               frames="36000" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="12" shownName="Hi-Mid Tom" customName="1" note="48" engineMask="1">
+        <LAYER i="0" source="factory:Tom High" name="Tom High" status="ready"
+               frames="31200" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="13" shownName="Crash" customName="1" note="49" engineMask="1">
+        <LAYER i="0" source="factory:Crash" name="Crash" status="ready" frames="124800"
+               rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="14" shownName="High Tom" customName="1" note="50" engineMask="1">
+        <LAYER i="0" source="factory:Tom High" name="Tom High" status="ready"
+               frames="31200" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="15" shownName="Ride" customName="1" note="100" engineMask="1">
+        <LAYER i="0" source="factory:Ride" name="Ride" status="ready" frames="115200"
+               rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+    </PADS>
+    <UI middleC="5" scale="0.6000000238418579" selectedPad="15" keyboardLowest="24"/>
+    <EDITOR width="624" height="414" selectedPad="15" middleC="5">
+      <UI middleC="5" scale="0.6000000238418579" selectedPad="15" keyboardLowest="24"/>
+    </EDITOR>
+  </STATE>
+  <STATE name="preset" preset="Compat Kit" modified="0" canUndo="0">
+    <KIT>
+      <PAD i="0" name="Preset &amp; Kick">
+        <LAYER i="0" source="factory:Kick Sub"/>
+        <LAYER i="1" source="factory:Kick Click"/>
+      </PAD>
+      <PAD i="1" name="Rim">
+        <LAYER i="0" source="factory:Rim"/>
+      </PAD>
+      <PAD i="2" name="Snare">
+        <LAYER i="0" source="factory:Snare Body"/>
+        <LAYER i="1" source="factory:Snare Rattle"/>
+        <LAYER i="2" source="/tmp/st-sample-compat/Room Kick 03.wav"/>
+      </PAD>
+      <PAD i="3" name="Clap">
+        <LAYER i="0" source="factory:Clap"/>
+        <LAYER i="1" source="/tmp/st-sample-compat/Moved away/Lost Clap.wav"/>
+      </PAD>
+      <PAD i="5" name="Tom Low">
+        <LAYER i="0" source="factory:Tom Low"/>
+      </PAD>
+      <PAD i="6" name="Closed Hat">
+        <LAYER i="0" source="factory:Closed Hat"/>
+      </PAD>
+      <PAD i="7" name="Tom Mid">
+        <LAYER i="0" source="factory:Tom Mid"/>
+      </PAD>
+      <PAD i="9" name="Tom High">
+        <LAYER i="0" source="factory:Tom High"/>
+      </PAD>
+      <PAD i="10" name="Open Hat">
+        <LAYER i="0" source="factory:Open Hat"/>
+      </PAD>
+      <PAD i="11" name="Shaker">
+        <LAYER i="0" source="factory:Shaker"/>
+      </PAD>
+      <PAD i="12" name="Cowbell">
+        <LAYER i="0" source="factory:Cowbell"/>
+      </PAD>
+      <PAD i="13" name="Crash">
+        <LAYER i="0" source="factory:Crash"/>
+      </PAD>
+    </KIT>
+    <PADS>
+      <PAD i="0" shownName="Preset &amp; Kick" customName="1" note="36"
+           engineMask="3">
+        <LAYER i="0" source="factory:Kick Sub" name="Kick Sub" status="ready"
+               frames="67200" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="1" source="factory:Kick Click" name="Kick Click" status="ready"
+               frames="3840" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="1" shownName="Rim" customName="1" note="37" engineMask="1">
+        <LAYER i="0" source="factory:Rim" name="Rim" status="ready" frames="6720"
+               rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="2" shownName="Snare" customName="1" note="38" engineMask="7">
+        <LAYER i="0" source="factory:Snare Body" name="Snare Body" status="ready"
+               frames="21600" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="1" source="factory:Snare Rattle" name="Snare Rattle" status="ready"
+               frames="26400" rate="48000.0" channels="1" peak="0.8910"/>
+        <LAYER i="2" source="/tmp/st-sample-compat/Room Kick 03.wav" name="Room Kick 03"
+               status="ready" frames="15000" rate="44100.0" channels="2" peak="0.7303"/>
+      </PAD>
+      <PAD i="3" shownName="Clap" customName="1" note="39" engineMask="1">
+        <LAYER i="0" source="factory:Clap" name="Clap" status="ready" frames="26400"
+               rate="48000.0" channels="2" peak="0.8910"/>
+        <LAYER i="1" source="/tmp/st-sample-compat/Moved away/Lost Clap.wav"
+               name="Lost Clap" status="missing" error="File not found"/>
+      </PAD>
+      <PAD i="4" shownName="Pad 5" customName="0" note="40" engineMask="0"/>
+      <PAD i="5" shownName="Tom Low" customName="1" note="41" engineMask="1">
+        <LAYER i="0" source="factory:Tom Low" name="Tom Low" status="ready"
+               frames="40800" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="6" shownName="Closed Hat" customName="1" note="42" engineMask="1">
+        <LAYER i="0" source="factory:Closed Hat" name="Closed Hat" status="ready"
+               frames="7680" rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="7" shownName="Tom Mid" customName="1" note="43" engineMask="1">
+        <LAYER i="0" source="factory:Tom Mid" name="Tom Mid" status="ready"
+               frames="36000" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="8" shownName="Pad 9" customName="0" note="44" engineMask="0"/>
+      <PAD i="9" shownName="Tom High" customName="1" note="45" engineMask="1">
+        <LAYER i="0" source="factory:Tom High" name="Tom High" status="ready"
+               frames="31200" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="10" shownName="Open Hat" customName="1" note="46" engineMask="1">
+        <LAYER i="0" source="factory:Open Hat" name="Open Hat" status="ready"
+               frames="52800" rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="11" shownName="Shaker" customName="1" note="47" engineMask="1">
+        <LAYER i="0" source="factory:Shaker" name="Shaker" status="ready" frames="8640"
+               rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="12" shownName="Cowbell" customName="1" note="48" engineMask="1">
+        <LAYER i="0" source="factory:Cowbell" name="Cowbell" status="ready"
+               frames="19200" rate="48000.0" channels="1" peak="0.8910"/>
+      </PAD>
+      <PAD i="13" shownName="Crash" customName="1" note="49" engineMask="1">
+        <LAYER i="0" source="factory:Crash" name="Crash" status="ready" frames="124800"
+               rate="48000.0" channels="2" peak="0.8910"/>
+      </PAD>
+      <PAD i="14" shownName="Pad 15" customName="0" note="50" engineMask="0"/>
+      <PAD i="15" shownName="Pad 16" customName="0" note="51" engineMask="0"/>
+    </PADS>
+    <UI/>
+    <EDITOR width="1040" height="690" selectedPad="0" middleC="3">
+      <UI scale="1.0" selectedPad="0"/>
+    </EDITOR>
+  </STATE>
+  <FACTORYPRESET name="Init" category="Factory"/>
+  <FACTORYPRESET name="ST Kit" category="Kits"/>
+  <FACTORYPRESET name="Layer Lab" category="Kits"/>
+  <FACTORYPRESET name="Boom Kit" category="Kits"/>
+</STATES>
