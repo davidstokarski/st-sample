@@ -7,16 +7,39 @@ namespace
 {
     inline float dbToGain (float db) noexcept { return db <= -59.95f ? 0.0f : std::pow (10.0f, db * 0.05f); }
 
-    /** 4-point, 3rd-order Hermite. `d` may be read at [i-1, i+2] (SampleData pads both ends). */
-    inline float hermite (const float* d, double pos) noexcept
+    using st::dsp::Float4;
+    using st::dsp::four;
+    using st::dsp::load4;
+
+    /** 4-point, 3rd-order Hermite through xm1, x0, x1, x2; `f` = 0..1 from x0 to x1. */
+    inline Float4 hermite (Float4 xm1, Float4 x0, Float4 x1, Float4 x2, Float4 f) noexcept
     {
-        const int i = (int) pos;
-        const float f = (float) (pos - (double) i);
-        const float xm1 = d[i - 1], x0 = d[i], x1 = d[i + 1], x2 = d[i + 2];
-        const float c1 = 0.5f * (x1 - xm1);
-        const float c2 = xm1 - 2.5f * x0 + 2.0f * x1 - 0.5f * x2;
-        const float c3 = 0.5f * (x2 - xm1) + 1.5f * (x0 - x1);
+        const Float4 c1 = four (0.5f) * (x1 - xm1);
+        const Float4 c2 = xm1 - four (2.5f) * x0 + four (2.0f) * x1 - four (0.5f) * x2;
+        const Float4 c3 = four (0.5f) * (x2 - xm1) + four (1.5f) * (x0 - x1);
         return ((c3 * f + c2) * f + c1) * f + x0;
+    }
+
+    /** `out` gets the sound at frame[i] + part[i] (both up to a multiple of 4). `d` may be read at [-2, numFrames + 2)
+        (SampleData pads both ends). */
+    inline void readBetween (const float* d, const int* frame, const float* part, float* out, int n) noexcept
+    {
+        for (int i = 0; i < n; i += 4)
+        {
+            Float4 a = load4 (d + frame[i] - 1), b = load4 (d + frame[i + 1] - 1), c = load4 (d + frame[i + 2] - 1), e = load4 (d + frame[i + 3] - 1);
+            st::dsp::transpose (a, b, c, e);
+            st::dsp::store4 (out + i, hermite (a, b, c, e, load4 (part + i)));
+        }
+    }
+
+    /** The same for frames one after the other, from `d` on, all with the same part. */
+    inline void readShifted (const float* d, float part, float* out, int n) noexcept
+    {
+        int i = 0;
+        for (; i + 4 <= n; i += 4)
+            st::dsp::store4 (out + i, hermite (load4 (d + i - 1), load4 (d + i), load4 (d + i + 1), load4 (d + i + 2), four (part)));
+        for (; i < n; ++i)
+            out[i] = st::dsp::lane (hermite (four (d[i - 1]), four (d[i]), four (d[i + 1]), four (d[i + 2]), four (part)), 0);
     }
 
     constexpr float stealSeconds = 0.004f, chokeSeconds = 0.012f, gateSeconds = 0.045f;
@@ -182,6 +205,7 @@ void Engine::startVoice (int pad, float velocity, unsigned layerMask, bool ignor
     v->envStep = 0.0f;
     v->velGain = velocityGain (velocity, ps.velFloor);
     v->order = ++voiceCounter;
+    v->gainsVersion = 0;
 
     for (int l = 0; l < kNumLayers; ++l)
     {
@@ -207,13 +231,19 @@ void Engine::startVoice (int pad, float velocity, unsigned layerMask, bool ignor
     }
 
     // first chunk starts at the target gains (no fade-in on the attack)
-    std::array<float, kNumLayers> gl {}, gr {};
-    targetGains (*v, gl, gr);
+    updateTargets (*v);
     for (int l = 0; l < kNumLayers; ++l)
     {
-        v->layers[(size_t) l].gainL = gl[(size_t) l];
-        v->layers[(size_t) l].gainR = gr[(size_t) l];
+        v->layers[(size_t) l].gainL = v->targetL[(size_t) l];
+        v->layers[(size_t) l].gainR = v->targetR[(size_t) l];
     }
+}
+
+void Engine::updateTargets (Voice& v) const noexcept
+{
+    if (v.gainsVersion == settingsVersion) return;
+    v.gainsVersion = settingsVersion;
+    targetGains (v, v.targetL, v.targetR);
 }
 
 void Engine::targetGains (const Voice& v, std::array<float, kNumLayers>& gl, std::array<float, kNumLayers>& gr) const noexcept
@@ -236,7 +266,11 @@ void Engine::targetGains (const Voice& v, std::array<float, kNumLayers>& gl, std
 
 void Engine::render (float* left, float* right, int n) noexcept
 {
-    outGain = dbToGain (settings.outputDb);
+    if (const float g = dbToGain (settings.outputDb); ! juce::exactlyEqual (g, outGain))
+    {
+        outGain = g;
+        ++settingsVersion;
+    }
     for (int start = 0; start < n; start += chunk)
     {
         const int len = juce::jmin (chunk, n - start);
@@ -252,64 +286,30 @@ void Engine::render (float* left, float* right, int n) noexcept
 
 void Engine::renderVoice (Voice& v, float* left, float* right, int n) noexcept
 {
-    std::array<float, kNumLayers> tl {}, tr {};
-    targetGains (v, tl, tr);
-    const float invN = 1.0f / (float) n;
+    updateTargets (v);
 
-    // envelope for this chunk (release fades); computed per sample below
     bool anyActive = false;
-    float envEnd = v.env;
     for (int l = 0; l < kNumLayers; ++l)
     {
         auto& lv = v.layers[(size_t) l];
         if (! lv.active) continue;
 
-        const auto& d = *lv.data;
-        const float* c0 = d.channel (0);
-        const float* c1 = d.channel (1);
-        const bool stereo = d.getNumChannels() > 1;
-        const float dl = (tl[(size_t) l] - lv.gainL) * invN, dr = (tr[(size_t) l] - lv.gainR) * invN;
-        float gL = lv.gainL, gR = lv.gainR;
-        float env = v.env;
-        double pos = lv.pos;
-        const double endPos = lv.endPos;
-
-        int i = 0;
-        for (; i < n; ++i)
-        {
-            if (pos >= endPos) break;
-            gL += dl; gR += dr;
-            if (v.releasing) env = juce::jmax (0.0f, env - v.envStep);
-
-            float shape = env;
-            if (lv.fadeOut > 0.0 && endPos - pos < lv.fadeOut) shape *= (float) ((endPos - pos) / lv.fadeOut);
-            if (lv.fadeIn > 0.0 && pos - lv.startPos < lv.fadeIn) shape *= (float) ((pos - lv.startPos) / lv.fadeIn);
-
-            const float s0 = hermite (c0, pos);
-            const float s1 = stereo ? hermite (c1, pos) : s0;
-            left[i] += s0 * gL * shape;
-            right[i] += s1 * gR * shape;
-            pos += lv.inc;
-        }
-
-        lv.pos = pos;
-        lv.gainL = tl[(size_t) l];
-        lv.gainR = tr[(size_t) l];
-        if (i < n || pos >= endPos)
+        const int played = renderLayer (v, lv, v.targetL[(size_t) l], v.targetR[(size_t) l], left, right, n);
+        lv.gainL = v.targetL[(size_t) l];
+        lv.gainR = v.targetR[(size_t) l];
+        if (played < n || lv.pos >= lv.endPos)
         {
             lv.active = false;
             lv.data = nullptr;
             lv.hold.reset();   // never the last reference: the engine slot or the Kit's graveyard still owns it
         }
         else anyActive = true;
-        envEnd = env;
     }
 
     if (v.releasing)
     {
         // advance the envelope even if every layer ended inside this chunk
         v.env = juce::jmax (0.0f, v.env - v.envStep * (float) n);
-        juce::ignoreUnused (envEnd);
         if (v.env <= 0.0f) anyActive = false;
     }
 
@@ -318,6 +318,117 @@ void Engine::renderVoice (Voice& v, float* left, float* right, int n) noexcept
         v.active = false;
         for (auto& lv : v.layers) { lv.active = false; lv.data = nullptr; lv.hold.reset(); }
     }
+}
+
+/** Adds up to n (<= chunk) samples of one layer and moves its position on; returns how many it had left to play. */
+int Engine::renderLayer (const Voice& v, LayerVoice& lv, float targetL, float targetR, float* left, float* right, int n) noexcept
+{
+    alignas (16) float sound[2][chunk], part[chunk], shape[chunk], gl[chunk], gr[chunk];
+    alignas (16) int frame[chunk];
+
+    // where each sample is read
+    const double first = lv.pos, endPos = lv.endPos;
+    const bool oneToOne = juce::exactlyEqual (lv.inc, 1.0);   // same sample rate, no transposition
+    int count = 0;
+    double pos = first, last = first;
+    if (oneToOne)
+    {
+        count = (int) juce::jlimit (0.0, (double) n, std::ceil (endPos - first));
+        pos = first + (double) count;
+        last = pos - 1.0;
+    }
+    else
+    {
+        const double inc = lv.inc;
+        // a sample well before the end needs no check on the way
+        if (first + inc * (double) (n + 1) < endPos)
+        {
+            for (; count < n; ++count)
+            {
+                const int i = (int) pos;
+                frame[count] = i;
+                part[count] = (float) (pos - (double) i);
+                last = pos;
+                pos += inc;
+            }
+        }
+        else
+            for (; count < n && pos < endPos; ++count)
+            {
+                const int i = (int) pos;
+                frame[count] = i;
+                part[count] = (float) (pos - (double) i);
+                last = pos;
+                pos += inc;
+            }
+    }
+    lv.pos = pos;
+    if (count == 0) return 0;
+
+    const bool moving = ! juce::exactlyEqual (lv.gainL, targetL) || ! juce::exactlyEqual (lv.gainR, targetR);
+    if (! moving && juce::exactlyEqual (targetL, 0.0f) && juce::exactlyEqual (targetR, 0.0f)) return count;   // blended out or muted
+
+    // what is there
+    const auto& d = *lv.data;
+    const bool stereo = d.getNumChannels() > 1;
+    const float* sounds[2] = { sound[0], stereo ? sound[1] : sound[0] };
+    if (! oneToOne)
+        for (int i = count; (i & 3) != 0; ++i) { frame[i] = frame[count - 1]; part[i] = 0.0f; }
+    for (int c = 0; c < (stereo ? 2 : 1); ++c)
+    {
+        const float* data = d.channel (c);
+        if (! oneToOne) { readBetween (data, frame, part, sound[c], count); continue; }
+        const int i = (int) first;
+        const auto f = (float) (first - (double) i);
+        if (f > 0.0f) readShifted (data + i, f, sound[c], count);
+        else          sounds[c] = data + i;
+    }
+    if (oneToOne && ! stereo) sounds[1] = sounds[0];
+
+    // how loud it is
+    const bool fadesOut = lv.fadeOut > 0.0 && endPos - last < lv.fadeOut;
+    const bool fadesIn = lv.fadeIn > 0.0 && first - lv.startPos < lv.fadeIn;
+    const float* s0 = sounds[0];
+    const float* s1 = sounds[1];
+    if (! moving && ! v.releasing && ! fadesOut && ! fadesIn)
+    {
+        const float env = v.env;
+        for (int i = 0; i < count; ++i) left[i] += s0[i] * targetL * env;
+        for (int i = 0; i < count; ++i) right[i] += s1[i] * targetR * env;
+        return count;
+    }
+
+    const float invN = 1.0f / (float) n;
+    const float dl = (targetL - lv.gainL) * invN, dr = (targetR - lv.gainR) * invN;
+    float gL = lv.gainL, gR = lv.gainR, env = v.env;
+    for (int i = 0; i < count; ++i)
+    {
+        gL += dl; gR += dr;
+        if (v.releasing) env = juce::jmax (0.0f, env - v.envStep);
+        gl[i] = gL; gr[i] = gR; shape[i] = env;
+    }
+    if (fadesOut || fadesIn)
+    {
+        double at[chunk], p = first;
+        for (int i = 0; i < count; ++i) { at[i] = p; p += lv.inc; }
+        if (fadesOut)
+            for (int i = 0; i < count; ++i)
+            {
+                const double toGo = endPos - at[i];
+                const float faded = shape[i] * (float) (toGo / lv.fadeOut);
+                shape[i] = toGo < lv.fadeOut ? faded : shape[i];
+            }
+        if (fadesIn)
+            for (int i = 0; i < count; ++i)
+            {
+                const double since = at[i] - lv.startPos;
+                const float faded = shape[i] * (float) (since / lv.fadeIn);
+                shape[i] = since < lv.fadeIn ? faded : shape[i];
+            }
+    }
+    for (int i = 0; i < count; ++i) left[i] += s0[i] * gl[i] * shape[i];
+    for (int i = 0; i < count; ++i) right[i] += s1[i] * gr[i] * shape[i];
+    return count;
 }
 
 void Engine::publishPlayheads() noexcept

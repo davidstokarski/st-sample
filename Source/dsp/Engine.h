@@ -11,6 +11,8 @@ struct LayerSettings
     float start = 0.0f;      // 0..1 of the sample
     float length = 1.0f;     // 0..1 of what follows the start
     bool invert = false;
+
+    ST_EQUAL_IF_ALL_MEMBERS_ARE (LayerSettings)
 };
 
 struct PadSettings
@@ -23,6 +25,8 @@ struct PadSettings
     int choke = 0;                      // 0 = none, 1..8
     bool audible = true;                // mute / solo
     std::array<LayerSettings, kNumLayers> layers {};
+
+    ST_EQUAL_IF_ALL_MEMBERS_ARE (PadSettings)
 };
 
 struct EngineSettings
@@ -30,6 +34,8 @@ struct EngineSettings
     std::array<PadSettings, kNumPads> pads {};
     float outputDb = 0.0f;
     int polyphony = 32;
+
+    ST_EQUAL_IF_ALL_MEMBERS_ARE (EngineSettings)
 };
 
 /** The sampler: a pool of voices, each one hit of one pad playing up to four layers.
@@ -50,7 +56,12 @@ public:
 
     void prepare (double sampleRate);
     void reset() noexcept;
-    void setSettings (const EngineSettings& s) noexcept { settings = s; }
+    void setSettings (const EngineSettings& s) noexcept
+    {
+        if (s == settings) return;
+        settings = s;
+        ++settingsVersion;   // every voice works out its gains again
+    }
     const EngineSettings& getSettings() const noexcept { return settings; }
 
     /** Message thread. Installs `sample` (may be null) and returns the one it replaced (free it on the message thread). */
@@ -100,12 +111,15 @@ private:
         float velGain = 1.0f, env = 1.0f, envStep = 0.0f;
         juce::uint64 order = 0;
         std::array<LayerVoice, kNumLayers> layers;
+        // where the layers' gains are going, worked out for these settings
+        juce::uint64 gainsVersion = 0;
+        std::array<float, kNumLayers> targetL {}, targetR {};
     };
 
     double sampleRate = 48000.0;
     EngineSettings settings;
     std::array<Voice, kVoicePool> voices;
-    juce::uint64 voiceCounter = 0;
+    juce::uint64 voiceCounter = 0, settingsVersion = 1;
 
     mutable juce::SpinLock sampleLock;
     std::array<std::array<SamplePtr, kNumLayers>, kNumPads> samples;
@@ -121,8 +135,10 @@ private:
     void startVoice (int pad, float velocity, unsigned layerMask, bool ignoreBlend, int note) noexcept;
     Voice* allocateVoice() noexcept;
     void release (Voice&, float seconds) noexcept;
+    void updateTargets (Voice&) const noexcept;
     void targetGains (const Voice&, std::array<float, kNumLayers>& l, std::array<float, kNumLayers>& r) const noexcept;
     void renderVoice (Voice&, float* left, float* right, int n) noexcept;
+    static int renderLayer (const Voice&, LayerVoice&, float targetL, float targetR, float* left, float* right, int n) noexcept;
     void setNoteDown (int note, bool down) noexcept;
 };
 

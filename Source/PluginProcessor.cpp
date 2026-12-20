@@ -59,12 +59,14 @@ void StSampleProcessor::prepareToPlay (double sampleRate, int)
 {
     prepareShell (sampleRate);
     engine.prepare (sampleRate);
+    changes.mark();
     updateSettings();
     prepared = true;
 }
 
 void StSampleProcessor::updateSettings() noexcept
 {
+    if (! changes.take()) return;       // some 500 parameters, which mostly stay as they are
     settings.outputDb = outGain.get();
     settings.polyphony = kPolyphonyChoices[juce::jlimit (0, 3, polyphony.getInt())];
 

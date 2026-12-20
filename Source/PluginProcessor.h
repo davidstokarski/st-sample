@@ -65,6 +65,7 @@ private:
     };
     std::array<PadRefs, stsample::kNumPads> padRefs;
     stsample::EngineSettings settings;
+    st::params::ChangeWatcher changes { apvts };
 
     struct UiEvent { int kind = 0, pad = 0, layer = -1, note = 0; float velocity = 0.0f; };   // kind: 0 pad, 1 note on, 2 note off
     juce::AbstractFifo uiFifo { 128 };
