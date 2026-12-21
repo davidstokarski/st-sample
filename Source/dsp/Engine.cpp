@@ -43,6 +43,24 @@ namespace
     }
 
     constexpr float stealSeconds = 0.004f, chokeSeconds = 0.012f, gateSeconds = 0.045f;
+
+    /** Adding `inc` to `from` `steps` times, one after the other, adds the same amount every time while the sum stays
+        between the same two powers of two (every sum is rounded to the same grid, and inc lands the same way on it, unless
+        it lands exactly half way). Returns that amount, so that the k-th sum is from + k * amount exactly (and can be
+        worked out for all k at once), or 0 when that doesn't hold. */
+    inline double steadyStep (double from, double inc, int steps) noexcept
+    {
+        if (! (from > 0.0) || ! (inc > 0.0) || ! std::isfinite (from + inc * steps)) return 0.0;
+        int e = 0;
+        std::frexp (from, &e);                                       // from in [2^(e-1), 2^e): its grid is 2^(e-53)
+        const double scaled = std::ldexp (inc, 53 - e);              // inc in grid steps (exact: a power of two)
+        if (scaled >= 0x1p52) return 0.0;
+        const double whole = std::floor (scaled), rest = scaled - whole;
+        if (juce::exactlyEqual (rest, 0.5)) return 0.0;              // a tie: rounds to even, which alternates
+        const double amount = std::ldexp (rest > 0.5 ? whole + 1.0 : whole, e - 53);
+        if (! (std::fma ((double) steps, amount, from) < std::ldexp (1.0, e))) return 0.0;
+        return amount;
+    }
 }
 
 Engine::Engine()
@@ -212,7 +230,7 @@ void Engine::startVoice (int pad, float velocity, unsigned layerMask, bool ignor
         auto& lv = v->layers[(size_t) l];
         lv.hold = std::move (picked[(size_t) l]);
         lv.data = lv.hold.get();
-        lv.active = lv.data != nullptr;
+        lv.active = lv.data != nullptr && lv.data->numFrames > 0;   // an empty file has nothing to play
         lv.gainL = lv.gainR = 0.0f;
         if (! lv.active) continue;
 
@@ -341,7 +359,22 @@ int Engine::renderLayer (const Voice& v, LayerVoice& lv, float targetL, float ta
     {
         const double inc = lv.inc;
         // a sample well before the end needs no check on the way
-        if (first + inc * (double) (n + 1) < endPos)
+        const double amount = first + inc * (double) (n + 1) < endPos ? steadyStep (first, inc, n) : 0.0;
+        if (amount > 0.0)
+        {
+            // the same sums as one after the other below, all at once
+            for (int k = 0; k < n; ++k)
+            {
+                const double p = std::fma ((double) k, amount, first);
+                const int i = (int) p;
+                frame[k] = i;
+                part[k] = (float) (p - (double) i);
+            }
+            count = n;
+            last = std::fma ((double) (n - 1), amount, first);
+            pos = std::fma ((double) n, amount, first);
+        }
+        else if (first + inc * (double) (n + 1) < endPos)
         {
             for (; count < n; ++count)
             {

@@ -384,7 +384,15 @@ void Kit::timerCallback()
 {
     // free replaced samples once no voice plays them (use_count 1 = only the graveyard holds it)
     graveyard.erase (std::remove_if (graveyard.begin(), graveyard.end(),
-                                     [] (const SamplePtr& s) { return s == nullptr || s.use_count() <= 1; }),
+                                     [] (const SamplePtr& s)
+                                     {
+                                         if (s == nullptr) return true;
+                                         if (s.use_count() > 1) return false;
+                                         // use_count is read relaxed: this makes the audio thread's last reads of the
+                                         // sample (before it let go of it) happen before it is freed here
+                                         std::atomic_thread_fence (std::memory_order_acquire);
+                                         return true;
+                                     }),
                      graveyard.end());
 }
 
