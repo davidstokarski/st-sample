@@ -3,7 +3,7 @@
 A drum sampler. Drop a kick, snare or any one-shot onto a pad, map the pad to a MIDI key (C1, D#2, whatever your
 piano roll uses) and play it. Every pad holds up to **four samples** that you blend on an **XY pad**: layer a deep
 kick with a punchy one and a click, then move the dot to find the mix. VST3 and AU instrument for macOS (Apple
-Silicon + Intel), VST3 for Windows. Built on [st-shell](https://github.com/davidstokarski/st-shell).
+Silicon + Intel), VST3 for Windows and Linux. Built on [st-shell](https://github.com/davidstokarski/st-shell).
 
 ![ST Sample](docs/screenshot.png)
 
@@ -13,6 +13,10 @@ Silicon + Intel), VST3 for Windows. Built on [st-shell](https://github.com/david
 **Download for Windows:** [ST-Sample-Windows.zip](https://github.com/davidstokarski/st-sample/releases/latest/download/ST-Sample-Windows.zip)
 On Windows (64-bit, VST3), extract the zip and run `Install.cmd`, or copy `ST Sample.vst3` to
 `C:\Program Files\Common Files\VST3\`. The builds aren't code-signed yet: if Windows warns you, choose More info, then Run anyway.
+
+**Download for Linux:** [ST-Sample-Linux.tar.gz](https://github.com/davidstokarski/st-sample/releases/latest/download/ST-Sample-Linux.tar.gz)
+On Linux (64-bit Intel / AMD, VST3; Ubuntu 22.04, Debian 12, Fedora 36 or newer), extract the archive and run `./install.sh`,
+or copy `ST Sample.vst3` to `~/.vst3/`.
 
 ## Features
 
