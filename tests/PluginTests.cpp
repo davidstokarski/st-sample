@@ -503,6 +503,12 @@ void processorTests()
                 ok &= std::abs (pitch.convertFrom0to1 (pitch.getValueForText (text)) - (float) st) < 0.006f;
             }
             check (ok, "pitch texts are clean at every semitone");
+            // also in the texts that only this plug-in reads
+            auto typed = [&] (const juce::String& id, const char* text) { auto& prm = p.param (id); return prm.convertFrom0to1 (prm.getValueForText (text)); };
+            check (std::abs (typed (ids::layer (0, 0, "pitch"), "-3,5 st") + 3.5f) < 0.01f
+                   && std::abs (typed (ids::pad (0, "x"), "12,5%") - 0.125f) < 0.001f
+                   && std::abs (typed (ids::pad (0, "pan"), "L 30,0") + 30.0f) < 0.01f
+                   && std::abs (typed (ids::pad (0, "pan"), "R 30") - 30.0f) < 0.01f, "typed values take a decimal comma");
         }
 
         // mono output

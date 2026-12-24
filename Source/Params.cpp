@@ -98,7 +98,7 @@ namespace
                 const auto s = whole ? juce::String (juce::roundToInt (v)) : juce::String (v, 2);
                 return (v > 0.004f ? "+" : "") + s + " st";
             })
-            .withValueFromStringFunction ([] (const juce::String& s) { return s.retainCharacters ("-+.0123456789").getFloatValue(); })
+            .withValueFromStringFunction ([] (const juce::String& s) { return st::params::plainNumbers (s).retainCharacters ("-+.0123456789").getFloatValue(); })
             .withLabel ("st");
     }
 
@@ -112,7 +112,7 @@ namespace
             })
             .withValueFromStringFunction ([] (const juce::String& s)
             {
-                auto t = s.trim().toLowerCase();
+                const auto t = st::params::plainNumbers (s.trim().toLowerCase());
                 const float v = std::abs (t.retainCharacters (".0123456789").getFloatValue());
                 if (t.startsWith ("l")) return -v;
                 if (t.startsWith ("r")) return v;
@@ -124,7 +124,7 @@ namespace
     {
         return juce::AudioParameterFloatAttributes()
             .withStringFromValueFunction ([] (float v, int) { return juce::String (juce::roundToInt (v * 100.0f)) + "%"; })
-            .withValueFromStringFunction ([] (const juce::String& s) { return s.retainCharacters ("-.0123456789").getFloatValue() * 0.01f; });
+            .withValueFromStringFunction ([] (const juce::String& s) { return st::params::plainNumbers (s).retainCharacters ("-.0123456789").getFloatValue() * 0.01f; });
     }
 }
 
