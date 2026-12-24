@@ -8,7 +8,9 @@ Silicon + Intel), VST3 for Windows and Linux. Built on [st-shell](https://github
 ![ST Sample](docs/screenshot.png)
 
 **Download for macOS:** [ST-Sample-macOS.zip](https://github.com/davidstokarski/st-sample/releases/latest/download/ST-Sample-macOS.zip)
-(see INSTALL.txt inside; builds are ad-hoc signed, so macOS may need `xattr -dr com.apple.quarantine` on the bundles).
+(see INSTALL.txt inside). The builds are ad-hoc signed. If macOS blocks them, run
+`sudo find /Library/Audio/Plug-Ins ~/Library/Audio/Plug-Ins -name "ST Sample.*" -exec xattr -dr com.apple.quarantine {} +`.
+It asks for your Mac password, which stays invisible while you type.
 
 **Download for Windows:** [ST-Sample-Windows.zip](https://github.com/davidstokarski/st-sample/releases/latest/download/ST-Sample-Windows.zip)
 On Windows (64-bit, VST3), extract the zip and run `Install.cmd`, or copy `ST Sample.vst3` to
