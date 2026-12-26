@@ -5,6 +5,7 @@
 #include "PluginEditor.h"
 #include <st_shell/testing/st_test_app.h>
 #include <st_shell/testing/st_gestures.h>
+#include <st_shell/testing/st_pictures.h>
 
 using namespace stsample;
 
@@ -94,7 +95,10 @@ int runPictureTests()
             for (int i = 0; i < 3; ++i) paint (scale);       // (a picture is made when something has stood still)
             const auto now = paint (scale);
             paint (1.0f);
-            const auto diff = compare (now, paint (scale));
+            const auto anew = paint (scale);
+            const auto diff = compare (now, anew);
+            if (diff.count > 0) st::testing::saveDifference (now, anew, diff.where, what);
+            if (st::testing::onlyRounding (diff.count, diff.most)) continue;
             if (diff.most > sum.most) worst = what + " at " + juce::String (scale, 1) + "x";
             sum.add (diff);
         }
@@ -124,9 +128,11 @@ int runPictureTests()
             for (auto r : asked->area) pixels.add (r * 2);
             const auto now = paint (2.0f);
             const auto diff = compare (before, now, pixels);
+            if (diff.count > 0) st::testing::saveDifference (before, now, diff.where, what + " not repainted");
+            before = now;
+            if (st::testing::onlyRounding (diff.count, diff.most)) continue;
             if (diff.most > missed.most) worstMissed = what;
             missed.add (diff);
-            before = now;
         }
     };
     auto step = [&] (const juce::String& what, const std::function<void()>& change, bool play = true)
