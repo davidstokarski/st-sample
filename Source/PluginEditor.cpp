@@ -114,14 +114,11 @@ void StSampleEditor::animate (double dt)
 
 void StSampleEditor::repaintMoved (juce::Component& part, juce::Rectangle<int> area)
 {
-   #if JUCE_MAC
-    // One rectangle around all that moves: the system does its work for every rectangle anew, and six strips around three
+    if (separateAreas) { part.repaint (area); return; }
+    // On a Mac one rectangle around all that moves: the system does its work for every rectangle anew, and six strips around three
     // playheads cost more than twice as much as everything else in the window. What lies between them is kept as pictures.
     const auto here = getContent().getLocalArea (&part, area);
     movedArea = movedArea.isEmpty() ? here : movedArea.getUnion (here);
-   #else
-    part.repaint (area);
-   #endif
 }
 
 void StSampleEditor::changeListenerCallback (juce::ChangeBroadcaster*)

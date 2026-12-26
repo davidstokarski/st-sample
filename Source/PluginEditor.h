@@ -38,6 +38,8 @@ public:
     /** Offline rendering (videos, tests): stop the frame clock and advance the animation by hand. */
     void useExternalClock() { clock.reset(); }
     void advanceFrame (double dt) { animate (dt); }
+    /** Tests: what moves is repainted in separate areas (as it is off the Mac) or in one around all of it. */
+    void repaintSeparately (bool separately) { separateAreas = separately; }
     stsample::Keyboard& getKeyboard() noexcept { return keyboard; }
     stsample::PadList& getPadList() noexcept { return padList; }
 
@@ -49,6 +51,11 @@ private:
     std::unique_ptr<stsample::PadView> padView, outgoingView;
     st::Animated viewFade, outgoingFade;
     juce::Rectangle<int> movedArea; // in this frame, see repaintMoved
+   #if JUCE_MAC
+    bool separateAreas = false;
+   #else
+    bool separateAreas = true;
+   #endif
     std::unique_ptr<st::FrameClock> clock;
     std::unique_ptr<juce::FileChooser> chooser;
     int selectedPad = 0;

@@ -35,7 +35,6 @@ private:
     StSampleProcessor& proc;
     const int pad;
     juce::RangedAudioParameter &px, &py;
-    float shownX = -1.0f, shownY = -1.0f;
     bool dragging = false, hovering = false;
     int dropCell = -1;
     juce::Point<float> dragStart, valueAtStart;
@@ -45,7 +44,11 @@ private:
     juce::Image ground, edge;
     std::array<juce::Image, kNumLayers> cornerGlow;
     float glowScale = 0.0f;
-    std::array<float, kNumLayers> shownPresence {};
+
+    /** The blend that is shown. Only tick() moves it, and has both places painted: the parameters can change at any time, also
+        between a frame and its painting. */
+    float shownX = 0.5f, shownY = 0.5f;
+    std::array<float, kNumLayers> shownWeights {}, shownPresence {};    // each layer's share, how strongly it shows (0 = empty corner)
 
     /** All the pad shows: while the puck moves it is painted directly, at rest it is one picture. */
     struct Shown
@@ -62,7 +65,7 @@ private:
     juce::Rectangle<float> field() const;       // reacts to the mouse
     juce::Rectangle<float> panel() const;       // drawn
     juce::Point<float> puckAt (float x, float y) const;
-    std::array<float, kNumLayers> presences() const;   // 0 = empty corner
+    void readShown();
     bool showsShares() const noexcept { return dragging || hovering; }
     void repaintPuck (float x, float y);
     void repaintCorners();

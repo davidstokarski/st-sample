@@ -49,6 +49,133 @@ struct Asked : juce::CachedComponentImage
     juce::Component& owner;
     juce::RectangleList<int> area;
 };
+
+/** The window as a screen shows it: only what asks for it is painted again, over what was there before. */
+struct ShownWindow : juce::CachedComponentImage
+{
+    explicit ShownWindow (juce::Component& c) : owner (c) {}
+    void paint (juce::Graphics&) override {}
+    bool invalidateAll() override                                { changed = owner.getLocalBounds(); return true; }
+    bool invalidate (const juce::Rectangle<int>& r) override     { changed.add (r.getIntersection (owner.getLocalBounds())); return true; }
+    void releaseResources() override {}
+
+    void update()
+    {
+        const int w = juce::roundToInt ((float) owner.getWidth() * scale), h = juce::roundToInt ((float) owner.getHeight() * scale);
+        if (image.getWidth() != w || image.getHeight() != h) { image = juce::Image (juce::Image::ARGB, w, h, true); changed = owner.getLocalBounds(); }
+        const auto area = changed;
+        changed.clear();                            // (what is asked for while painting comes with the next one)
+        if (area.isEmpty()) return;
+        juce::RectangleList<int> pixels;            // whole ones, as windows do it
+        for (const auto& r : area) pixels.add ((r.toFloat() * scale).getSmallestIntegerContainer());
+        juce::Graphics g (image);
+        g.reduceClipRegion (pixels);
+        g.addTransform (juce::AffineTransform::scale (scale));
+        owner.paintEntireComponent (g, true);
+    }
+
+    /** All of it again, without the pictures kept so far (painting at another scale throws them away). */
+    juce::Image anew()
+    {
+        juce::Image other (juce::Image::ARGB, owner.getWidth(), owner.getHeight(), true);
+        { juce::Graphics g (other); owner.paintEntireComponent (g, true); }
+        changed = owner.getLocalBounds();
+        update();
+        return image.createCopy();
+    }
+
+    juce::Component& owner;
+    static constexpr float scale = 2.0f;
+    juce::Image image;
+    juce::RectangleList<int> changed;
+};
+
+/** The mouse and the host change values whenever they like, also between a frame and its painting: nothing of a place that was
+    never announced may stay behind. */
+int runMovingTests()
+{
+    int failures = 0;
+    StSampleProcessor p;
+    p.setPlayConfigDetails (0, 2, 48000.0, 800);
+    p.prepareToPlay (48000.0, 800);
+    auto& kit = p.getKit();
+    kit.waitUntilLoaded();
+    p.uiState.setProperty ("selectedPad", 2, nullptr);
+    std::unique_ptr<juce::AudioProcessorEditor> ed (p.createEditor());
+    auto& e = dynamic_cast<StSampleEditor&> (*ed);
+    e.useExternalClock();
+    e.repaintSeparately (true);                     // (one area around all that moves hides what is missing)
+    e.setSize (StSampleEditor::designWidth, StSampleEditor::designHeight);
+    e.setVisible (true);
+    auto* window = new ShownWindow (e);
+    e.setCachedComponentImage (window);
+
+    auto rest = [&]
+    {
+        for (int i = 0; i < 60; ++i) e.advanceFrame (1.0 / 60.0);
+        st::pumpMessages (0.05);                    // controls tell of a change by message
+        for (int i = 0; i < 3; ++i) { e.advanceFrame (1.0 / 60.0); window->update(); }
+    };
+    auto same = [&] (const juce::String& what)
+    {
+        rest();
+        const auto kept = window->image.createCopy(), anew = window->anew();
+        const auto diff = compare (kept, anew);
+        if (diff.count > 0) st::testing::saveDifference (kept, anew, diff.where, what);
+        const bool ok = st::testing::onlyRounding (diff.count, kept, anew);
+        std::cout << (ok ? "  ok   " : "  FAIL ") << "nothing stays behind: " << what << (ok ? juce::String() : diff.text()) << "\n";
+        if (! ok) ++failures;
+    };
+    /** Each value is another one: what the frame sees, what is there when it is painted, and what the next frame sees. */
+    auto move = [&] (const std::function<void (float)>& set)
+    {
+        for (const float v : { 0.1f, 0.35f, 0.6f, 0.9f, 0.7f, 0.45f, 0.2f, 0.8f, 0.55f })
+        {
+            set (v);
+            e.advanceFrame (1.0 / 60.0);
+            set (v < 0.5f ? v + 0.14f : v - 0.14f);
+            window->update();
+        }
+    };
+
+    const auto blend = [&] (int pad) { return [&p, pad] (float v) { p.setPlain (p.padParam (pad, "x"), v); p.setPlain (p.padParam (pad, "y"), 1.0f - 0.8f * v); }; };
+    const auto drag = [&] (float v)
+    {
+        auto& xy = e.getPadView()->getXY();
+        xy.mouseDrag (st::testing::mouseEvent (xy, { v * (float) xy.getWidth(), (0.1f + 0.7f * v) * (float) xy.getHeight() }));
+    };
+    const auto hold = [&] (const juce::String& what)
+    {
+        auto& xy = e.getPadView()->getXY();
+        const auto at = st::testing::mouseEvent (xy, xy.getLocalBounds().toFloat().getCentre());
+        xy.mouseMove (at);
+        xy.mouseDown (at);
+        move (drag);                          same ("dragging the blend, " + what);
+        xy.mouseUp (at);
+        xy.mouseExit (at);                    same ("letting it go, " + what);
+    };
+
+    rest();
+    move (blend (2));                         same ("the blend of several layers");
+    hold ("several layers");
+    for (int l = 1; l < kNumLayers; ++l) kit.clearLayer (2, l);
+    kit.waitUntilLoaded();
+    rest();
+    move (blend (2));                         same ("the blend of one layer");
+    hold ("one layer");
+    kit.clearPad (3);
+    e.selectPad (3);
+    rest();
+    move (blend (3));                         same ("the blend of an empty pad");
+    hold ("an empty pad");
+    e.selectPad (0);
+    rest();
+    move ([&] (float v) { p.setPlain (p.layerParam (0, 0, "start"), 60.0f * v); p.setPlain (p.layerParam (0, 1, "length"), 100.0f * v); });
+    same ("start and length");
+    move ([&] (float v) { if (v > 0.4f) e.selectPad (v > 0.6f ? 4 : 5); blend (4) (v); blend (5) (v); });
+    same ("the blend while another pad is selected");
+    return failures;
+}
 }
 
 int runPictureTests()
@@ -206,6 +333,7 @@ int runPictureTests()
     check (asked->area.isEmpty(), "in silence nothing is repainted");
 
     ed.reset();
+    failures += runMovingTests();
     notes::middleCOctave() = middleC;
     return failures;
 }

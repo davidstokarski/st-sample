@@ -46,7 +46,8 @@ private:
     int dropLane = -1;
     std::array<float, kNumLayers> playheads {};
 
-    /** What a lane shows of the parameters (they can change from automation, undo or the knobs below). */
+    /** What a lane shows of the parameters (they can change from automation, undo or the knobs below, also between a frame and
+        its painting: only tick() reads them, and has the lane painted). */
     struct Shown
     {
         float start = 0.0f, end = 1.0f, presence = 1.0f;
@@ -79,7 +80,7 @@ private:
     float endOf (int layer);
     Hover hitTestHandles (juce::Point<float>) const;
     int laneAt (juce::Point<float>) const;
-    void readShown();
+    std::array<Shown, kNumLayers> readShown();
     void repaintLane (int layer);
     void setHover (Hover);
     void paintLanes (juce::Graphics&, const Lanes&);

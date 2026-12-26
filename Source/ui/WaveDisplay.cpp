@@ -16,6 +16,7 @@ WaveDisplay::WaveDisplay (Services& s, int p) : services (s), proc (s.getProcess
 {
     proc.getKit().addChangeListener (this);
     playheads.fill (-1.0f);
+    shown = readShown();
 }
 
 WaveDisplay::~WaveDisplay()
@@ -75,17 +76,12 @@ WaveDisplay::Hover WaveDisplay::hitTestHandles (juce::Point<float> p) const
     return { l, Handle::none };
 }
 
-void WaveDisplay::readShown()
+std::array<WaveDisplay::Shown, kNumLayers> WaveDisplay::readShown()
 {
+    std::array<Shown, kNumLayers> now;
     const auto weights = blendWeights (proc.getPadValue (pad, "x"), proc.getPadValue (pad, "y"), proc.getEngine().getLoadedMask (pad));
-    for (int l = 0; l < kNumLayers; ++l)
-    {
-        const Shown now { startOf (l), endOf (l), display::presence (weights[(size_t) l]) };
-        auto& was = shown[(size_t) l];
-        if (now == was) continue;
-        was = now;
-        services.repaintMoved (*this, laneBounds (l).expanded (1.0f).getSmallestIntegerContainer());
-    }
+    for (int l = 0; l < kNumLayers; ++l) now[(size_t) l] = { startOf (l), endOf (l), display::presence (weights[(size_t) l]) };
+    return now;
 }
 
 void WaveDisplay::repaintLane (int layer)
@@ -103,7 +99,10 @@ void WaveDisplay::changeListenerCallback (juce::ChangeBroadcaster*)
 
 void WaveDisplay::tick (double)
 {
-    readShown();
+    const auto now = readShown();
+    for (int l = 0; l < kNumLayers; ++l)
+        if (! (now[(size_t) l] == shown[(size_t) l])) services.repaintMoved (*this, laneBounds (l).expanded (1.0f).getSmallestIntegerContainer());
+    shown = now;
 
     for (int l = 0; l < kNumLayers; ++l)
     {
@@ -120,7 +119,6 @@ void WaveDisplay::tick (double)
 
 void WaveDisplay::paint (juce::Graphics& g)
 {
-    readShown();
     Lanes now { shown, {}, kitVersion, dropLane, hover, drag };
     for (int l = 0; l < kNumLayers; ++l) now.data[(size_t) l] = proc.getKit().getLayer (pad, l).data.get();
     lanesPicture.draw (g, *this, getLocalBounds(), now, [&] (juce::Graphics& p) { paintLanes (p, now); });

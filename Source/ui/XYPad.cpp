@@ -18,6 +18,7 @@ XYPad::XYPad (Services& s, int p)
       px (proc.padParam (p, "x")), py (proc.padParam (p, "y"))
 {
     proc.getKit().addChangeListener (this);
+    readShown();
     setTooltip ("XY blend: drag to mix the four layers (Shift = fine, double-click centres). Drop a sample on a corner to load it");
 }
 
@@ -42,13 +43,14 @@ juce::Point<float> XYPad::puckAt (float x, float y) const
     return { a.getX() + x * a.getWidth(), a.getY() + y * a.getHeight() };
 }
 
-std::array<float, kNumLayers> XYPad::presences() const
+void XYPad::readShown()
 {
     const unsigned mask = proc.getEngine().getLoadedMask (pad);
-    auto w = blendWeights (proc.getPadValue (pad, "x"), proc.getPadValue (pad, "y"), mask);
+    shownX = proc.getPadValue (pad, "x");
+    shownY = proc.getPadValue (pad, "y");
+    shownWeights = blendWeights (shownX, shownY, mask);
     for (int l = 0; l < kNumLayers; ++l)
-        w[(size_t) l] = ((mask >> l) & 1u) ? display::presence (w[(size_t) l]) : 0.0f;
-    return w;
+        shownPresence[(size_t) l] = ((mask >> l) & 1u) ? display::presence (shownWeights[(size_t) l]) : 0.0f;
 }
 
 int XYPad::cellAt (juce::Point<float> p) const
@@ -73,20 +75,16 @@ void XYPad::setValue (juce::Point<float> v)
 
 void XYPad::tick (double)
 {
-    const float x = proc.getPadValue (pad, "x"), y = proc.getPadValue (pad, "y");
-    if (std::abs (x - shownX) > 1.0e-5f || std::abs (y - shownY) > 1.0e-5f)
+    const float x = shownX, y = shownY;
+    const auto presence = shownPresence;
+    readShown();
+    if (! juce::exactlyEqual (x, shownX) || ! juce::exactlyEqual (y, shownY))
     {
-        repaintPuck (shownX, shownY);
         repaintPuck (x, y);
+        repaintPuck (shownX, shownY);
         if (showsShares()) repaintCorners();
-        shownX = x;
-        shownY = y;
     }
-    if (const auto now = presences(); now != shownPresence)
-    {
-        shownPresence = now;
-        services.repaintMoved (*this, getLocalBounds());
-    }
+    if (presence != shownPresence) services.repaintMoved (*this, getLocalBounds());
 }
 
 void XYPad::repaintPuck (float x, float y)
@@ -175,14 +173,12 @@ void XYPad::paintCorner (juce::Graphics& g, int l, float presence, float weight)
 void XYPad::paint (juce::Graphics& g)
 {
     Shown now;
-    now.numbers[0] = proc.getPadValue (pad, "x");
-    now.numbers[1] = proc.getPadValue (pad, "y");
-    const auto weights = blendWeights (now.numbers[0], now.numbers[1], proc.getEngine().getLoadedMask (pad));
-    const auto seen = presences();
+    now.numbers[0] = shownX;
+    now.numbers[1] = shownY;
     for (size_t l = 0; l < kNumLayers; ++l)
     {
-        now.numbers[2 + l] = weights[l];
-        now.numbers[2 + kNumLayers + l] = seen[l];
+        now.numbers[2 + l] = shownWeights[l];
+        now.numbers[2 + kNumLayers + l] = shownPresence[l];
     }
     now.kitVersion = kitVersion;
     now.dropCell = dropCell;
@@ -195,9 +191,6 @@ void XYPad::paintPad (juce::Graphics& g)
 {
     const auto& t = st::Theme::get();
     const auto p = panel();
-    const float x = proc.getPadValue (pad, "x"), y = proc.getPadValue (pad, "y");
-    const auto weights = blendWeights (x, y, proc.getEngine().getLoadedMask (pad));
-    const auto now = presences();
 
     const float scale = g.getInternalContext().getPhysicalPixelScaleFactor();
     if (ground.isNull() || ! juce::exactlyEqual (scale, glowScale) || ground.getWidth() != juce::roundToInt ((float) getWidth() * scale)) renderGlow (scale);
@@ -208,7 +201,7 @@ void XYPad::paintPad (juce::Graphics& g)
     };
     lay (ground, 1.0f);
     for (int l = 0; l < kNumLayers; ++l)
-        if (now[(size_t) l] > 0.0f) lay (cornerGlow[(size_t) l], now[(size_t) l]);
+        if (const float presence = shownPresence[(size_t) l]; presence > 0.0f) lay (cornerGlow[(size_t) l], presence);
     lay (edge, 1.0f);
 
     if (dropCell >= 0)
@@ -222,10 +215,10 @@ void XYPad::paintPad (juce::Graphics& g)
         g.drawRoundedRectangle (quarter.reduced (0.75f), panelRadius - 4.0f, 1.5f);
     }
 
-    for (int l = 0; l < kNumLayers; ++l) paintCorner (g, l, now[(size_t) l], weights[(size_t) l]);
+    for (int l = 0; l < kNumLayers; ++l) paintCorner (g, l, shownPresence[(size_t) l], shownWeights[(size_t) l]);
 
     // cross-hair and puck
-    const auto c = puckAt (x, y);
+    const auto c = puckAt (shownX, shownY);
     const auto line = juce::Colours::white.withAlpha (dragging ? 0.32f : 0.2f);
     st::paint::fadedLine (g, { p.getX() + 8.0f, c.y }, { p.getRight() - 8.0f, c.y }, line, 0.8f, 0.03f);
     st::paint::fadedLine (g, { c.x, p.getY() + 8.0f }, { c.x, p.getBottom() - 8.0f }, line, 0.8f, 0.03f);
