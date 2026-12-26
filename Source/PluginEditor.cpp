@@ -294,7 +294,7 @@ void StSampleEditor::paintBackground (juce::Graphics& g, juce::Rectangle<int> ar
     {
         backdropScale = pixelScale;
         backdrop = juce::Image (juce::Image::RGB, juce::roundToInt ((float) full.getWidth() * pixelScale),
-                                juce::roundToInt ((float) full.getHeight() * pixelScale), false);
+                                juce::roundToInt ((float) full.getHeight() * pixelScale), true);   // (its last row may be half covered)
         juce::Graphics bg (backdrop);
         bg.addTransform (juce::AffineTransform::scale (pixelScale));
         style::paintBackdrop (bg, full.toFloat());
