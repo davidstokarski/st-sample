@@ -33,8 +33,13 @@ Plugin-specific notes:
   per pixel scale) and `drawText` (text by baseline). Tabs are `st::paint::liftedTab`; their edge is 1 px inside the
   component. `PadDial` is the shell's dial knob with our own ring of 41 ticks (Pan) around Level. `WaveDisplay` (woven
   lanes, outlines from `ThreadWave`) and `XYPad` draw their own wells and panel edges inside their bounds.
-  Needs st-shell 99b7b5f or newer.
-- Verify: `StSamplePluginTests` (engine, loading, undo, state, A/B, presets, block sizes, CPU),
+  Needs st-shell 33257bd or newer (`st::StillPicture`).
+- While drums play only lights, playheads and fading keys are drawn anew. The window is painted as one box around all of them, so
+  what lies between is kept as pictures: `st::StillPicture` with a state that holds everything the picture depends on (pad list,
+  keys, lanes, blend pad), `ui/StillComponent.h` for whole controls (dials, layer panels). Something new that moves goes through
+  `Services::repaintMoved`, not `repaint`: on a Mac every further rectangle in a frame costs more than all of the drawing.
+- Verify: `StSamplePluginTests` (engine, loading, undo, state, A/B, presets, block sizes, CPU, kept pictures: alone with
+  `--pictures`), `StSamplePluginTests --load` (processor time while a groove plays the kit; options: `st_load.h` in the shell),
   `StSamplePluginTests --snapshot <dir>` (look at the PNGs), `auval -v aumu Stsm StAu`.
   Website videos: `StSamplePluginTests --usecases <dir> [scene ...]` (`tests/UseCases.cpp`, on the shell's
   `st_shell/testing/st_video.h`, a MIDI groove plays the kit): scenes layer-kick, tune-kit.

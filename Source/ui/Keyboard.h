@@ -49,6 +49,21 @@ private:
     std::array<bool, 128> down {};
     juce::int64 mapSignature = 0;
 
+    /** All the keys show, apart from those that are fading. */
+    struct Keys
+    {
+        std::array<int, 128> pads {};               // the pad on each key, or -1
+        std::array<bool, 128> down {}, fading {};
+        std::array<bool, kNumPads> loaded {};
+        int lowest = 0, selectedNote = 0, hoverKey = 0, dropKey = 0, hoverArrow = 0, middleC = 0;
+        bool operator== (const Keys&) const = default;
+    };
+    // Only fading keys are drawn in every frame. The black keys lie over the white ones, so there are two pictures.
+    st::StillPicture<Keys> whitePicture, blackPicture;
+
+    Keys readKeys (bool black) const;
+    void paintKey (juce::Graphics&, int note, const Keys&) const;
+    void paintArrows (juce::Graphics&) const;
     juce::Rectangle<float> keysArea() const;
     juce::Rectangle<float> keyBounds (int note) const;
     static bool isBlack (int note) noexcept;

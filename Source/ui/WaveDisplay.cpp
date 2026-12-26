@@ -84,7 +84,7 @@ void WaveDisplay::readShown()
         auto& was = shown[(size_t) l];
         if (now == was) continue;
         was = now;
-        repaintLane (l);
+        services.repaintMoved (*this, laneBounds (l).expanded (1.0f).getSmallestIntegerContainer());
     }
 }
 
@@ -97,6 +97,7 @@ void WaveDisplay::changeListenerCallback (juce::ChangeBroadcaster*)
 {
     for (int l = 0; l < kNumLayers; ++l)
         if (proc.getKit().getLayer (pad, l).data == nullptr) waves[(size_t) l].set (nullptr, {}, {});
+    ++kitVersion;
     repaint();
 }
 
@@ -112,7 +113,7 @@ void WaveDisplay::tick (double)
         const auto lane = laneBounds (l);
         for (float p : { was, ph })
             if (p >= 0.0f)
-                repaint (juce::Rectangle<float> (xForPosition (l, p) - 1.5f, lane.getY() + 18.0f, 3.0f, lineBottom - 17.0f).getSmallestIntegerContainer());
+                services.repaintMoved (*this, juce::Rectangle<float> (xForPosition (l, p) - 1.5f, lane.getY() + 18.0f, 3.0f, lineBottom - 17.0f).getSmallestIntegerContainer());
         was = ph;
     }
 }
@@ -120,11 +121,35 @@ void WaveDisplay::tick (double)
 void WaveDisplay::paint (juce::Graphics& g)
 {
     readShown();
-    const auto clip = g.getClipBounds().toFloat();
+    Lanes now { shown, {}, kitVersion, dropLane, hover, drag };
+    for (int l = 0; l < kNumLayers; ++l) now.data[(size_t) l] = proc.getKit().getLayer (pad, l).data.get();
+    lanesPicture.draw (g, *this, getLocalBounds(), now, [&] (juce::Graphics& p) { paintLanes (p, now); });
+
+    g.setColour (st::Theme::get().silkMark);
     for (int l = 0; l < kNumLayers; ++l)
-        if (clip.intersects (laneBounds (l).expanded (1.0f))) paintLane (g, l);
+        if (const float ph = playheads[(size_t) l]; ph >= 0.0f && now.data[(size_t) l] != nullptr)
+            g.fillRoundedRectangle (xForPosition (l, ph) - playheadWidth * 0.5f, laneBounds (l).getY() + 18.5f, playheadWidth, lineBottom - 17.8f, playheadWidth * 0.5f);
+
+    if (drag.lane >= 0 && drag.handle != Handle::none && now.data[(size_t) drag.lane] != nullptr)
+        paintReadout (g, drag.lane, xForPosition (drag.lane, drag.handle == Handle::start ? shown[(size_t) drag.lane].start : shown[(size_t) drag.lane].end));
 }
 
+void WaveDisplay::paintLanes (juce::Graphics& g, const Lanes& now)
+{
+    const auto each = [this] (juce::Graphics& p, void (WaveDisplay::*paintPart) (juce::Graphics&, int))
+    {
+        const auto clip = p.getClipBounds().toFloat();
+        for (int l = 0; l < kNumLayers; ++l)
+            if (clip.intersects (laneBounds (l).expanded (1.0f))) (this->*paintPart) (p, l);
+    };
+    auto still = now;
+    for (auto& s : still.shown) s.presence = 0.0f;
+    behindPicture.draw (g, *this, getLocalBounds(), still, [&] (juce::Graphics& p) { each (p, &WaveDisplay::paintLane); });
+    each (g, &WaveDisplay::paintWave);
+    frontPicture.draw (g, *this, getLocalBounds(), still, [&] (juce::Graphics& p) { each (p, &WaveDisplay::paintHandles); });
+}
+
+/** A lane without its wave. */
 void WaveDisplay::paintLane (juce::Graphics& g, int l)
 {
     const auto& t = st::Theme::get();
@@ -179,30 +204,40 @@ void WaveDisplay::paintLane (juce::Graphics& g, int l)
         display::text (g, name, { lane.getX() + 24.0f, baseline }, nameWidth, st::fonts::medium (12.4f), missing ? t.danger.withAlpha (0.9f) : t.silkInk);
     }
 
-    if (layer.data == nullptr)
+    if (empty && layer.data == nullptr)
     {
-        if (empty)
-        {
-            g.setFont (st::fonts::medium (12.0f));
-            g.setColour (hovered ? t.textDim : t.textFaint.withAlpha (0.8f));
-            g.drawText ("Drop a sample or click to browse", lane, juce::Justification::centred, false);
-        }
-        return;
+        g.setFont (st::fonts::medium (12.0f));
+        g.setColour (hovered ? t.textDim : t.textFaint.withAlpha (0.8f));
+        g.drawText ("Drop a sample or click to browse", lane, juce::Justification::centred, false);
     }
+}
 
-    // the wave: threads where the layer plays, the plain waveform around it
-    const auto& d = *layer.data;
+/** Threads where the layer plays, the plain waveform around it. */
+void WaveDisplay::paintWave (juce::Graphics& g, int l)
+{
+    const auto* data = proc.getKit().getLayer (pad, l).data.get();
+    if (data == nullptr) return;
     const auto& s = shown[(size_t) l];
     const auto area = waveArea (l);
     const float xs = xForPosition (l, s.start), xe = xForPosition (l, s.end);
     auto& wave = waves[(size_t) l];
-    wave.set (&d, area, colour);
+    wave.set (data, area, layerColour (l));
     const auto phase = ThreadWave::pixelPhase (*this, g.getInternalContext().getPhysicalPixelScaleFactor());
     if (s.start > 0.0f) wave.draw (g, ThreadWave::Part::plain, area.getX() - 1.0f, xs, s.presence, phase);
     if (s.end < 1.0f) wave.draw (g, ThreadWave::Part::plain, xe, area.getRight() + 1.0f, s.presence, phase);
     wave.draw (g, ThreadWave::Part::threads, s.start > 0.0f ? xs : area.getX() - 1.0f, s.end < 1.0f ? xe : area.getRight() + 1.0f, s.presence, phase);
+}
 
-    // the end fades over the cut (as long as the engine's fade)
+/** What lies over a wave: the end fades over the cut (as long as the engine's fade), the handles. */
+void WaveDisplay::paintHandles (juce::Graphics& g, int l)
+{
+    const auto* data = proc.getKit().getLayer (pad, l).data.get();
+    if (data == nullptr) return;
+    const auto& t = st::Theme::get();
+    const auto& d = *data;
+    const auto& s = shown[(size_t) l];
+    const auto area = waveArea (l);
+    const float xs = xForPosition (l, s.start), xe = xForPosition (l, s.end);
     if (s.end < 0.9995f)
     {
         const double region = (double) (s.end - s.start) * d.numFrames;
@@ -214,14 +249,6 @@ void WaveDisplay::paintLane (juce::Graphics& g, int l)
 
     paintHandle (g, l, Handle::start, xs);
     paintHandle (g, l, Handle::end, xe);
-
-    if (const float ph = playheads[(size_t) l]; ph >= 0.0f)
-    {
-        g.setColour (t.silkMark);
-        g.fillRoundedRectangle (xForPosition (l, ph) - playheadWidth * 0.5f, lane.getY() + 18.5f, playheadWidth, lineBottom - 17.8f, playheadWidth * 0.5f);
-    }
-
-    if (drag.lane == l && drag.handle != Handle::none) paintReadout (g, l, drag.handle == Handle::start ? xs : xe);
 }
 
 void WaveDisplay::paintHandle (juce::Graphics& g, int l, Handle which, float x)

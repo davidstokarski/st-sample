@@ -53,34 +53,68 @@ void PadList::tick (double dt)
         {
             seenHits[(size_t) p] = h;
             f = juce::jlimit (0.35f, 1.0f, 0.35f + 0.65f * proc.getEngine().getLastVelocity (p));
-            repaint (rowBounds (p));
         }
-        else if (f > 0.0f)
-        {
-            f = juce::jmax (0.0f, f - (float) dt * 3.2f);
-            repaint (rowBounds (p).removeFromLeft (26));
-        }
+        else if (f > 0.0f) f = juce::jmax (0.0f, f - (float) dt * 3.2f);
+        else continue;
+        services.repaintMoved (*this, juce::Rectangle<float> (16.0f, 16.0f).withCentre (lightCentre (p)).getSmallestIntegerContainer());
     }
+}
+
+PadList::Rows PadList::readRows() const
+{
+    Rows now;
+    now.middleC = notes::middleCOctave();
+    auto& kit = proc.getKit();
+    bool anySolo = false;
+    for (int p = 0; p < kNumPads; ++p) anySolo |= proc.getPadValue (p, "solo") >= 0.5f;
+    for (int p = 0; p < kNumPads; ++p)
+    {
+        auto& r = now.pads[(size_t) p];
+        r.selected = p == selected;
+        r.hovered = p == hovered;
+        r.drop = p == dropRow;
+        r.empty = kit.isPadEmpty (p);
+        r.muted = proc.getPadValue (p, "mute") >= 0.5f;
+        r.soloed = proc.getPadValue (p, "solo") >= 0.5f;
+        r.silent = r.muted || (anySolo && ! r.soloed);
+        r.note = proc.getPadNote (p);
+        r.name = r.empty ? juce::String ("Empty") : kit.getPadName (p);
+        for (int l = 0; l < kNumLayers; ++l)
+            if (kit.getLayer (p, l).source.isNotEmpty()) r.layers |= 1 << l;
+    }
+    return now;
 }
 
 void PadList::paint (juce::Graphics& g)
 {
+    const auto rows = readRows();
+    rowsPicture.draw (g, *this, getLocalBounds(), rows, [&] (juce::Graphics& p) { paintRows (p, rows); });
+
+    Lights lights;
+    lights.selected = selected;
+    for (int p = 0; p < kNumPads; ++p) lights.flashing[(size_t) p] = flash[(size_t) p] > 0.0f;
+    lightsPicture.draw (g, *this, { 0, titleHeight, 26, kNumPads * rowHeight }, lights, [&] (juce::Graphics& still)
+    {
+        for (int p = 0; p < kNumPads; ++p)
+            if (! lights.flashing[(size_t) p]) paintLight (still, p);
+    });
+    for (int p = 0; p < kNumPads; ++p)
+        if (lights.flashing[(size_t) p]) paintLight (g, p);
+}
+
+void PadList::paintRows (juce::Graphics& g, const Rows& rows) const
+{
     using style::Anchor;
     const auto& t = st::Theme::get();
     const auto white = juce::Colours::white;
-    auto& kit = proc.getKit();
 
     style::drawText (g, "Pads", 14.4f, 19.6f, st::fonts::semibold (13.1f), t.silkInk);
-
-    bool anySolo = false;
-    for (int p = 0; p < kNumPads; ++p) anySolo |= proc.getPadValue (p, "solo") >= 0.5f;
 
     for (int p = 0; p < kNumPads; ++p)
     {
         if (! g.clipRegionIntersects (rowBounds (p))) continue;
-        const bool sel = p == selected, empty = kit.isPadEmpty (p), drop = p == dropRow;
-        const bool muted = proc.getPadValue (p, "mute") >= 0.5f, soloed = proc.getPadValue (p, "solo") >= 0.5f;
-        const bool silent = muted || (anySolo && ! soloed);
+        const auto& r = rows.pads[(size_t) p];
+        const bool sel = r.selected;
         const float top = (float) rowBounds (p).getY(), mid = top + 14.8f;
 
         // the selected row is a softly lifted pill; hovered rows and drop targets get the same shape
@@ -90,51 +124,54 @@ void PadList::paint (juce::Graphics& g)
             g.setColour (style::tinted (t.accent, 0.14f));
             g.fillRoundedRectangle (pill, 8.0f);
         }
-        else if (drop || p == hovered)
+        else if (r.drop || r.hovered)
         {
-            g.setColour (white.withAlpha (drop ? 0.08f : 0.04f));
+            g.setColour (white.withAlpha (r.drop ? 0.08f : 0.04f));
             g.fillRoundedRectangle (pill, 8.0f);
         }
-        if (sel || drop)
+        if (sel || r.drop)
         {
-            g.setColour (t.accent.withAlpha (drop ? 0.85f : 0.32f));
-            g.drawRoundedRectangle (pill, 8.0f, drop ? 1.2f : 0.8f);
+            g.setColour (t.accent.withAlpha (r.drop ? 0.85f : 0.32f));
+            g.drawRoundedRectangle (pill, 8.0f, r.drop ? 1.2f : 0.8f);
         }
 
-        // hit light: lit on the selected row, flashes on every trigger
-        const float f = flash[(size_t) p];
-        auto dot = [&] (float radius) { g.fillEllipse (juce::Rectangle<float> (2.0f * radius, 2.0f * radius).withCentre ({ 16.0f, mid })); };
-        const float halo = juce::jmax (sel ? 0.2f : 0.0f, 0.35f * f);
-        if (halo > 0.0f)
-        {
-            g.setColour (t.accent.withAlpha (halo));
-            dot (4.8f + 2.0f * f);
-        }
-        const juce::Colour rest (0xff4b4952);
-        g.setColour (sel ? t.accent.interpolatedWith (t.silkMark, f) : rest.interpolatedWith (t.silkMark, f));
-        dot (2.24f + 0.5f * f);
-
-        style::drawText (g, notes::name (proc.getPadNote (p)), 28.0f, mid + 3.7f, st::fonts::semibold (12.4f),
-                         sel ? t.silkInk : empty ? style::emptyInk() : t.silkInkQuiet.withMultipliedAlpha (silent ? 0.6f : 1.0f));
+        style::drawText (g, notes::name (r.note), 28.0f, mid + 3.7f, st::fonts::semibold (12.4f),
+                         sel ? t.silkInk : r.empty ? style::emptyInk() : t.silkInkQuiet.withMultipliedAlpha (r.silent ? 0.6f : 1.0f));
 
         // which layers hold a sample
         for (int l = 0; l < kNumLayers; ++l)
         {
-            const bool loaded = kit.getLayer (p, l).source.isNotEmpty();
-            g.setColour (loaded ? layerColour (l).withAlpha (silent ? 0.35f : 1.0f) : white.withAlpha (0.1f));
+            g.setColour (((r.layers >> l) & 1) != 0 ? layerColour (l).withAlpha (r.silent ? 0.35f : 1.0f) : white.withAlpha (0.1f));
             g.fillRoundedRectangle (176.8f + 8.8f * (float) l, mid - 1.28f, 6.4f, 2.56f, 1.28f);
         }
 
         float right = 170.0f;
-        if (muted || soloed)
+        if (r.muted || r.soloed)
         {
-            style::drawText (g, soloed ? "S" : "M", right - 4.0f, mid + 3.8f, st::fonts::bold (11.4f), soloed ? t.accent : t.textDim, Anchor::centre);
+            style::drawText (g, r.soloed ? "S" : "M", right - 4.0f, mid + 3.8f, st::fonts::bold (11.4f), r.soloed ? t.accent : t.textDim, Anchor::centre);
             right -= 14.0f;
         }
-        style::drawText (g, empty ? juce::String ("Empty") : kit.getPadName (p), 61.6f, mid + 3.84f,
-                         empty ? st::fonts::medium (13.55f) : st::fonts::semibold (13.55f),
-                         empty ? style::emptyInk() : silent ? t.textDim.withAlpha (0.6f) : sel ? t.text : t.silkInk, Anchor::left, right - 61.6f);
+        style::drawText (g, r.name, 61.6f, mid + 3.84f, r.empty ? st::fonts::medium (13.55f) : st::fonts::semibold (13.55f),
+                         r.empty ? style::emptyInk() : r.silent ? t.textDim.withAlpha (0.6f) : sel ? t.text : t.silkInk, Anchor::left, right - 61.6f);
     }
+}
+
+/** Lit on the selected row, flashes on every trigger. */
+void PadList::paintLight (juce::Graphics& g, int p) const
+{
+    const auto& t = st::Theme::get();
+    const bool sel = p == selected;
+    const float f = flash[(size_t) p];
+    auto dot = [&] (float radius) { g.fillEllipse (juce::Rectangle<float> (2.0f * radius, 2.0f * radius).withCentre (lightCentre (p))); };
+    const float halo = juce::jmax (sel ? 0.2f : 0.0f, 0.35f * f);
+    if (halo > 0.0f)
+    {
+        g.setColour (t.accent.withAlpha (halo));
+        dot (4.8f + 2.0f * f);
+    }
+    const juce::Colour rest (0xff4b4952);
+    g.setColour (sel ? t.accent.interpolatedWith (t.silkMark, f) : rest.interpolatedWith (t.silkMark, f));
+    dot (2.24f + 0.5f * f);
 }
 
 void PadList::mouseMove (const juce::MouseEvent& e)

@@ -36,7 +36,6 @@ FooterBar::FooterBar (StSampleProcessor& p)
 
     for (juce::Component* c : { (juce::Component*) &noteNames, (juce::Component*) &voices, (juce::Component*) &output })
         addAndMakeVisible (c);
-    startTimerHz (15);
 }
 
 void FooterBar::refreshNoteNames()
@@ -45,7 +44,7 @@ void FooterBar::refreshNoteNames()
     noteNames.setDimmedText ("Middle C  ");
 }
 
-void FooterBar::timerCallback()
+void FooterBar::readMidi()
 {
     const auto c = proc.getMidiCounter();
     const int v = proc.getEngine().getNumActiveVoices();

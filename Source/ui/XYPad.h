@@ -7,7 +7,7 @@ namespace stsample
 /** XY blend between the pad's four layers (A top-left, B top-right, C bottom-left, D bottom-right). Every loaded layer
     glows from its corner with contour lines around it, quieter where the blend barely uses it; empty corners stay dark.
     Drag the puck (click jumps, Shift = fine, double-click centres, Cmd-click centres), drop a sample on a corner to load
-    that layer. The glow is kept as an image; moving the puck repaints only the puck and its cross-hair. */
+    that layer. Moving the puck repaints only the puck and its cross-hair. */
 class XYPad : public juce::Component, public juce::FileDragAndDropTarget, public juce::SettableTooltipClient,
               private juce::ChangeListener
 {
@@ -40,12 +40,25 @@ private:
     int dropCell = -1;
     juce::Point<float> dragStart, valueAtStart;
 
-    /** The glowing field without puck and text, at the display's resolution, and what each corner adds to it. */
-    juce::Image glow;
+    /** The field without puck and text, at the display's resolution: its ground, what each corner adds at full strength, its edge.
+        They only change with the size, so the blend can move without a new picture in every frame. */
+    juce::Image ground, edge;
     std::array<juce::Image, kNumLayers> cornerGlow;
     float glowScale = 0.0f;
-    std::array<float, kNumLayers> glowPresence {}, shownPresence {};
+    std::array<float, kNumLayers> shownPresence {};
 
+    /** All the pad shows: while the puck moves it is painted directly, at rest it is one picture. */
+    struct Shown
+    {
+        std::array<float, 2 + 2 * kNumLayers> numbers {};       // the puck, each layer's share and presence
+        int kitVersion = 0, dropCell = -1;
+        bool shares = false, dragging = false;
+        bool operator== (const Shown&) const = default;
+    };
+    st::StillPicture<Shown> picture;
+    int kitVersion = 0;
+
+    void paintPad (juce::Graphics&);
     juce::Rectangle<float> field() const;       // reacts to the mouse
     juce::Rectangle<float> panel() const;       // drawn
     juce::Point<float> puckAt (float x, float y) const;
@@ -58,7 +71,7 @@ private:
     int cellAt (juce::Point<float>) const;
     juce::Point<float> valueAt (juce::Point<float>) const;
     void setValue (juce::Point<float>);
-    void changeListenerCallback (juce::ChangeBroadcaster*) override { repaint(); }
+    void changeListenerCallback (juce::ChangeBroadcaster*) override { ++kitVersion; repaint(); }
 };
 
 } // namespace stsample

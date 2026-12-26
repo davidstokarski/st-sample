@@ -40,6 +40,34 @@ private:
     bool dragStarted = false;
     juce::int64 paramSignature = 0;
 
+    /** All a row shows besides its light. */
+    struct Row
+    {
+        juce::String name;
+        int note = 0, layers = 0;       // a bit for every layer that holds a sample
+        bool selected = false, hovered = false, drop = false, empty = false, muted = false, soloed = false, silent = false;
+        bool operator== (const Row&) const = default;
+    };
+    struct Rows
+    {
+        std::array<Row, kNumPads> pads;
+        int middleC = 0;
+        bool operator== (const Rows&) const = default;
+    };
+    struct Lights
+    {
+        std::array<bool, kNumPads> flashing {};
+        int selected = 0;
+        bool operator== (const Lights&) const = default;
+    };
+    // Only a flashing light is drawn in every frame: the rows and the lights at rest are pictures.
+    st::StillPicture<Rows> rowsPicture;
+    st::StillPicture<Lights> lightsPicture;
+
+    Rows readRows() const;
+    void paintRows (juce::Graphics&, const Rows&) const;
+    void paintLight (juce::Graphics&, int pad) const;
+    static juce::Point<float> lightCentre (int pad) { return { 16.0f, (float) (titleHeight + pad * rowHeight) + 14.8f }; }
     juce::Rectangle<int> rowBounds (int pad) const;
     int rowAt (juce::Point<int>) const;
     void changeListenerCallback (juce::ChangeBroadcaster*) override { repaint(); }

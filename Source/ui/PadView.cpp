@@ -1,4 +1,5 @@
 #include "PadView.h"
+#include "StillComponent.h"
 
 namespace stsample
 {
@@ -250,6 +251,11 @@ PadView::PadView (Services& s, int p)
         addAndMakeVisible (*layers[(size_t) l]);
     }
 
+    // they stand still between the lights, the playheads and the keys that move
+    level->setCachedComponentImage (new StillComponent (*level));
+    velocity->setCachedComponentImage (new StillComponent (*velocity));
+    for (auto& l : layers) l->setCachedComponentImage (new StillComponent (*l));
+
     proc.getKit().addChangeListener (this);
     shownName = proc.getKit().getPadName (pad);
 }
@@ -321,6 +327,7 @@ void PadView::resized()
 
 void PadView::paint (juce::Graphics& g)
 {
+    if (! g.clipRegionIntersects (nameArea.getUnion (gmArea).expanded (2, 0))) return;
     const auto& t = st::Theme::get();
     style::drawText (g, shownName, 246.4f - (float) originX, 72.0f - (float) originY, nameFont, t.text, style::Anchor::left, (float) nameArea.getWidth() + 1.0f);
 

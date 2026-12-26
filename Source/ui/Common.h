@@ -22,6 +22,8 @@ struct Services
     virtual void dropFiles (int pad, int layer, const juce::StringArray& files) = 0;
     virtual void showPadMenu (int pad, juce::Component& target) = 0;
     virtual void renamePad (int pad) = 0;
+    /** Repaints what moves with the sound (`area` of `part`), together with everything else that moves in this frame. */
+    virtual void repaintMoved (juce::Component& part, juce::Rectangle<int> area) = 0;
 };
 
 /** True when a drag carries at least one audio file. */

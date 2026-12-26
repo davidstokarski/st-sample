@@ -6,7 +6,7 @@ namespace stsample
 
 /** Bottom strip: note naming and polyphony on the left, the last MIDI note and active voices in the middle,
     output level on the right. */
-class FooterBar : public juce::Component, private juce::Timer
+class FooterBar : public juce::Component
 {
 public:
     explicit FooterBar (StSampleProcessor&);
@@ -25,7 +25,8 @@ private:
     int shownVoices = -1;
 
     void refreshNoteNames();
-    void timerCallback() override;
+    void readMidi();
+    st::FrameClock clock { *this, [this] (double) { readMidi(); }, 15.0 };
 };
 
 } // namespace stsample

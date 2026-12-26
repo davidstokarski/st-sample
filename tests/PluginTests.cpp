@@ -1,15 +1,19 @@
 // Whole-plugin tests (engine, sample loading, kit state, undo, stress) and editor snapshots.
 //   StSamplePluginTests                    run the tests
 //   StSamplePluginTests --state-compat     only the sessions of released versions (StateCompat.cpp)
+//   StSamplePluginTests --pictures         only the window's kept pictures (PictureTests.cpp)
+//   StSamplePluginTests --load             processor time while it plays (options: st_load.h)
 //   StSamplePluginTests --snapshot <dir>   render the editor to PNGs
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
 #include <st_shell/testing/st_test_app.h>
 #include <st_shell/testing/st_gestures.h>
+#include <st_shell/testing/st_load.h>
 
 using namespace stsample;
 
 int runStateCompat();   // StateCompat.cpp: the number of failures
+int runPictureTests();  // PictureTests.cpp: the number of failures
 
 namespace
 {
@@ -555,6 +559,7 @@ int runTests()
     juce::ScopedJuceInitialiser_GUI gui;
     engineTests();
     processorTests();
+    failures += runPictureTests();
     failures += runStateCompat();
     std::cout << (failures == 0 ? "\nAll tests passed\n" : "\n" + juce::String (failures) + " FAILED\n");
     return failures == 0 ? 0 : 1;
@@ -750,6 +755,56 @@ int runUseCaseVideos (int argc, char** argv);   // UseCases.cpp
 int main (int argc, char** argv)
 {
     juce::StringArray args (argv + 1, argc - 1);
+    if (args.contains ("--load"))
+    {
+        // processor time while it plays, as a DAW's meter shows it (options: st_load.h). The tool's chords become short hits on
+        // kick, snare and closed hat of the built-in kit, so that pads and keys flash and playheads run in the selected pad's lanes.
+        struct Groove : StSampleProcessor
+        {
+            void processBlock (juce::AudioBuffer<float>& audio, juce::MidiBuffer& chords) override
+            {
+                static constexpr int drums[] = { 36, 38, 42 };
+                if (blend)      // the host moves the first pad's blend in circles
+                {
+                    angle += juce::MathConstants<float>::twoPi * 0.25f * (float) audio.getNumSamples() / (float) getSampleRate();
+                    padParam (0, "x").setValueNotifyingHost (0.5f + 0.35f * std::cos (angle));
+                    padParam (0, "y").setValueNotifyingHost (0.5f + 0.35f * std::sin (angle));
+                }
+                hits.clear();
+                if (held > 0 && --held == 0)
+                    for (int note : drums) hits.addEvent (juce::MidiMessage::noteOff (1, note), 0);
+                int next = 0;
+                for (const auto m : chords)
+                {
+                    if (! m.getMessage().isNoteOn()) continue;
+                    hits.addEvent (juce::MidiMessage::noteOn (1, drums[next++ % 3], m.getMessage().getVelocity()), m.samplePosition);
+                    held = 6;       // blocks: 60 ms
+                }
+                StSampleProcessor::processBlock (audio, hits);
+            }
+            using StSampleProcessor::processBlock;
+            juce::MidiBuffer hits;
+            int held = 0;
+            float angle = 0.0f;
+            std::atomic<bool> blend { false };
+        };
+        juce::ScopedJuceInitialiser_GUI gui;
+        Groove p;
+        p.getKit().waitUntilLoaded();
+        auto select = [&p] (const char* kit, int pad)
+        {
+            for (int i = 0; i < (int) p.presets.getPresets().size(); ++i)
+                if (p.presets.getPresets()[(size_t) i].name == kit) p.presets.loadPreset (i);
+            p.getKit().waitUntilLoaded();
+            p.uiState.setProperty ("selectedPad", pad, nullptr);
+        };
+        return st::runLoadTool (p, args, { { "layers", [select] { select ("Layer Lab", 0); } }, { "blend", [&p] { p.blend = true; } } });
+    }
+    if (args.contains ("--pictures"))
+    {
+        juce::ScopedJuceInitialiser_GUI gui;
+        return runPictureTests() == 0 ? 0 : 1;
+    }
     if (args.contains ("--state-compat"))
     {
         juce::ScopedJuceInitialiser_GUI gui;

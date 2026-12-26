@@ -10,7 +10,7 @@ namespace stsample
     start and the end are dragged sideways; the end fades over the cut. Live playheads. Click plays the layer alone, an
     empty lane opens the file chooser, right-click opens the sample menu, dropping a file loads it into that lane.
 
-    Waves are kept as images; a moving playhead repaints only its own strip. */
+    The lanes are kept as a picture; a moving playhead repaints only its own strip. */
 class WaveDisplay : public juce::Component, public juce::FileDragAndDropTarget, private juce::ChangeListener
 {
 public:
@@ -41,7 +41,7 @@ private:
     const int pad;
 
     enum class Handle { none, start, end };
-    struct Hover { int lane = -1; Handle handle = Handle::none; };
+    struct Hover { int lane = -1; Handle handle = Handle::none; bool operator== (const Hover&) const = default; };
     Hover hover, drag;
     int dropLane = -1;
     std::array<float, kNumLayers> playheads {};
@@ -58,6 +58,20 @@ private:
     std::array<Shown, kNumLayers> shown;
     std::array<ThreadWave, kNumLayers> waves;
 
+    /** All the lanes show, apart from the playheads and the readout of a dragged handle. */
+    struct Lanes
+    {
+        std::array<Shown, kNumLayers> shown;
+        std::array<const SampleData*, kNumLayers> data {};
+        int kitVersion = 0, dropLane = -1;      // (names, errors and what else the kit knows)
+        Hover hover, drag;
+        bool operator== (const Lanes&) const = default;
+    };
+    st::StillPicture<Lanes> lanesPicture;
+    // While the blend moves, only how strong the waves are changes: what lies behind and in front of them stands still.
+    st::StillPicture<Lanes> behindPicture, frontPicture;
+    int kitVersion = 0;
+
     juce::Rectangle<float> waveArea (int layer) const;
     float xForPosition (int layer, float pos01) const;
     float positionForX (int layer, float x) const;
@@ -68,7 +82,10 @@ private:
     void readShown();
     void repaintLane (int layer);
     void setHover (Hover);
+    void paintLanes (juce::Graphics&, const Lanes&);
     void paintLane (juce::Graphics&, int layer);
+    void paintWave (juce::Graphics&, int layer);
+    void paintHandles (juce::Graphics&, int layer);
     void paintHandle (juce::Graphics&, int layer, Handle, float x);
     void paintReadout (juce::Graphics&, int layer, float x);
     void changeListenerCallback (juce::ChangeBroadcaster*) override;

@@ -1,0 +1,204 @@
+// While drums play, only lights, playheads and fading keys are drawn anew, everything else is kept as pictures. Here: a kept
+// picture is never out of date, and whatever changes is repainted.
+//   StSamplePluginTests --pictures
+#include "PluginProcessor.h"
+#include "PluginEditor.h"
+#include <st_shell/testing/st_test_app.h>
+#include <st_shell/testing/st_gestures.h>
+
+using namespace stsample;
+
+namespace
+{
+struct Difference
+{
+    int most = 0, count = 0;
+    juce::Point<int> where;
+    void add (const Difference& d) { count += d.count; if (d.most > most) { most = d.most; where = d.where; } }
+    juce::String text() const { return " (" + juce::String (count) + " values differ, at most by " + juce::String (most) + " at " + where.toString() + ")"; }
+};
+
+/** How many values are further apart than rounding makes them, outside of `except`. */
+Difference compare (const juce::Image& x, const juce::Image& y, const juce::RectangleList<int>& except = {})
+{
+    const juce::Image::BitmapData a (x, juce::Image::BitmapData::readOnly), b (y, juce::Image::BitmapData::readOnly);
+    Difference d;
+    for (int row = 0; row < a.height; ++row)
+    {
+        const auto *p = a.getLinePointer (row), *q = b.getLinePointer (row);
+        for (int i = 0; i < a.width * a.pixelStride; ++i)
+        {
+            const int diff = std::abs ((int) p[i] - (int) q[i]);
+            if (diff <= 2 || except.containsPoint (i / a.pixelStride, row)) continue;
+            ++d.count;
+            if (diff > d.most) { d.most = diff; d.where = { i / a.pixelStride, row }; }
+        }
+    }
+    return d;
+}
+
+/** Notes what a window is asked to repaint. */
+struct Asked : juce::CachedComponentImage
+{
+    explicit Asked (juce::Component& c) : owner (c) {}
+    void paint (juce::Graphics& g) override                      { owner.paintEntireComponent (g, false); }
+    bool invalidateAll() override                                { area = owner.getLocalBounds(); return true; }
+    bool invalidate (const juce::Rectangle<int>& r) override     { area.add (r); return true; }
+    void releaseResources() override {}
+    juce::Component& owner;
+    juce::RectangleList<int> area;
+};
+}
+
+int runPictureTests()
+{
+    int failures = 0;
+    auto check = [&failures] (bool ok, const juce::String& what)
+    {
+        std::cout << (ok ? "  ok   " : "  FAIL ") << what << "\n";
+        if (! ok) ++failures;
+    };
+    std::cout << "Kept pictures\n";
+
+    const int middleC = notes::middleCOctave();
+    StSampleProcessor p;
+    p.setPlayConfigDetails (0, 2, 48000.0, 800);
+    p.prepareToPlay (48000.0, 800);
+    auto& kit = p.getKit();
+    kit.waitUntilLoaded();
+    p.uiState.setProperty ("selectedPad", 0, nullptr);
+    std::unique_ptr<juce::AudioProcessorEditor> ed (p.createEditor());
+    auto& e = dynamic_cast<StSampleEditor&> (*ed);
+    e.useExternalClock();
+    e.setSize (StSampleEditor::designWidth, StSampleEditor::designHeight);
+    e.setVisible (true);
+    auto* asked = new Asked (e);
+    e.setCachedComponentImage (asked);
+
+    auto paint = [&e] (float scale)
+    {
+        juce::Image im (juce::Image::ARGB, (int) std::ceil (scale * (float) e.getWidth()), (int) std::ceil (scale * (float) e.getHeight()), true);
+        juce::Graphics g (im);
+        g.addTransform (juce::AffineTransform::scale (scale));
+        e.paintEntireComponent (g, true);
+        return im;
+    };
+
+    Difference playing, resting, missed;
+    juce::String worstPlaying, worstResting, worstMissed;
+    // the window as it is against the same drawn anew: painting it at another scale in between throws every kept picture away
+    auto look = [&] (Difference& sum, juce::String& worst, const juce::String& what)
+    {
+        for (const float scale : { 2.0f, 1.5f })
+        {
+            for (int i = 0; i < 3; ++i) paint (scale);       // (a picture is made when something has stood still)
+            const auto now = paint (scale);
+            paint (1.0f);
+            const auto diff = compare (now, paint (scale));
+            if (diff.most > sum.most) worst = what + " at " + juce::String (scale, 1) + "x";
+            sum.add (diff);
+        }
+    };
+    juce::AudioBuffer<float> sound (2, 800);
+    auto frame = [&] (std::initializer_list<int> on, std::initializer_list<int> off = {})
+    {
+        juce::MidiBuffer midi;
+        for (int n : off) midi.addEvent (juce::MidiMessage::noteOff (1, n), 0);
+        for (int n : on) midi.addEvent (juce::MidiMessage::noteOn (1, n, (juce::uint8) 110), 0);
+        p.processBlock (sound, midi);
+        e.advanceFrame (1.0 / 60.0);
+    };
+    /** Some frames of drums: what a frame doesn't ask to repaint must look as before. */
+    auto drums = [&] (int frames, const juce::String& what)
+    {
+        paint (2.0f);
+        auto before = paint (2.0f);
+        for (int i = 0; i < frames; ++i)
+        {
+            asked->area.clear();
+            if (i % 12 == 0)     frame ({ 36, 42, 39 });
+            else if (i % 12 == 3) frame ({ 38 }, { 36, 42, 39 });
+            else if (i % 12 == 5) frame ({}, { 38 });
+            else                 frame ({});
+            juce::RectangleList<int> pixels;
+            for (auto r : asked->area) pixels.add (r * 2);
+            const auto now = paint (2.0f);
+            const auto diff = compare (before, now, pixels);
+            if (diff.most > missed.most) worstMissed = what;
+            missed.add (diff);
+            before = now;
+        }
+    };
+    auto step = [&] (const juce::String& what, const std::function<void()>& change, bool play = true)
+    {
+        for (int i = 0; i < 3; ++i) paint (2.0f);                   // pictures of how it was: these must not survive
+        change();
+        kit.waitUntilLoaded();
+        st::pumpMessages (0.05);                                    // controls and kit tell of a change by message
+        for (int i = 0; i < 60; ++i) e.advanceFrame (1.0 / 60.0);   // (a new pad fades in)
+        if (play)
+        {
+            drums (21, what);                                       // (ends while keys fade and nothing else changes)
+            st::pumpMessages (0.1);                                 // the footer reads notes and voices with a clock of its own
+            look (playing, worstPlaying, what);
+        }
+        for (int i = 0; i < 200; ++i) frame ({}, { 36, 38, 39, 42 });
+        st::pumpMessages (0.1);
+        look (resting, worstResting, what);
+    };
+    auto pointer = [] (juce::Component& c, float x, float y) { c.mouseMove (st::testing::mouseEvent (c, { x, y })); };
+    auto leave = [] (juce::Component& c) { c.mouseExit (st::testing::mouseEvent (c, { -1.0f, -1.0f })); };
+    auto set = [&p] (juce::RangedAudioParameter& prm, float plain) { p.setPlain (prm, plain); };
+    auto preset = [&p] (const char* name)
+    {
+        for (int i = 0; i < (int) p.presets.getPresets().size(); ++i)
+            if (p.presets.getPresets()[(size_t) i].name == name) p.presets.loadPreset (i);
+    };
+
+    step ("a new window", [] {});
+    step ("another pad", [&] { e.selectPad (2); });
+    step ("its level and pan", [&] { set (p.padParam (2, "level"), -9.0f); set (p.padParam (2, "pan"), 40.0f); });
+    step ("its velocity", [&] { set (p.padParam (2, "vel"), 71.0f); });
+    step ("a layer's knobs", [&] { set (p.layerParam (2, 0, "gain"), -7.0f); set (p.layerParam (2, 1, "pitch"), 5.0f); set (p.layerParam (2, 1, "invert"), 1.0f); });
+    step ("start and length", [&] { set (p.layerParam (2, 0, "start"), 12.0f); set (p.layerParam (2, 2, "length"), 45.0f); });
+    step ("the blend", [&] { set (p.padParam (2, "x"), 0.8f); set (p.padParam (2, "y"), 0.7f); });
+    step ("mute and solo", [&] { set (p.padParam (6, "mute"), 1.0f); set (p.padParam (2, "solo"), 1.0f); });
+    step ("trigger mode and choke group", [&] { set (p.padParam (2, "mode"), 1.0f); set (p.padParam (2, "choke"), 3.0f); });
+    step ("another note", [&] { p.setPadNote (2, 53); });
+    step ("and back", [&] { p.setPadNote (2, 38); set (p.padParam (2, "solo"), 0.0f); });
+    step ("a new name", [&] { kit.setPadName (2, "Backbeat"); });
+    step ("an empty layer", [&] { kit.clearLayer (2, 1); });
+    step ("another sound", [&] { kit.setLayerSource (2, 1, sources::factory ("Clap")); });
+    step ("a missing file", [&] { kit.setLayerSource (2, 3, "/nowhere/Missing Snare.wav"); });
+    step ("an empty pad", [&] { kit.clearPad (3); });
+    step ("the pointer over a pad", [&] { pointer (e.getPadList(), 60.0f, (float) PadList::titleHeight + 4.5f * (float) PadList::rowHeight); });
+    step ("over a key", [&] { leave (e.getPadList()); pointer (e.getKeyboard(), 300.0f, 45.0f); });
+    step ("over a lane's end", [&]
+    {
+        leave (e.getKeyboard());
+        auto& wave = e.getPadView()->getWave();
+        pointer (wave, wave.laneBounds (0).getRight() - 11.0f, wave.laneBounds (0).getCentreY());
+    });
+    step ("over the blend pad", [&] { leave (e.getPadView()->getWave()); pointer (e.getPadView()->getXY(), 90.0f, 60.0f); });
+    step ("learning a note", [&] { leave (e.getPadView()->getXY()); p.setLearnPad (2); }, false);     // (a note would be learned)
+    step ("other note names", [&] { p.setLearnPad (-1); notes::middleCOctave() = middleC == 4 ? 5 : 4; e.getPadList().repaint(); e.getKeyboard().repaint(); });
+    step ("a smaller window", [&] { e.setSize (StSampleEditor::designWidth * 3 / 4, StSampleEditor::designHeight * 3 / 4); });
+    step ("full size again", [&] { e.setSize (StSampleEditor::designWidth, StSampleEditor::designHeight); });
+    step ("another kit", [&] { preset ("Layer Lab"); });
+    step ("no kit", [&] { preset ("Init"); });
+    step ("the first kit", [&] { preset ("ST Kit"); e.selectPad (0); });
+    step ("undo", [&] { set (p.padParam (0, "level"), -20.0f); p.undoManager.undo(); });
+
+    check (playing.count == 0, "while drums play, kept and new pictures are the same" + playing.text() + (playing.count > 0 ? ", " + worstPlaying : ""));
+    check (resting.count == 0, "at rest too" + resting.text() + (resting.count > 0 ? ", " + worstResting : ""));
+    check (missed.count == 0, "whatever changes in a frame is repainted" + missed.text() + (missed.count > 0 ? ", " + worstMissed : ""));
+
+    // nothing sounds, nothing moves: no repaint at all
+    asked->area.clear();
+    for (int i = 0; i < 30; ++i) frame ({});
+    check (asked->area.isEmpty(), "in silence nothing is repainted");
+
+    ed.reset();
+    notes::middleCOctave() = middleC;
+    return failures;
+}

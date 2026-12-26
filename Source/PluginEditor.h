@@ -29,6 +29,7 @@ public:
     void dropFiles (int pad, int layer, const juce::StringArray& files) override;
     void showPadMenu (int pad, juce::Component& target) override;
     void renamePad (int pad) override;
+    void repaintMoved (juce::Component& part, juce::Rectangle<int> area) override;
 
     bool isInterestedInFileDrag (const juce::StringArray&) override;
     void filesDropped (const juce::StringArray&, int x, int y) override;
@@ -38,6 +39,7 @@ public:
     void useExternalClock() { clock.reset(); }
     void advanceFrame (double dt) { animate (dt); }
     stsample::Keyboard& getKeyboard() noexcept { return keyboard; }
+    stsample::PadList& getPadList() noexcept { return padList; }
 
 private:
     StSampleProcessor& proc;
@@ -46,6 +48,7 @@ private:
     stsample::FooterBar footer;
     std::unique_ptr<stsample::PadView> padView, outgoingView;
     st::Animated viewFade, outgoingFade;
+    juce::Rectangle<int> movedArea; // in this frame, see repaintMoved
     std::unique_ptr<st::FrameClock> clock;
     std::unique_ptr<juce::FileChooser> chooser;
     int selectedPad = 0;

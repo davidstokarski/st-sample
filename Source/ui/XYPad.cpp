@@ -85,7 +85,7 @@ void XYPad::tick (double)
     if (const auto now = presences(); now != shownPresence)
     {
         shownPresence = now;
-        repaint();
+        services.repaintMoved (*this, getLocalBounds());
     }
 }
 
@@ -93,16 +93,16 @@ void XYPad::repaintPuck (float x, float y)
 {
     const auto c = puckAt (x, y);
     const auto p = panel();
-    repaint (juce::Rectangle<float> (40.0f, 40.0f).withCentre (c).getSmallestIntegerContainer());
-    repaint (juce::Rectangle<float> (p.getX(), c.y - 1.0f, p.getWidth(), 2.0f).getSmallestIntegerContainer());
-    repaint (juce::Rectangle<float> (c.x - 1.0f, p.getY(), 2.0f, p.getHeight()).getSmallestIntegerContainer());
+    services.repaintMoved (*this, juce::Rectangle<float> (40.0f, 40.0f).withCentre (c).getSmallestIntegerContainer());
+    services.repaintMoved (*this, juce::Rectangle<float> (p.getX(), c.y - 1.0f, p.getWidth(), 2.0f).getSmallestIntegerContainer());
+    services.repaintMoved (*this, juce::Rectangle<float> (c.x - 1.0f, p.getY(), 2.0f, p.getHeight()).getSmallestIntegerContainer());
 }
 
 void XYPad::repaintCorners()
 {
     auto p = panel().getSmallestIntegerContainer();
-    repaint (p.removeFromTop ((int) (textMargin + cornerTextHeight)));
-    repaint (p.removeFromBottom ((int) (textMargin + cornerTextHeight)));
+    services.repaintMoved (*this, p.removeFromTop ((int) (textMargin + cornerTextHeight)));
+    services.repaintMoved (*this, p.removeFromBottom ((int) (textMargin + cornerTextHeight)));
 }
 
 void XYPad::renderGlow (float scale)
@@ -110,19 +110,30 @@ void XYPad::renderGlow (float scale)
     const auto p = panel();
     juce::Path shape;
     shape.addRoundedRectangle (p, panelRadius);
-    const auto blank = [&] { return juce::Image (juce::Image::ARGB, juce::jmax (1, juce::roundToInt ((float) getWidth() * scale)),
-                                                 juce::jmax (1, juce::roundToInt ((float) getHeight() * scale)), true); };
-
-    // every corner's light and contour lines at full strength, once per size
-    if (glow.isNull() || ! juce::exactlyEqual (scale, glowScale) || glow.getBounds() != blank().getBounds())
+    const auto make = [&] (juce::Image& img, auto&& paint)
     {
-        glowScale = scale;
-        for (int l = 0; l < kNumLayers; ++l)
+        img = juce::Image (juce::Image::ARGB, juce::jmax (1, juce::roundToInt ((float) getWidth() * scale)),
+                           juce::jmax (1, juce::roundToInt ((float) getHeight() * scale)), true);
+        juce::Graphics g (img);
+        g.addTransform (juce::AffineTransform::scale (scale));
+        paint (g);
+    };
+
+    glowScale = scale;
+    make (ground, [&] (juce::Graphics& g)
+    {
+        g.setColour (st::Theme::get().bg0);
+        g.fillPath (shape);
+    });
+    make (edge, [&] (juce::Graphics& g)
+    {
+        g.setColour (juce::Colours::white.withAlpha (0.12f));
+        g.drawRoundedRectangle (p.reduced (0.4f), panelRadius, 0.8f);
+    });
+    // every corner's light and contour lines at full strength
+    for (int l = 0; l < kNumLayers; ++l)
+        make (cornerGlow[(size_t) l], [&] (juce::Graphics& g)
         {
-            auto& img = cornerGlow[(size_t) l];
-            img = blank();
-            juce::Graphics g (img);
-            g.addTransform (juce::AffineTransform::scale (scale));
             g.reduceClipRegion (shape);
             const auto c = layerColour (l);
             const juce::Point<float> corner (l % 2 == 0 ? p.getX() : p.getRight(), l / 2 == 0 ? p.getY() : p.getBottom());
@@ -136,27 +147,7 @@ void XYPad::renderGlow (float scale)
                 g.setColour (c.withAlpha (0.62f - 0.06f * (float) k));
                 g.drawEllipse (juce::Rectangle<float> (r * 2.0f, r * 2.0f).withCentre (corner), 0.8f);
             }
-        }
-    }
-
-    glowPresence = presences();
-    glow = blank();
-    juce::Graphics g (glow);
-    {
-        juce::Graphics::ScopedSaveState state (g);
-        g.addTransform (juce::AffineTransform::scale (scale));
-        g.setColour (st::Theme::get().bg0);
-        g.fillPath (shape);
-    }
-    for (int l = 0; l < kNumLayers; ++l)
-        if (glowPresence[(size_t) l] > 0.0f)
-        {
-            g.setOpacity (glowPresence[(size_t) l]);
-            g.drawImageAt (cornerGlow[(size_t) l], 0, 0);
-        }
-    g.addTransform (juce::AffineTransform::scale (scale));
-    g.setColour (juce::Colours::white.withAlpha (0.12f));
-    g.drawRoundedRectangle (p.reduced (0.4f), panelRadius, 0.8f);
+        });
 }
 
 void XYPad::paintCorner (juce::Graphics& g, int l, float presence, float weight)
@@ -183,6 +174,25 @@ void XYPad::paintCorner (juce::Graphics& g, int l, float presence, float weight)
 
 void XYPad::paint (juce::Graphics& g)
 {
+    Shown now;
+    now.numbers[0] = proc.getPadValue (pad, "x");
+    now.numbers[1] = proc.getPadValue (pad, "y");
+    const auto weights = blendWeights (now.numbers[0], now.numbers[1], proc.getEngine().getLoadedMask (pad));
+    const auto seen = presences();
+    for (size_t l = 0; l < kNumLayers; ++l)
+    {
+        now.numbers[2 + l] = weights[l];
+        now.numbers[2 + kNumLayers + l] = seen[l];
+    }
+    now.kitVersion = kitVersion;
+    now.dropCell = dropCell;
+    now.shares = showsShares();
+    now.dragging = dragging;
+    picture.draw (g, *this, getLocalBounds(), now, [this] (juce::Graphics& p) { paintPad (p); });
+}
+
+void XYPad::paintPad (juce::Graphics& g)
+{
     const auto& t = st::Theme::get();
     const auto p = panel();
     const float x = proc.getPadValue (pad, "x"), y = proc.getPadValue (pad, "y");
@@ -190,9 +200,16 @@ void XYPad::paint (juce::Graphics& g)
     const auto now = presences();
 
     const float scale = g.getInternalContext().getPhysicalPixelScaleFactor();
-    if (glow.isNull() || ! juce::exactlyEqual (scale, glowScale) || now != glowPresence || glow.getWidth() != juce::roundToInt ((float) getWidth() * scale)) renderGlow (scale);
-    g.setOpacity (1.0f);
-    g.drawImage (glow, getLocalBounds().toFloat());
+    if (ground.isNull() || ! juce::exactlyEqual (scale, glowScale) || ground.getWidth() != juce::roundToInt ((float) getWidth() * scale)) renderGlow (scale);
+    const auto lay = [&] (const juce::Image& img, float opacity)
+    {
+        g.setOpacity (opacity);
+        g.drawImage (img, getLocalBounds().toFloat());
+    };
+    lay (ground, 1.0f);
+    for (int l = 0; l < kNumLayers; ++l)
+        if (now[(size_t) l] > 0.0f) lay (cornerGlow[(size_t) l], now[(size_t) l]);
+    lay (edge, 1.0f);
 
     if (dropCell >= 0)
     {
