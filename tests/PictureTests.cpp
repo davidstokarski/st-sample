@@ -98,7 +98,7 @@ int runPictureTests()
             const auto anew = paint (scale);
             const auto diff = compare (now, anew);
             if (diff.count > 0) st::testing::saveDifference (now, anew, diff.where, what);
-            if (st::testing::onlyRounding (diff.count, diff.most)) continue;
+            if (st::testing::onlyRounding (diff.count, now, anew)) continue;
             if (diff.most > sum.most) worst = what + " at " + juce::String (scale, 1) + "x";
             sum.add (diff);
         }
@@ -129,8 +129,9 @@ int runPictureTests()
             const auto now = paint (2.0f);
             const auto diff = compare (before, now, pixels);
             if (diff.count > 0) st::testing::saveDifference (before, now, diff.where, what + " not repainted");
+            const bool rounding = st::testing::onlyRounding (diff.count, before, now, pixels);
             before = now;
-            if (st::testing::onlyRounding (diff.count, diff.most)) continue;
+            if (rounding) continue;
             if (diff.most > missed.most) worstMissed = what;
             missed.add (diff);
         }
