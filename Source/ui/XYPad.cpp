@@ -6,6 +6,7 @@ namespace stsample
 
 namespace
 {
+    constexpr float puckReach = 14.0f;                        // where a right-click means the puck, not the corner behind it
     constexpr float puckInset = 11.0f;                        // the puck's travel stops short of the edges
     constexpr float panelRadius = 14.4f, textMargin = 14.4f;
     constexpr float contourStep = 18.4f;
@@ -19,7 +20,7 @@ XYPad::XYPad (Services& s, int p)
 {
     proc.getKit().addChangeListener (this);
     readShown();
-    setTooltip ("XY blend: drag to mix the four layers (Shift = fine, double-click centres). Drop a sample on a corner to load it");
+    setTooltip ("XY blend: drag to mix the four layers (Shift = fine, double-click centres). Drop a sample on a corner to load it, or right-click there for its menu");
 }
 
 XYPad::~XYPad()
@@ -279,12 +280,13 @@ void XYPad::mouseDown (const juce::MouseEvent& e)
 {
     if (e.mods.isPopupMenu())
     {
+        if (puckAt (shownX, shownY).getDistanceFrom (e.position) <= puckReach) { st::showMenu (blendMenu(), this, {}, true); return; }
         const int cell = cellAt (e.position);
         if (cell >= 0) services.showSampleMenu (pad, cell, *this);
         return;
     }
+    if (e.mods.isCommandDown() || e.mods.isAltDown()) { centre(); return; }
     grab();
-    if (e.mods.isCommandDown()) { setValue ({ 0.5f, 0.5f }); letGo(); return; }
 
     // with Shift the puck moves from where it is, otherwise it jumps to the click
     dragStart = e.mods.isShiftDown() ? puckAt (proc.getPadValue (pad, "x"), proc.getPadValue (pad, "y")) : e.position;
@@ -300,11 +302,30 @@ void XYPad::mouseDrag (const juce::MouseEvent& e)
 
 void XYPad::mouseUp (const juce::MouseEvent&) { letGo(); }
 
-void XYPad::mouseDoubleClick (const juce::MouseEvent&)
+void XYPad::mouseDoubleClick (const juce::MouseEvent& e)
+{
+    if (! e.mods.isAnyModifierKeyDown() && ! e.mods.isPopupMenu()) centre();
+}
+
+void XYPad::centre()
 {
     grab();
     setValue ({ 0.5f, 0.5f });
     letGo();
+}
+
+/** The puck's own: it sets two parameters, so the host's items come for both. */
+juce::PopupMenu XYPad::blendMenu()
+{
+    juce::PopupMenu m;
+    m.addSectionHeader ("Pad " + juce::String (pad + 1) + " Blend");
+    m.addItem ("Reset to default", [this] { centre(); });
+    if (auto* editor = findParentComponentOfClass<juce::AudioProcessorEditor>())
+        if (auto* context = editor->getHostContext())
+            for (auto* p : { &px, &py })
+                if (auto host = context->getContextMenuForParameter (p))
+                    if (auto items = host->getEquivalentPopupMenu(); items.getNumItems() > 0) m.addSubMenu (p == &px ? "Blend X" : "Blend Y", items);
+    return m;
 }
 
 bool XYPad::isInterestedInFileDrag (const juce::StringArray& files) { return hasAudioFiles (files); }

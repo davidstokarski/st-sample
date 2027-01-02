@@ -7,7 +7,8 @@ namespace stsample
 {
 
 /** The selected pad's note: a lifted tab showing the note name. Click for a note menu (by octave, with the pads already
-    mapped), wheel or drag vertically to move by semitones. */
+    mapped), wheel or drag vertically to move by semitones. Cmd-click or Alt-click resets, right-click opens the
+    parameter's menu. */
 class NotePill : public juce::Component, public juce::SettableTooltipClient
 {
 public:
@@ -28,6 +29,7 @@ private:
     st::ValueDrag drag;
     st::WheelTurn wheelTurn;
     void setNote (int note);
+    void reset() { proc.setPadNote (pad, kFirstDefaultNote + pad); repaint(); }
     void letGo();
 };
 

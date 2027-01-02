@@ -667,6 +667,17 @@ struct Host : juce::AudioProcessorListener
     int begun = 0, loose = 0, bad = 0;
 };
 
+/** What a host is asked for its items when a right-click opens a menu. */
+struct Asked : juce::AudioProcessorEditorHostContext
+{
+    std::unique_ptr<juce::HostProvidedContextMenu> getContextMenuForParameter (const juce::AudioProcessorParameter* p) const override
+    {
+        names.add (p->getName (64));
+        return {};
+    }
+    mutable juce::StringArray names;
+};
+
 /** Gestures end with the window too, each is one undo step with its name, and the wheel stays with the handle it turns. */
 void gestureTests()
 {
@@ -738,21 +749,105 @@ void gestureTests()
             check (std::abs (plain (start) - 20.0f) < 0.02f && std::abs (endAt() - 80.0f) < 0.02f && p.getPadNote (0) == 60 && ! p.undoManager.canUndo(), place.name + ": one undo step");
         }
 
-    // back to where it was at first: a step of its own, not part of the one before
+    // back to where it was at first, and typed: a step of its own, not part of the one before, and the other handle stays
     open();
+    const double ms = 1000.0 * p.getKit().getLayer (0, 0).data->getLengthSeconds();
+    auto type = [&] (const juce::String& text) { if (auto* field = st::testing::openField (wave())) { field->setText (text, false); field->onReturnKey(); st::pumpMessages (0.02); } };
     for (bool first : { true, false })
-        for (bool twice : { false, true })
+    {
+        const juce::String what (first ? "the start" : "the end");
+        auto at = [&] { return first ? plain (start) : endAt(); };
+        auto other = [&] { return first ? endAt() : plain (start); };
+        auto oneStep = [&] (const juce::String& how, float wanted)
+        {
+            check (std::abs (at() - wanted) < 0.02f && std::abs (other() - (first ? 80.0f : 20.0f)) < 0.02f, what + how + juce::String (at(), 2) + " %, the other one at " + juce::String (other(), 2));
+            p.undoManager.takeValues();
+            check (p.undoManager.getUndoDescription().startsWith ("Pad 1 A"), what + how + "the step is named \"" + p.undoManager.getUndoDescription() + "\"");
+            p.undoManager.undo();
+            check (p.getPadNote (0) == 65 && std::abs (plain (start) - 20.0f) < 0.02f && std::abs (plain (length) - 75.0f) < 0.02f, what + how + "an undo step of its own");
+        };
+        for (const auto& [mods, name] : { std::pair ((int) K::commandModifier, ", Cmd-click: "), std::pair ((int) K::altModifier, ", Alt-click: ") })
         {
             fresh();
             p.setPadNote (0, 65);
-            if (twice) st::testing::doubleClick (wave(), handle (first));
-            else st::testing::click (wave(), handle (first), K::commandModifier);
-            const juce::String what (first ? "the start" : "the end");
-            check (std::abs (first ? plain (start) : plain (length) - 100.0f) < 0.01f, what + (twice ? ", double-click" : ", Cmd-click") + ": reset");
-            p.undoManager.takeValues();
-            p.undoManager.undo();
-            check (p.getPadNote (0) == 65 && std::abs (plain (start) - 20.0f) < 0.02f && std::abs (plain (length) - 75.0f) < 0.02f, what + ": an undo step of its own");
+            st::testing::click (wave(), handle (first), mods);
+            oneStep (name, first ? 0.0f : 100.0f);
         }
+        const juce::String comma = juce::String (ms * 0.0005, 5).replaceCharacter ('.', ',') + " s";
+        for (const auto& [text, wanted] : { std::pair (juce::String (ms * 0.4, 2), 40.0f), std::pair (juce::String (ms * 0.6, 2) + " ms", 60.0f), std::pair (comma, 50.0f), std::pair (juce::String ("35 %"), 35.0f),
+                                            std::pair (juce::String (first ? "95%" : "3%"), first ? 79.0f : 20.8f) })    // (not past the other one, and 1 % of Length is the least)
+        {
+            fresh();
+            p.setPadNote (0, 65);
+            st::testing::doubleClick (wave(), handle (first));
+            check (st::testing::openField (wave()) != nullptr && std::abs (plain (start) - 20.0f) < 0.02f && std::abs (endAt() - 80.0f) < 0.02f, what + ": a double-click opens a field and changes nothing");
+            type (text);
+            oneStep (", typed " + text + ": ", wanted);
+        }
+        // only looked at, emptied, or not a number: nothing
+        for (const auto* text : { "", "soon" })
+        {
+            fresh();
+            st::testing::doubleClick (wave(), handle (first));
+            if (*text == 0) if (auto* field = st::testing::openField (wave())) { field->onReturnKey(); st::pumpMessages (0.02); st::testing::doubleClick (wave(), handle (first)); }
+            type (text);
+            p.undoManager.takeValues();
+            check (std::abs (plain (start) - 20.0f) < 0.02f && std::abs (plain (length) - 75.0f) < 0.02f && ! p.undoManager.canUndo(), what + ": an untouched field, or \"" + text + "\" in it, changes nothing");
+        }
+    }
+
+    // the blend moves two ways and has nothing to type: all three put it back to the middle. The note has its list on a click.
+    for (const auto& [mods, name] : { std::pair (0, "double-click"), std::pair ((int) K::commandModifier, "Cmd-click"), std::pair ((int) K::altModifier, "Alt-click") })
+    {
+        fresh();
+        p.setPlain (p.padParam (0, "x"), 0.2f);
+        p.setPlain (p.padParam (0, "y"), 0.9f);
+        p.undoManager.takeValues();
+        p.undoManager.clearUndoHistory();
+        auto& xy = ed->getPadView()->getXY();
+        const juce::Point<float> at { 60.0f, 200.0f };
+        if (mods == 0) st::testing::doubleClick (xy, at); else st::testing::click (xy, at, mods);
+        check (std::abs (p.getPadValue (0, "x") - 0.5f) < 0.001f && std::abs (p.getPadValue (0, "y") - 0.5f) < 0.001f, juce::String ("the blend, ") + name + ": back in the middle");
+        if (mods == 0) continue;
+        p.undoManager.takeValues();
+        p.undoManager.undo();
+        check (std::abs (p.getPadValue (0, "x") - 0.2f) < 0.001f && std::abs (p.getPadValue (0, "y") - 0.9f) < 0.001f && ! p.undoManager.canUndo(), juce::String ("the blend, ") + name + ": one undo step");
+        st::testing::click (note(), { 20.0f, 10.0f }, mods);
+        check (p.getPadNote (0) == kFirstDefaultNote, juce::String ("the note, ") + name + ": back to the pad's own");
+    }
+
+    // right-clicks: a handle has the menu of its parameter, beside it there is the sample's. (Each window goes before its menu can come up.)
+    const std::tuple<const char*, std::function<juce::Component&()>, std::function<juce::Point<float>()>, const char*> clicks[] = {
+        { "the start", [&]() -> juce::Component& { return wave(); }, [&] { return handle (true); }, "Pad 1 A Start" },
+        { "the end", [&]() -> juce::Component& { return wave(); }, [&] { return handle (false); }, "Pad 1 A Length" },
+        { "between them", [&]() -> juce::Component& { return wave(); }, [&] { return (handle (true) + handle (false)) * 0.5f; }, "" },
+        { "the note", [&]() -> juce::Component& { return note(); }, [] { return juce::Point<float> (20.0f, 10.0f); }, "Pad 1 Note" },
+        { "the blend's puck", [&]() -> juce::Component& { return ed->getPadView()->getXY(); }, [&] { return ed->getPadView()->getXY().getLocalBounds().toFloat().getCentre(); }, "Pad 1 Blend X, Pad 1 Blend Y" },
+        { "a corner of the blend", [&]() -> juce::Component& { return ed->getPadView()->getXY(); }, [] { return juce::Point<float> (50.0f, 50.0f); }, "" } };
+    for (const auto& [name, where, place, wanted] : clicks)
+    {
+        fresh();
+        open();
+        Asked asked;
+        Host host (p);
+        ed->setHostContext (&asked);
+        auto& c = where();
+        const auto at = place();
+        const auto now = juce::Time::getCurrentTime();
+        for (int press : { 1, 2 })
+        {
+            const juce::MouseEvent e (juce::Desktop::getInstance().getMainMouseSource(), at, K::rightButtonModifier, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, &c, &c, now, at, now, press, false);
+            c.mouseDown (e);
+            c.mouseUp (e);
+            if (press == 2) c.mouseDoubleClick (e);
+            else check (asked.names.joinIntoString (", ") == wanted, juce::String ("a right-click on ") + name + " asks the host for \"" + asked.names.joinIntoString (", ") + "\"");
+        }
+        check (host.begun == 0, juce::String ("a right-click on ") + name + " changes nothing");
+        ed.reset();
+        juce::PopupMenu::dismissAllActiveMenus();
+        st::pumpMessages (0.02);
+    }
+    open();
 
     // The wheel as it comes from the system: after every event JUCE reports the resting mouse once more, and the handle has moved on.
     ed->setTopLeftPosition (-6000, -6000);
@@ -1022,6 +1117,13 @@ struct SnapshotApp : juce::JUCEApplicationBase
         snap->jobs.push_back ({ [&p, this] { p.presets.loadPreset (presetIndex ("ST Kit")); p.uiState.setProperty ("selectedPad", 10, nullptr); }, "07_small_scale", 0.75f });
         snap->jobs.push_back ({ [&p] { p.uiState.setProperty ("selectedPad", 6, nullptr); }, "08_learning", 1.0f,
                                 [&p] (StSampleEditor&) { p.setLearnPad (6); } });
+        snap->jobs.push_back ({ [&p] { p.setLearnPad (-1); p.uiState.setProperty ("selectedPad", 0, nullptr); p.setPlain (p.layerParam (0, 0, "start"), 20.0f); }, "09_typing_start", 1.0f,
+                                [] (StSampleEditor& e)
+                                {
+                                    auto& wave = e.getPadView()->getWave();
+                                    const auto lane = wave.laneBounds (0);
+                                    st::testing::doubleClick (wave, { lane.getX() + 9.6f + 0.2f * (lane.getWidth() - 20.0f), lane.getCentreY() });
+                                } });
         snap->startTimerHz (60);
     }
 };

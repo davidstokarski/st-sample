@@ -267,19 +267,23 @@ void WaveDisplay::paintHandle (juce::Graphics& g, int l, Handle which, float x)
     g.fillPath (tent);
 }
 
+/** Where a handle's value stands: on its line, inside the lane. */
+juce::Rectangle<float> WaveDisplay::readoutBounds (Hover h, float w) const
+{
+    const auto area = waveArea (h.lane);
+    const auto& s = shown[(size_t) h.lane];
+    return juce::Rectangle<float> (w, 20.0f).withCentre ({ juce::jlimit (area.getX() + w * 0.5f, area.getRight() - w * 0.5f, xForPosition (h.lane, h.handle == Handle::start ? s.start : s.end)), area.getCentreY() });
+}
+
 void WaveDisplay::paintReadout (juce::Graphics& g, Hover h)
 {
     const auto& t = st::Theme::get();
-    const int l = h.lane;
-    const auto& s = shown[(size_t) l];
-    const auto area = waveArea (l);
+    const auto& s = shown[(size_t) h.lane];
     const bool start = h.handle == Handle::start;
-    const float x = xForPosition (l, start ? s.start : s.end);
-    const double ms = proc.getKit().getLayer (pad, l).data->getLengthSeconds() * 1000.0 * (start ? s.start : s.end);
+    const double ms = proc.getKit().getLayer (pad, h.lane).data->getLengthSeconds() * 1000.0 * (start ? s.start : s.end);
     const auto txt = (start ? "Start " : "End ") + st::params::formatMs ((float) ms);
     const auto font = st::fonts::medium (11.8f);
-    const float w = st::fonts::stringWidth (font, txt) + 16.0f;
-    const auto box = juce::Rectangle<float> (w, 20.0f).withCentre ({ juce::jlimit (area.getX() + w * 0.5f, area.getRight() - w * 0.5f, x), area.getCentreY() });
+    const auto box = readoutBounds (h, st::fonts::stringWidth (font, txt) + 16.0f);
     g.setColour (t.silkFaceTop.withAlpha (0.94f));
     g.fillRoundedRectangle (box, 7.0f);
     g.setColour (juce::Colours::white.withAlpha (0.13f));
@@ -345,23 +349,46 @@ void WaveDisplay::letGo()
     repaintLane (was.lane);
 }
 
-void WaveDisplay::reset (Hover h)
+/** To a place at once, as a step of its own. */
+void WaveDisplay::setTo (Hover h, float pos)
 {
     st::WheelTurn::endAny();
     proc.undoManager.beginNewTransaction();
-    proc.setPlain (paramOf (h), h.handle == Handle::start ? 0.0f : 100.0f);
-    st::gesture::nameStep (paramOf (h), &proc.undoManager);
+    otherEnd = endOf (h.lane);
+    beginGesture (h);
+    moveTo (h, limited (h, pos));
+    endGesture (h);
+}
+
+void WaveDisplay::typeValue (Hover h)
+{
+    const float ms = (float) proc.getKit().getLayer (pad, h.lane).data->getLengthSeconds() * 1000.0f;
+    entry.open (*this, readoutBounds (h, 72.0f).toNearestInt(), st::params::formatMs (ms * (h.handle == Handle::start ? startOf (h.lane) : endOf (h.lane))), [this, h, ms] (const juce::String& text)
+    {
+        // a time in the sample, or a share of it
+        const juce::AudioParameterFloat time ({ "time", 1 }, {}, { 0.0f, ms }, 0.0f, st::params::msAttributes());
+        if (const auto pos = text.containsChar ('%') ? st::params::readValue (paramOf ({ h.lane, Handle::start }), text) : st::params::readValue (time, text)) setTo (h, *pos);
+    }).setIndents (4, 0);          // (the text in the middle)
+}
+
+juce::String WaveDisplay::getTooltip()
+{
+    if (hover.handle == Handle::none) return {};
+    return (hover.handle == Handle::start ? "Start: drag or scroll it, double-click to type it (ms or %), " : "End: drag or scroll it, double-click to type it (ms or %), ")
+         + juce::String (st::platform::kCmdKey) + (hover.handle == Handle::start ? "-click for the start of the sample" : "-click for the end of the sample");
 }
 
 void WaveDisplay::mouseDown (const juce::MouseEvent& e)
 {
     const auto h = hitTestHandles (e.position);
     letGo();
+    st::ValueEntry::closeAny();
     turnedFor = 0.0;
     if (h.lane < 0) return;
 
     if (e.mods.isPopupMenu())
     {
+        if (h.handle != Handle::none) { st::showParameterMenu (*this, paramOf (h), [this, h] { reset (h); }); return; }
         services.showSampleMenu (pad, h.lane, *this);
         return;
     }
@@ -370,7 +397,7 @@ void WaveDisplay::mouseDown (const juce::MouseEvent& e)
 
     if (h.handle != Handle::none)
     {
-        if (e.mods.isCommandDown()) { reset (h); return; }
+        if (e.mods.isCommandDown() || e.mods.isAltDown()) { reset (h); return; }
         drag = h;
         otherEnd = endOf (h.lane);
         dragStart = xForPosition (h.lane, h.handle == Handle::start ? startOf (h.lane) : endOf (h.lane));
@@ -392,7 +419,8 @@ void WaveDisplay::mouseUp (const juce::MouseEvent&) { letGo(); }
 
 void WaveDisplay::mouseDoubleClick (const juce::MouseEvent& e)
 {
-    if (const auto h = hitTestHandles (e.position); h.handle != Handle::none) reset (h);
+    if (e.mods.isAnyModifierKeyDown() || e.mods.isPopupMenu()) return;
+    if (const auto h = hitTestHandles (e.position); h.handle != Handle::none) typeValue (h);
 }
 
 /** The mouse rests where the wheel began to turn a handle, which moves away from under it. */

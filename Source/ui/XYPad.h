@@ -6,8 +6,9 @@ namespace stsample
 
 /** XY blend between the pad's four layers (A top-left, B top-right, C bottom-left, D bottom-right). Every loaded layer
     glows from its corner with contour lines around it, quieter where the blend barely uses it; empty corners stay dark.
-    Drag the puck (click jumps, Shift = fine, double-click centres, Cmd-click centres), drop a sample on a corner to load
-    that layer. Moving the puck repaints only the puck and its cross-hair. */
+    Drag the puck (click jumps, Shift = fine; double-click, Cmd-click or Alt-click centres), drop a sample on a corner to
+    load that layer. Right-click on the puck opens the blend's menu, elsewhere the sample menu of that corner. Moving the
+    puck repaints only the puck and its cross-hair. */
 class XYPad : public juce::Component, public juce::FileDragAndDropTarget, public juce::SettableTooltipClient,
               private juce::ChangeListener
 {
@@ -39,6 +40,8 @@ private:
     int dropCell = -1;
     juce::Point<float> dragStart;               // where the puck stood when it was taken hold of
     st::PointerTrail trail;
+    void centre();
+    juce::PopupMenu blendMenu();
     void grab();
     void letGo();
 

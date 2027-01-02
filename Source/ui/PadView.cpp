@@ -6,7 +6,7 @@ namespace stsample
 
 NotePill::NotePill (StSampleProcessor& p, int padIndex) : proc (p), pad (padIndex), param (p.padParam (padIndex, "note"))
 {
-    setTooltip ("MIDI note that plays this pad: click for the list, drag or scroll to change");
+    setTooltip (juce::String ("MIDI note that plays this pad: click for the list, drag or scroll to change, ") + st::platform::kCmdKey + "-click to reset");
     setMouseCursor (juce::MouseCursor::UpDownResizeCursor);
 }
 
@@ -57,6 +57,8 @@ void NotePill::mouseUp (const juce::MouseEvent& e)
 {
     if (dragging) { letGo(); drag.end (e); return; }
     if (! getLocalBounds().contains (e.getPosition())) return;
+    if (e.mods.isPopupMenu()) { st::showParameterMenu (*this, param, [this] { reset(); }); return; }
+    if (e.mods.isCommandDown() || e.mods.isAltDown()) { reset(); return; }
 
     // note menu: one submenu per octave, mapped notes show their pad
     juce::PopupMenu m;

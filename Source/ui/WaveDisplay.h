@@ -7,12 +7,13 @@ namespace stsample
 
 /** The selected pad's four layers as stacked lanes (A-D, in their colours), each drawn as woven threads (`ThreadWave`);
     a layer the blend barely uses is quieter. Outside start..end the plain waveform shows faintly. White handles at the
-    start and the end are dragged sideways, or turned with the wheel; the end fades over the cut. Live playheads. Click
-    plays the layer alone, an empty lane opens the file chooser, right-click opens the sample menu, dropping a file loads
-    it into that lane.
+    start and the end are dragged sideways, or turned with the wheel; double-click types one (a time, or % of the sample),
+    Cmd-click or Alt-click puts it back to the edge, right-click opens its menu. The other one always stays where it is. The
+    end fades over the cut. Live playheads. Click plays the layer alone, an empty lane opens the file chooser, right-click
+    opens the sample menu, dropping a file loads it into that lane.
 
     The lanes are kept as a picture; a moving playhead repaints only its own strip. */
-class WaveDisplay : public juce::Component, public juce::FileDragAndDropTarget, private juce::ChangeListener
+class WaveDisplay : public juce::Component, public juce::FileDragAndDropTarget, public juce::TooltipClient, private juce::ChangeListener
 {
 public:
     WaveDisplay (Services&, int pad);
@@ -29,6 +30,8 @@ public:
     void mouseUp (const juce::MouseEvent&) override;
     void mouseDoubleClick (const juce::MouseEvent&) override;
     void mouseWheelMove (const juce::MouseEvent&, const juce::MouseWheelDetails&) override;
+
+    juce::String getTooltip() override;
 
     bool isInterestedInFileDrag (const juce::StringArray&) override;
     void fileDragMove (const juce::StringArray&, int x, int y) override;
@@ -99,7 +102,11 @@ private:
     void moveTo (Hover, float pos01);
     void endGesture (Hover);
     void letGo();
-    void reset (Hover);
+    void setTo (Hover, float pos01);
+    void reset (Hover h) { setTo (h, h.handle == Handle::start ? 0.0f : 1.0f); }
+    void typeValue (Hover);
+    juce::Rectangle<float> readoutBounds (Hover, float width) const;
+    st::ValueEntry entry;
     void paintLanes (juce::Graphics&, const Lanes&);
     void paintLane (juce::Graphics&, int layer);
     void paintWave (juce::Graphics&, int layer);
