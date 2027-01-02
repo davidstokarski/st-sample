@@ -397,7 +397,11 @@ void WaveDisplay::mouseDown (const juce::MouseEvent& e)
 
     if (h.handle != Handle::none)
     {
-        if (e.mods.isCommandDown() || e.mods.isAltDown()) { reset (h); return; }
+        if (e.mods.isCommandDown() || e.mods.isAltDown())
+        {
+            if (e.getNumberOfClicks() == 1) reset (h);      // (the second of two would meet the other one, where they stand close)
+            return;
+        }
         drag = h;
         otherEnd = endOf (h.lane);
         dragStart = xForPosition (h.lane, h.handle == Handle::start ? startOf (h.lane) : endOf (h.lane));

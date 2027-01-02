@@ -8,6 +8,7 @@
 #include "PluginEditor.h"
 #include <st_shell/testing/st_test_app.h>
 #include <st_shell/testing/st_gestures.h>
+#include <st_shell/testing/st_window.h>
 #include <st_shell/testing/st_load.h>
 #include <set>
 
@@ -926,6 +927,82 @@ void gestureTests()
     ed->removeFromDesktop();
 }
 
+/** The handles by a hand on the mouse and the keyboard, in the window's own way and at its sizes. */
+void typingTests()
+{
+    std::cout << "Typing on the waveform\n";
+    using K = juce::ModifierKeys;
+    StSampleProcessor p;
+    p.getKit().waitUntilLoaded();
+    auto& start = p.layerParam (0, 0, "start");
+    auto& length = p.layerParam (0, 0, "length");
+    auto plain = [] (juce::RangedAudioParameter& prm) { return prm.convertFrom0to1 (prm.getValue()); };
+    auto endAt = [&] { const float s = plain (start); return s + (100.0f - s) * plain (length) * 0.01f; };
+    auto time = juce::Time::currentTimeMillis() + 100000;
+    for (float scale : { 1.0f, 0.75f })
+    {
+        st::testing::Window window (juce::roundToInt ((float) StSampleEditor::designWidth * scale), juce::roundToInt ((float) StSampleEditor::designHeight * scale));
+        auto* ed = dynamic_cast<StSampleEditor*> (p.createEditor());
+        window.addAndMakeVisible (ed);
+        ed->useExternalClock();
+        ed->setScale (scale);
+        auto settle = [&] { st::pumpMessages (0.02); for (int i = 0; i < 30; ++i) ed->advanceFrame (1.0 / 60.0); };
+        settle();
+        auto& wave = ed->getPadView()->getWave();
+        auto send = [&] (juce::Point<float> at, int mods, int later)
+        {
+            K::currentModifiers = K (mods);
+            window.getPeer()->handleMouseEvent (juce::MouseInputSource::InputSourceType::mouse, at, K (mods), 0.0f, 0.0f, time += later);
+        };
+        auto clicks = [&] (juce::Point<float> at, int n, int mods = 0) { for (int i = 0; i < n; ++i) { send (at, mods, i == 0 ? 1500 : 60); send (at, mods | K::leftButtonModifier, 20); send (at, mods, 20); } };
+        auto handle = [&] (bool first)
+        {
+            const auto lane = wave.laneBounds (0);
+            return window.getLocalPoint (&wave, juce::Point<float> (lane.getX() + 9.6f + 0.01f * (first ? plain (start) : endAt()) * (lane.getWidth() - 20.0f), lane.getCentreY()));
+        };
+        auto type = [&] (const juce::String& text, int last)
+        {
+            for (auto c = text.getCharPointer(); ! c.isEmpty(); ++c) window.getPeer()->handleKeyPress (juce::KeyPress ((int) *c, {}, *c));
+            window.getPeer()->handleKeyPress (juce::KeyPress (last));
+            settle();
+        };
+        auto fresh = [&] (float from, float share)
+        {
+            p.setPlain (start, from);
+            p.setPlain (length, share);
+            settle();
+            p.undoManager.takeValues();
+            p.undoManager.clearUndoHistory();
+        };
+        auto undone = [&] { p.undoManager.takeValues(); return p.undoManager.undo() && ! p.undoManager.canUndo(); };
+        // in the middle and at either end of the lane
+        for (const auto& [from, share] : { std::pair (20.0f, 75.0f), std::pair (0.0f, 100.0f), std::pair (97.0f, 50.0f) })
+            for (bool first : { true, false })
+            {
+                fresh (from, share);
+                const float end = endAt(), wanted = first ? 50.0f : juce::jmax (50.0f, from + 0.5f);
+                const juce::String what = juce::String (first ? "the start" : "the end") + " of " + juce::String (from, 0) + " to " + juce::String (end, 1) + " % at " + juce::String (scale);
+                clicks (handle (first), 2);
+                auto* field = st::testing::openField (wave);
+                check (field != nullptr && field->hasKeyboardFocus (true) && window.getLocalArea (&wave, wave.getLocalBounds()).contains (window.getLocalArea (field, field->getLocalBounds())), what + ": the field lies on the waveform and has the keys");
+                type ("50%", juce::KeyPress::escapeKey);
+                p.undoManager.takeValues();
+                check (st::testing::openField (wave) == nullptr && std::abs (plain (start) - from) < 0.01f && std::abs (endAt() - end) < 0.01f && ! p.undoManager.canUndo(), what + ": Escape takes the field away and changes nothing");
+                clicks (handle (first), 2);
+                type ("50%", juce::KeyPress::returnKey);
+                check (std::abs ((first ? plain (start) : endAt()) - wanted) < 0.02f && std::abs (first ? endAt() - end : plain (start) - from) < 0.02f && undone(), what + ": Return takes it over, as one undo step");
+            }
+        // two that stand close: quick clicks reset the one under them
+        for (int mods : { (int) K::commandModifier, (int) K::altModifier })
+        {
+            fresh (20.0f, 1.0f);
+            clicks (handle (false), 2, mods);
+            check (std::abs (plain (start) - 20.0f) < 0.01f && endAt() > 99.9f && undone(), juce::String (mods == K::altModifier ? "Alt" : "Cmd") + "-click twice on the end close to the start: the end alone");
+        }
+        send ({ -1000.0f, -1000.0f }, 0, 500);          // the pointer doesn't stay for the next window
+    }
+}
+
 int runTests()
 {
     juce::ScopedJuceInitialiser_GUI gui;
@@ -933,6 +1010,7 @@ int runTests()
     processorTests();
     feelTests();
     gestureTests();
+    typingTests();
     failures += runPictureTests();
     failures += runStateCompat();
     std::cout << (failures == 0 ? "\nAll tests passed\n" : "\n" + juce::String (failures) + " FAILED\n");
