@@ -27,7 +27,7 @@ or copy `ST Sample.vst3` to `~/.vst3/`.
   dragging a pad from the list onto a key. Defaults follow the General MIDI drum map from C1.
 - **Four layers per pad (A–D)** blended on an **XY pad**: equal-power weights, empty corners ignored, so a single
   sample plays at full level anywhere and layers cross-fade without a loudness dip.
-- Per layer: **Gain**, **Pitch** (±24 semitones), **Start** and **Length** (drag the handles on the waveform; cuts fade
+- Per layer: **Gain**, **Pitch** (±24 semitones), **Start** and **Length** (drag or scroll the handles on the waveform; cuts fade
   so they never click), **phase invert**, **listen** (plays that layer on its own).
 - Per pad: **Level** with **Pan** on its rim, **Velocity floor**, **One-shot / Gate** triggering, **choke groups**
   (closed hat chokes the open hat), mute, solo, rename, copy / paste.

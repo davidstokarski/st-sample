@@ -24,6 +24,7 @@ XYPad::XYPad (Services& s, int p)
 
 XYPad::~XYPad()
 {
+    letGo();
     proc.getKit().removeChangeListener (this);
 }
 
@@ -255,6 +256,25 @@ void XYPad::mouseExit (const juce::MouseEvent&)
     repaint();
 }
 
+void XYPad::grab()
+{
+    letGo();
+    st::WheelTurn::endAny();
+    proc.undoManager.beginNewTransaction ("Pad " + juce::String (pad + 1) + " Blend");
+    px.beginChangeGesture();
+    py.beginChangeGesture();
+    dragging = true;
+}
+
+void XYPad::letGo()
+{
+    if (! std::exchange (dragging, false)) return;
+    px.endChangeGesture();
+    py.endChangeGesture();
+    proc.undoManager.takeValues();
+    repaint();
+}
+
 void XYPad::mouseDown (const juce::MouseEvent& e)
 {
     if (e.mods.isPopupMenu())
@@ -263,13 +283,9 @@ void XYPad::mouseDown (const juce::MouseEvent& e)
         if (cell >= 0) services.showSampleMenu (pad, cell, *this);
         return;
     }
-    st::WheelTurn::endAny();
-    proc.undoManager.beginNewTransaction();
-    px.beginChangeGesture();
-    py.beginChangeGesture();
-    if (e.mods.isCommandDown()) { setValue ({ 0.5f, 0.5f }); px.endChangeGesture(); py.endChangeGesture(); return; }
+    grab();
+    if (e.mods.isCommandDown()) { setValue ({ 0.5f, 0.5f }); letGo(); return; }
 
-    dragging = true;
     // with Shift the puck moves from where it is, otherwise it jumps to the click
     dragStart = e.mods.isShiftDown() ? puckAt (proc.getPadValue (pad, "x"), proc.getPadValue (pad, "y")) : e.position;
     trail.begin (e);
@@ -282,20 +298,13 @@ void XYPad::mouseDrag (const juce::MouseEvent& e)
     if (dragging) setValue (valueAt (dragStart + trail.move (e)));
 }
 
-void XYPad::mouseUp (const juce::MouseEvent&)
-{
-    if (! dragging) return;
-    dragging = false;
-    px.endChangeGesture();
-    py.endChangeGesture();
-    repaint();
-}
+void XYPad::mouseUp (const juce::MouseEvent&) { letGo(); }
 
 void XYPad::mouseDoubleClick (const juce::MouseEvent&)
 {
-    proc.undoManager.beginNewTransaction();
-    proc.setPlain (px, 0.5f);
-    proc.setPlain (py, 0.5f);
+    grab();
+    setValue ({ 0.5f, 0.5f });
+    letGo();
 }
 
 bool XYPad::isInterestedInFileDrag (const juce::StringArray& files) { return hasAudioFiles (files); }

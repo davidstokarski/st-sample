@@ -21,6 +21,7 @@ WaveDisplay::WaveDisplay (Services& s, int p) : services (s), proc (s.getProcess
 
 WaveDisplay::~WaveDisplay()
 {
+    letGo();
     proc.getKit().removeChangeListener (this);
 }
 
@@ -97,8 +98,9 @@ void WaveDisplay::changeListenerCallback (juce::ChangeBroadcaster*)
     repaint();
 }
 
-void WaveDisplay::tick (double)
+void WaveDisplay::tick (double dt)
 {
+    if (turnedFor > 0.0 && (turnedFor -= dt) <= 0.0) { repaintLane (turned.lane); setHover (isMouseOver() ? hitTestHandles (getMouseXYRelative().toFloat()) : Hover {}); }
     const auto now = readShown();
     for (int l = 0; l < kNumLayers; ++l)
         if (! (now[(size_t) l] == shown[(size_t) l])) services.repaintMoved (*this, laneBounds (l).expanded (1.0f).getSmallestIntegerContainer());
@@ -128,8 +130,7 @@ void WaveDisplay::paint (juce::Graphics& g)
         if (const float ph = playheads[(size_t) l]; ph >= 0.0f && now.data[(size_t) l] != nullptr)
             g.fillRoundedRectangle (xForPosition (l, ph) - playheadWidth * 0.5f, laneBounds (l).getY() + 18.5f, playheadWidth, lineBottom - 17.8f, playheadWidth * 0.5f);
 
-    if (drag.lane >= 0 && drag.handle != Handle::none && now.data[(size_t) drag.lane] != nullptr)
-        paintReadout (g, drag.lane, xForPosition (drag.lane, drag.handle == Handle::start ? shown[(size_t) drag.lane].start : shown[(size_t) drag.lane].end));
+    if (const auto moved = drag.handle != Handle::none ? drag : turnedFor > 0.0 ? turned : Hover {}; moved.lane >= 0 && now.data[(size_t) moved.lane] != nullptr) paintReadout (g, moved);
 }
 
 void WaveDisplay::paintLanes (juce::Graphics& g, const Lanes& now)
@@ -266,12 +267,14 @@ void WaveDisplay::paintHandle (juce::Graphics& g, int l, Handle which, float x)
     g.fillPath (tent);
 }
 
-void WaveDisplay::paintReadout (juce::Graphics& g, int l, float x)
+void WaveDisplay::paintReadout (juce::Graphics& g, Hover h)
 {
     const auto& t = st::Theme::get();
+    const int l = h.lane;
     const auto& s = shown[(size_t) l];
     const auto area = waveArea (l);
-    const bool start = drag.handle == Handle::start;
+    const bool start = h.handle == Handle::start;
+    const float x = xForPosition (l, start ? s.start : s.end);
     const double ms = proc.getKit().getLayer (pad, l).data->getLengthSeconds() * 1000.0 * (start ? s.start : s.end);
     const auto txt = (start ? "Start " : "End ") + st::params::formatMs ((float) ms);
     const auto font = st::fonts::medium (11.8f);
@@ -296,13 +299,65 @@ void WaveDisplay::setHover (Hover h)
                     : (h.lane >= 0 ? juce::MouseCursor::PointingHandCursor : juce::MouseCursor::NormalCursor));
 }
 
-void WaveDisplay::mouseMove (const juce::MouseEvent& e) { setHover (hitTestHandles (e.position)); }
+void WaveDisplay::mouseMove (const juce::MouseEvent& e)
+{
+    if (turnedFor > 0.0 && ! wheelStays (e)) { turnedFor = 0.0; repaintLane (turned.lane); }
+    setHover (turnedFor > 0.0 ? turned : hitTestHandles (e.position));
+}
 void WaveDisplay::mouseExit (const juce::MouseEvent&) { setHover ({}); }
+
+//==============================================================================
+/** An undo step, and for the host a gesture on each parameter that moves: with the start the length does, so that the end stays. */
+void WaveDisplay::beginGesture (Hover h)
+{
+    paramOf (h).beginChangeGesture();
+    if (h.handle == Handle::start) paramOf ({ h.lane, Handle::end }).beginChangeGesture();
+}
+
+void WaveDisplay::endGesture (Hover h)
+{
+    if (h.handle == Handle::start) paramOf ({ h.lane, Handle::end }).endChangeGesture();
+    paramOf (h).endChangeGesture();
+    st::gesture::nameStep (paramOf (h), &proc.undoManager);
+}
+
+/** Where a handle can go: not past the other one. */
+float WaveDisplay::limited (Hover h, float pos)
+{
+    return h.handle == Handle::start ? juce::jlimit (0.0f, juce::jmax (0.0f, otherEnd - 0.01f), pos) : juce::jlimit (juce::jmin (1.0f, startOf (h.lane) + 0.005f), 1.0f, pos);
+}
+
+void WaveDisplay::moveTo (Hover h, float pos)
+{
+    auto& length = paramOf ({ h.lane, Handle::end });
+    const bool first = h.handle == Handle::start;
+    if (first) { auto& start = paramOf (h); start.setValueNotifyingHost (start.convertTo0to1 (pos * 100.0f)); }
+    const float s = startOf (h.lane);                // the length is relative to what follows the start
+    length.setValueNotifyingHost (length.convertTo0to1 (juce::jlimit (1.0f, 100.0f, ((first ? otherEnd : pos) - s) / juce::jmax (1.0e-4f, 1.0f - s) * 100.0f)));
+    repaintLane (h.lane);
+}
+
+void WaveDisplay::letGo()
+{
+    const auto was = std::exchange (drag, {});
+    if (was.handle == Handle::none) return;
+    endGesture (was);
+    repaintLane (was.lane);
+}
+
+void WaveDisplay::reset (Hover h)
+{
+    st::WheelTurn::endAny();
+    proc.undoManager.beginNewTransaction();
+    proc.setPlain (paramOf (h), h.handle == Handle::start ? 0.0f : 100.0f);
+    st::gesture::nameStep (paramOf (h), &proc.undoManager);
+}
 
 void WaveDisplay::mouseDown (const juce::MouseEvent& e)
 {
     const auto h = hitTestHandles (e.position);
-    drag = {};
+    letGo();
+    turnedFor = 0.0;
     if (h.lane < 0) return;
 
     if (e.mods.isPopupMenu())
@@ -315,19 +370,14 @@ void WaveDisplay::mouseDown (const juce::MouseEvent& e)
 
     if (h.handle != Handle::none)
     {
+        if (e.mods.isCommandDown()) { reset (h); return; }
         drag = h;
-        auto& prm = proc.layerParam (pad, h.lane, h.handle == Handle::start ? "start" : "length");
-        if (e.mods.isCommandDown())   // Cmd-click resets
-        {
-            proc.setPlain (prm, h.handle == Handle::start ? 0.0f : 100.0f);
-            drag = {};
-            return;
-        }
+        otherEnd = endOf (h.lane);
         dragStart = xForPosition (h.lane, h.handle == Handle::start ? startOf (h.lane) : endOf (h.lane));
         trail.begin (e);
         st::WheelTurn::endAny();
         proc.undoManager.beginNewTransaction();
-        prm.beginChangeGesture();
+        beginGesture (h);
         return;
     }
     proc.auditionPad (pad, 0.85f, h.lane);
@@ -335,44 +385,47 @@ void WaveDisplay::mouseDown (const juce::MouseEvent& e)
 
 void WaveDisplay::mouseDrag (const juce::MouseEvent& e)
 {
-    if (drag.handle == Handle::none) return;
-    const int l = drag.lane;
-    float pos = positionForX (l, dragStart + trail.move (e).x);
-    if (drag.handle == Handle::start)
-    {
-        const float end = endOf (l);
-        pos = juce::jlimit (0.0f, juce::jmax (0.0f, end - 0.01f), pos);
-        // keep the end where it is: length is relative to what follows the start
-        auto& sp = proc.layerParam (pad, l, "start");
-        auto& lp = proc.layerParam (pad, l, "length");
-        sp.setValueNotifyingHost (sp.convertTo0to1 (pos * 100.0f));
-        const float len = (end - pos) / juce::jmax (1.0e-4f, 1.0f - pos);
-        lp.setValueNotifyingHost (lp.convertTo0to1 (juce::jlimit (1.0f, 100.0f, len * 100.0f)));
-    }
-    else
-    {
-        const float s = startOf (l);
-        pos = juce::jlimit (s + 0.005f, 1.0f, pos);
-        auto& lp = proc.layerParam (pad, l, "length");
-        lp.setValueNotifyingHost (lp.convertTo0to1 (juce::jlimit (1.0f, 100.0f, (pos - s) / juce::jmax (1.0e-4f, 1.0f - s) * 100.0f)));
-    }
-    repaintLane (l);
+    if (drag.handle != Handle::none) moveTo (drag, limited (drag, positionForX (drag.lane, dragStart + trail.move (e).x)));
 }
 
-void WaveDisplay::mouseUp (const juce::MouseEvent&)
-{
-    if (drag.handle != Handle::none)
-        proc.layerParam (pad, drag.lane, drag.handle == Handle::start ? "start" : "length").endChangeGesture();
-    const int was = drag.lane;
-    drag = {};
-    repaintLane (was);
-}
+void WaveDisplay::mouseUp (const juce::MouseEvent&) { letGo(); }
 
 void WaveDisplay::mouseDoubleClick (const juce::MouseEvent& e)
 {
-    const auto h = hitTestHandles (e.position);
-    if (h.handle == Handle::start) proc.setPlain (proc.layerParam (pad, h.lane, "start"), 0.0f);
-    else if (h.handle == Handle::end) proc.setPlain (proc.layerParam (pad, h.lane, "length"), 100.0f);
+    if (const auto h = hitTestHandles (e.position); h.handle != Handle::none) reset (h);
+}
+
+/** The mouse rests where the wheel began to turn a handle, which moves away from under it. */
+bool WaveDisplay::wheelStays (const juce::MouseEvent& e) { return turnedFor > 0.0 && wheel.goesOn (e); }
+
+void WaveDisplay::mouseWheelMove (const juce::MouseEvent& e, const juce::MouseWheelDetails& w)
+{
+    const float steps = st::feel::wheelSteps (e, w);
+    if (drag.handle != Handle::none || juce::exactlyEqual (steps, 0.0f)) return;
+    if (! wheelStays (e))
+    {
+        repaintLane (turned.lane);
+        turnedFor = 0.0;
+        turned = hitTestHandles (e.position);
+        if (turned.handle == Handle::none) return;
+        (void) wheel.goesOn (e);                // this is its place
+    }
+    turnedFor = 0.001 * st::WheelTurn::pauseMs;
+    setHover (turned);
+    st::ValueEntry::closeAny();
+    const bool first = wheel.begins (&paramOf (turned));
+    if (first) proc.undoManager.beginNewTransaction();
+    if (const float now = turned.handle == Handle::start ? startOf (turned.lane) : endOf (turned.lane); first || std::abs (now - turnedTo) > 0.001f)     // or something else has moved it
+    {
+        turnedTo = now;
+        otherEnd = endOf (turned.lane);
+    }
+    const float to = limited (turned, turnedTo + steps * st::feel::wheelStep);
+    if (juce::exactlyEqual (to, turnedTo)) return;
+    turnedTo = to;
+    beginGesture (turned);
+    moveTo (turned, to);
+    endGesture (turned);
 }
 
 bool WaveDisplay::isInterestedInFileDrag (const juce::StringArray& files) { return hasAudioFiles (files); }

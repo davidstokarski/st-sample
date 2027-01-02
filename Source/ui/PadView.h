@@ -12,6 +12,7 @@ class NotePill : public juce::Component, public juce::SettableTooltipClient
 {
 public:
     NotePill (StSampleProcessor&, int pad);
+    ~NotePill() override { letGo(); }
     void paint (juce::Graphics&) override;
     void mouseEnter (const juce::MouseEvent&) override { repaint(); }
     void mouseExit (const juce::MouseEvent&) override { repaint(); }
@@ -27,6 +28,7 @@ private:
     st::ValueDrag drag;
     st::WheelTurn wheelTurn;
     void setNote (int note);
+    void letGo();
 };
 
 /** Trigger mode and choke group: the shell's menu with the text set as in the note tab. */

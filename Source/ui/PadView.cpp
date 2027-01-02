@@ -45,17 +45,17 @@ void NotePill::mouseDrag (const juce::MouseEvent& e)
     }
 }
 
+void NotePill::letGo()
+{
+    if (! std::exchange (dragging, false)) return;
+    param.endChangeGesture();
+    st::gesture::nameStep (param, &proc.undoManager);
+    repaint();
+}
+
 void NotePill::mouseUp (const juce::MouseEvent& e)
 {
-    if (dragging)
-    {
-        dragging = false;
-        param.endChangeGesture();
-        st::gesture::nameStep (param, &proc.undoManager);
-        repaint();
-        drag.end (e);
-        return;
-    }
+    if (dragging) { letGo(); drag.end (e); return; }
     if (! getLocalBounds().contains (e.getPosition())) return;
 
     // note menu: one submenu per octave, mapped notes show their pad

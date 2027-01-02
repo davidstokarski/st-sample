@@ -39,6 +39,8 @@ private:
     int dropCell = -1;
     juce::Point<float> dragStart;               // where the puck stood when it was taken hold of
     st::PointerTrail trail;
+    void grab();
+    void letGo();
 
     /** The field without puck and text, at the display's resolution: its ground, what each corner adds at full strength, its edge.
         They only change with the size, so the blend can move without a new picture in every frame. */

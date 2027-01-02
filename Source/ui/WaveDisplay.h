@@ -7,8 +7,9 @@ namespace stsample
 
 /** The selected pad's four layers as stacked lanes (A-D, in their colours), each drawn as woven threads (`ThreadWave`);
     a layer the blend barely uses is quieter. Outside start..end the plain waveform shows faintly. White handles at the
-    start and the end are dragged sideways; the end fades over the cut. Live playheads. Click plays the layer alone, an
-    empty lane opens the file chooser, right-click opens the sample menu, dropping a file loads it into that lane.
+    start and the end are dragged sideways, or turned with the wheel; the end fades over the cut. Live playheads. Click
+    plays the layer alone, an empty lane opens the file chooser, right-click opens the sample menu, dropping a file loads
+    it into that lane.
 
     The lanes are kept as a picture; a moving playhead repaints only its own strip. */
 class WaveDisplay : public juce::Component, public juce::FileDragAndDropTarget, private juce::ChangeListener
@@ -27,6 +28,7 @@ public:
     void mouseDrag (const juce::MouseEvent&) override;
     void mouseUp (const juce::MouseEvent&) override;
     void mouseDoubleClick (const juce::MouseEvent&) override;
+    void mouseWheelMove (const juce::MouseEvent&, const juce::MouseWheelDetails&) override;
 
     bool isInterestedInFileDrag (const juce::StringArray&) override;
     void fileDragMove (const juce::StringArray&, int x, int y) override;
@@ -44,7 +46,13 @@ private:
     struct Hover { int lane = -1; Handle handle = Handle::none; bool operator== (const Hover&) const = default; };
     Hover hover, drag;
     float dragStart = 0.0f;                     // where the handle stood when it was taken hold of
+    float otherEnd = 1.0f;                      // where the end stays while the start moves (0..1)
     st::PointerTrail trail;
+    st::WheelTurn wheel;
+    Hover turned;                               // what the wheel turns...
+    double turnedFor = 0.0;                     // ...and for how long that still counts as pointed at (seconds)
+    float turnedTo = 0.0f;                      // where it has got to (0..1, not rounded)
+    bool wheelStays (const juce::MouseEvent&);
     int dropLane = -1;
     std::array<float, kNumLayers> playheads {};
 
@@ -61,7 +69,7 @@ private:
     std::array<Shown, kNumLayers> shown;
     std::array<ThreadWave, kNumLayers> waves;
 
-    /** All the lanes show, apart from the playheads and the readout of a dragged handle. */
+    /** All the lanes show, apart from the playheads and the readout of a handle that is moved. */
     struct Lanes
     {
         std::array<Shown, kNumLayers> shown;
@@ -85,12 +93,19 @@ private:
     std::array<Shown, kNumLayers> readShown();
     void repaintLane (int layer);
     void setHover (Hover);
+    juce::RangedAudioParameter& paramOf (Hover h) { return proc.layerParam (pad, h.lane, h.handle == Handle::start ? "start" : "length"); }
+    void beginGesture (Hover);
+    float limited (Hover, float pos01);
+    void moveTo (Hover, float pos01);
+    void endGesture (Hover);
+    void letGo();
+    void reset (Hover);
     void paintLanes (juce::Graphics&, const Lanes&);
     void paintLane (juce::Graphics&, int layer);
     void paintWave (juce::Graphics&, int layer);
     void paintHandles (juce::Graphics&, int layer);
     void paintHandle (juce::Graphics&, int layer, Handle, float x);
-    void paintReadout (juce::Graphics&, int layer, float x);
+    void paintReadout (juce::Graphics&, Hover);
     void changeListenerCallback (juce::ChangeBroadcaster*) override;
 };
 

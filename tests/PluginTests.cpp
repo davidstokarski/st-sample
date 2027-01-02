@@ -9,6 +9,7 @@
 #include <st_shell/testing/st_test_app.h>
 #include <st_shell/testing/st_gestures.h>
 #include <st_shell/testing/st_load.h>
+#include <set>
 
 using namespace stsample;
 
@@ -596,7 +597,7 @@ void feelTests()
     p.setPadNote (0, first);
     drag (note, { 20.0f, 10.0f }, { 0.0f, -100.0f }, shift);
     const int fine = p.getPadNote (0) - first;
-    check (coarse >= 9 && coarse <= 11 && fine >= 4 && fine <= 6, "note: " + juce::String (coarse) + " semitones for 40 px, " + juce::String (fine) + " for 100 px with Shift");
+    check (coarse >= 6 && coarse <= 7 && fine >= 3 && fine <= 4, "note: " + juce::String (coarse) + " semitones for 40 px, " + juce::String (fine) + " for 100 px with Shift");
     p.setPadNote (0, first);
 
     // Level and the ring around it (Pan)
@@ -650,12 +651,193 @@ void feelTests()
     xy.mouseUp (held);
 }
 
+/** What a host hears: every gesture it is told of ends, and no value changes outside of one. */
+struct Host : juce::AudioProcessorListener
+{
+    explicit Host (juce::AudioProcessor& proc) : p (proc) { p.addListener (this); }
+    ~Host() override { p.removeListener (this); }
+    void audioProcessorParameterChanged (juce::AudioProcessor*, int i, float) override { if (open.count (i) == 0) ++loose; }
+    void audioProcessorChanged (juce::AudioProcessor*, const ChangeDetails&) override {}
+    void audioProcessorParameterChangeGestureBegin (juce::AudioProcessor*, int i) override { ++begun; if (! open.insert (i).second) ++bad; }
+    void audioProcessorParameterChangeGestureEnd (juce::AudioProcessor*, int i) override { if (open.erase (i) == 0) ++bad; }
+    bool clean() const { return begun > 0 && open.empty() && bad == 0 && loose == 0; }
+    juce::String text() const { return " (" + juce::String (begun) + " begun, " + juce::String (open.size()) + " open, " + juce::String (loose) + " changes outside of one)"; }
+    juce::AudioProcessor& p;
+    std::set<int> open;
+    int begun = 0, loose = 0, bad = 0;
+};
+
+/** Gestures end with the window too, each is one undo step with its name, and the wheel stays with the handle it turns. */
+void gestureTests()
+{
+    std::cout << "Gestures\n";
+    using st::testing::mouseEvent;
+    using K = juce::ModifierKeys;
+    StSampleProcessor p;
+    p.getKit().waitUntilLoaded();
+    std::unique_ptr<StSampleEditor> ed;
+    auto open = [&]
+    {
+        ed.reset (dynamic_cast<StSampleEditor*> (p.createEditor()));
+        ed->useExternalClock();
+        ed->setSize (StSampleEditor::designWidth, StSampleEditor::designHeight);
+        for (int i = 0; i < 60; ++i) ed->advanceFrame (1.0 / 60.0);
+    };
+    auto frame = [&] { ed->advanceFrame (1.0 / 60.0); };
+    auto wave = [&]() -> WaveDisplay& { return ed->getPadView()->getWave(); };
+    auto note = [&]() -> juce::Component& { for (auto* c : ed->getPadView()->getChildren()) if (auto* n = dynamic_cast<NotePill*> (c)) return *n; std::abort(); };
+    auto& start = p.layerParam (0, 0, "start");
+    auto& length = p.layerParam (0, 0, "length");
+    auto plain = [] (juce::RangedAudioParameter& prm) { return prm.convertFrom0to1 (prm.getValue()); };
+    auto endAt = [&] { const float s = plain (start) * 0.01f; return 100.0f * (s + (1.0f - s) * plain (length) * 0.01f); };
+    /** A handle of the first lane, by what the pointer meets there. */
+    auto handle = [&] (bool first)
+    {
+        const auto lane = wave().laneBounds (0);
+        const float x0 = lane.getX() + 9.6f, w = lane.getWidth() - 20.0f;
+        return juce::Point<float> (x0 + 0.01f * (first ? plain (start) : endAt()) * w, lane.getCentreY());
+    };
+    auto fresh = [&]
+    {
+        p.setPlain (start, 20.0f);
+        p.setPlain (length, 75.0f);          // the end at 80 %
+        p.setPadNote (0, 60);
+        p.setPlain (p.padParam (0, "x"), 0.5f);
+        p.setPlain (p.padParam (0, "y"), 0.5f);
+        p.undoManager.takeValues();
+        p.undoManager.clearUndoHistory();
+        st::WheelTurn::endAny();
+    };
+    struct Place { juce::String name; std::function<juce::Component&()> c; std::function<juce::Point<float>()> at; juce::Point<float> by; };
+    const Place places[] = { { "the note", [&]() -> juce::Component& { return note(); }, [] { return juce::Point<float> (20.0f, 10.0f); }, { 0.0f, -60.0f } },
+                             { "the start", [&]() -> juce::Component& { return wave(); }, [&] { return handle (true); }, { 40.0f, 0.0f } },
+                             { "the end", [&]() -> juce::Component& { return wave(); }, [&] { return handle (false); }, { -40.0f, 0.0f } },
+                             { "the blend", [&]() -> juce::Component& { return ed->getPadView()->getXY(); }, [] { return juce::Point<float> (90.0f, 90.0f); }, { 30.0f, 20.0f } } };
+    for (const auto& place : places)
+        for (int way = 0; way < 3; ++way)
+        {
+            open();
+            fresh();
+            Host host (p);
+            auto& c = place.c();
+            const auto e = mouseEvent (c, place.at());
+            const float end = endAt();
+            c.mouseDown (e);
+            for (int i = 1; i <= 40; ++i) c.mouseDrag (e.withNewPosition (e.position + place.by * ((float) i / 40.0f)));
+            const bool held = ! host.open.empty();
+            if (way == 0) c.mouseUp (e.withNewPosition (e.position + place.by));
+            else if (way == 1) ed.reset();
+            else { ed->selectPad (3); for (int i = 0; i < 60; ++i) frame(); ed->selectPad (0); }
+            check (held && host.clean(), place.name + (way == 0 ? ", let go: " : way == 1 ? ", the window closes: " : ", another pad is chosen: ") + "every gesture ends" + host.text());
+            if (way != 0) continue;
+            if (place.name == "the start") check (std::abs (endAt() - end) < 0.011f, "the end stays where it is: " + juce::String (endAt(), 3));
+            p.undoManager.takeValues();
+            const auto name = p.undoManager.getUndoDescription();
+            check (name.startsWith ("Pad 1"), place.name + ": the step is named \"" + name + "\"");
+            p.undoManager.undo();
+            check (std::abs (plain (start) - 20.0f) < 0.02f && std::abs (endAt() - 80.0f) < 0.02f && p.getPadNote (0) == 60 && ! p.undoManager.canUndo(), place.name + ": one undo step");
+        }
+
+    // back to where it was at first: a step of its own, not part of the one before
+    open();
+    for (bool first : { true, false })
+        for (bool twice : { false, true })
+        {
+            fresh();
+            p.setPadNote (0, 65);
+            if (twice) st::testing::doubleClick (wave(), handle (first));
+            else st::testing::click (wave(), handle (first), K::commandModifier);
+            const juce::String what (first ? "the start" : "the end");
+            check (std::abs (first ? plain (start) : plain (length) - 100.0f) < 0.01f, what + (twice ? ", double-click" : ", Cmd-click") + ": reset");
+            p.undoManager.takeValues();
+            p.undoManager.undo();
+            check (p.getPadNote (0) == 65 && std::abs (plain (start) - 20.0f) < 0.02f && std::abs (plain (length) - 75.0f) < 0.02f, what + ": an undo step of its own");
+        }
+
+    // The wheel as it comes from the system: after every event JUCE reports the resting mouse once more, and the handle has moved on.
+    ed->setTopLeftPosition (-6000, -6000);
+    ed->setVisible (true);
+    ed->addToDesktop (juce::ComponentPeer::windowIsTemporary);
+    auto turn = [&] (juce::Component& c, juce::Point<float> at, int notches, float by, int mods)
+    {
+        const juce::ScopedValueSetter<K> keys (K::currentModifiers, K (mods));
+        const auto rest = ed->getLocalPoint (&c, at);
+        for (int i = 0; i < notches; ++i)
+        {
+            const bool sideways = mods == K::shiftModifier;      // as a Mac does it
+            ed->getPeer()->handleMouseWheel (juce::MouseInputSource::InputSourceType::mouse, rest.translated ((float) (i % 3) - 1.0f, 0.0f), juce::Time::currentTimeMillis(),
+                                             { sideways ? by : 0.0f, sideways ? 0.0f : by, false, false, false });
+            st::pumpMessages (0.002);
+            frame();
+        }
+    };
+    for (const auto& [mods, name] : { std::pair (0, ""), std::pair ((int) K::shiftModifier, " with Shift"), std::pair ((int) K::commandModifier, " with Cmd"), std::pair ((int) K::altModifier, " with Alt") })
+        for (float by : { 0.25f, -0.25f })
+            for (bool first : { true, false })
+            {
+                fresh();
+                p.setPlain (start, first && by < 0.0f ? 40.0f : 20.0f);
+                p.setPlain (length, first ? 75.0f : by > 0.0f ? 50.0f : 75.0f);
+                p.undoManager.takeValues();
+                p.undoManager.clearUndoHistory();
+                Host host (p);
+                const float from = plain (start), end = endAt();
+                turn (wave(), handle (first), 60, by, mods);
+                const float moved = (first ? plain (start) - from : endAt() - end) * (by > 0.0f ? 2.0f : -2.0f) * (mods == K::shiftModifier ? 4.0f : 1.0f), other = first ? endAt() - end : plain (start) - from;
+                const juce::String what = juce::String (first ? "the start" : "the end") + name + (by > 0.0f ? ", up: " : ", down: ");
+                check (std::abs (moved - 60.0f) < 0.2f && std::abs (other) < 0.02f && host.clean(), what + juce::String (moved, 1) + " of 60 notches, the other one by " + juce::String (other, 3) + host.text());
+                p.undoManager.undo();
+                check (std::abs (plain (start) - from) < 0.02f && std::abs (endAt() - end) < 0.02f && ! p.undoManager.canUndo(), what + "one undo step");
+            }
+    fresh();
+    const auto onStart = handle (true), onEnd = handle (false);
+    turn (wave(), onStart, 20, 0.25f, 0);
+    turn (wave(), onEnd, 10, -0.25f, 0);
+    check (std::abs (plain (start) - 30.0f) < 0.1f && std::abs (endAt() - 75.0f) < 0.1f, "on to the other handle: it turns at once (" + juce::String (plain (start), 2) + ", " + juce::String (endAt(), 2) + ")");
+    turn (wave(), onStart, 10, 0.25f, 0);
+    check (std::abs (plain (start) - 30.0f) < 0.1f, "where a handle stood before there is nothing to turn");
+    fresh();
+    turn (wave(), handle (true), 200, 0.25f, 0);
+    {
+        Host host (p);
+        turn (wave(), handle (true), 3, 0.25f, 0);
+        check (host.begun == 0, "and at its end the host hears nothing");
+    }
+    check (plain (start) < endAt() && std::abs (endAt() - 80.0f) < 0.3f, "the start ends at the end: " + juce::String (plain (start), 2) + ", " + juce::String (endAt(), 2));
+    fresh();
+    turn (note(), { 20.0f, 10.0f }, 12, 0.25f, 0);
+    check (p.getPadNote (0) == 72, "the note: 12 notches are an octave");
+    const float x = p.getPadValue (0, "x"), y = p.getPadValue (0, "y");
+    turn (ed->getPadView()->getXY(), ed->getPadView()->getXY().getLocalBounds().toFloat().getCentre(), 60, 0.25f, 0);
+    check (juce::exactlyEqual (x, p.getPadValue (0, "x")) && juce::exactlyEqual (y, p.getPadValue (0, "y")), "the blend has two directions, the wheel leaves it alone");
+
+    // another size of the window, and the other kinds of wheels and trackpads
+    ed->setScale (0.75f);
+    frame();
+    const std::tuple<const char*, int, juce::MouseWheelDetails> kinds[] = { { "a reversed wheel", 60, { 0.0f, -0.25f, true, false, false } }, { "a trackpad", 240, { 0.0f, 1.0f / 128.0f, false, true, false } },
+                                                                            { "a wheel to the left", 60, { -0.25f, 0.0f, false, false, false } }, { "fingers that have left", 60, { 0.0f, 0.4f, false, true, true } } };
+    for (const auto& [name, events, by] : kinds)
+    {
+        fresh();
+        const auto rest = ed->getLocalPoint (&wave(), handle (true));
+        for (int i = 0; i < events; ++i)
+        {
+            ed->getPeer()->handleMouseWheel (juce::MouseInputSource::InputSourceType::mouse, rest, juce::Time::currentTimeMillis(), by);
+            st::pumpMessages (0.002);
+            frame();
+        }
+        check (std::abs (plain (start) - (by.isInertial ? 20.0f : 50.0f)) < 0.1f && std::abs (endAt() - 80.0f) < 0.02f, juce::String (name) + ": the start goes to " + juce::String (plain (start), 2) + " %, the end stays");
+    }
+    ed->removeFromDesktop();
+}
+
 int runTests()
 {
     juce::ScopedJuceInitialiser_GUI gui;
     engineTests();
     processorTests();
     feelTests();
+    gestureTests();
     failures += runPictureTests();
     failures += runStateCompat();
     std::cout << (failures == 0 ? "\nAll tests passed\n" : "\n" + juce::String (failures) + " FAILED\n");
