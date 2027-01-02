@@ -554,11 +554,108 @@ void processorTests()
     }
 }
 
+/** Every drag and every turn of the wheel at the family's pace (st_shell, ui/Gestures.h). */
+void feelTests()
+{
+    std::cout << "Feel\n";
+    using st::testing::mouseEvent;
+    StSampleProcessor p;
+    p.getKit().waitUntilLoaded();
+    p.uiState.setProperty ("selectedPad", 0, nullptr);
+    std::unique_ptr<juce::AudioProcessorEditor> ed (p.createEditor());
+    ed->setSize (StSampleEditor::designWidth, StSampleEditor::designHeight);
+    auto& view = *dynamic_cast<StSampleEditor&> (*ed).getPadView();
+    constexpr int shift = juce::ModifierKeys::shiftModifier;
+    auto near = [] (float a, float b, float by) { return std::abs (a - b) <= by; };
+    auto find = [&view]<typename T> (T*) { for (auto* c : view.getChildren()) if (auto* t = dynamic_cast<T*> (c)) return t; return (T*) nullptr; };
+    auto wheel = [] (juce::Component& c, juce::Point<float> at, juce::MouseWheelDetails w, int mods = 0) { c.mouseWheelMove (mouseEvent (c, at, 1, mods), w); };
+    const juce::MouseWheelDetails up { 0.0f, 0.05f, false, false, false },
+                                  reversed { 0.0f, -0.05f, true, false, false }, after { 0.0f, 0.4f, false, true, true };
+    auto drag = [] (juce::Component& c, juce::Point<float> from, juce::Point<float> by, int mods = 0)
+    {
+        auto e = mouseEvent (c, from, 1, mods);
+        c.mouseDown (e);
+        for (int i = 1; i <= 10; ++i) c.mouseDrag (e.withNewPosition (from + by * (0.1f * (float) i)));
+        c.mouseUp (e.withNewPosition (from + by));
+    };
+
+    // the note
+    auto& note = *find ((NotePill*) nullptr);
+    const int first = p.getPadNote (0);
+    wheel (note, { 20.0f, 10.0f }, up);
+    check (p.getPadNote (0) == first + 1, "note: a notch is a semitone");
+    wheel (note, { 20.0f, 10.0f }, reversed);
+    wheel (note, { 20.0f, 10.0f }, after);
+    check (p.getPadNote (0) == first + 2, "note: a reversed wheel goes the same way, and nothing moves after the fingers have left");
+    p.apvts.copyState();
+    p.undoManager.undo();
+    check (p.getPadNote (0) == first, "note: a turn of the wheel is one undo step");
+    // (the drag begins after 3 px)
+    drag (note, { 20.0f, 10.0f }, { 0.0f, -40.0f });
+    const int coarse = p.getPadNote (0) - first;
+    p.setPadNote (0, first);
+    drag (note, { 20.0f, 10.0f }, { 0.0f, -100.0f }, shift);
+    const int fine = p.getPadNote (0) - first;
+    check (coarse >= 9 && coarse <= 11 && fine >= 4 && fine <= 6, "note: " + juce::String (coarse) + " semitones for 40 px, " + juce::String (fine) + " for 100 px with Shift");
+    p.setPadNote (0, first);
+
+    // Level and the ring around it (Pan)
+    PadDial* dial = nullptr;
+    for (auto* c : view.getChildren()) if (auto* d = dynamic_cast<PadDial*> (c); d != nullptr && &d->getParameter() == &p.padParam (0, "level")) dial = d;
+    const auto middle = dial->getDialBounds().getCentre(), ring = middle.translated (0.0f, -dial->getDialBounds().getHeight() * 0.35f);
+    for (auto* id : { "level", "pan" })
+    {
+        auto& prm = p.padParam (0, id);
+        const bool isRing = juce::String (id) == "pan";
+        auto moved = [&] (int mods) { prm.setValueNotifyingHost (0.5f); const float from = prm.getValue(); drag (*dial, isRing ? ring : middle, { 0.0f, -48.0f }, mods); return prm.getValue() - from; };
+        const float whole = 48.0f / st::feel::pixelsFor (prm), one = moved (0), slow = moved (shift);
+        prm.setValueNotifyingHost (0.5f);
+        const float plain = prm.convertFrom0to1 (prm.getValue());
+        wheel (*dial, isRing ? ring : middle, up);
+        const float notch = prm.convertFrom0to1 (prm.getValue()) - plain;
+        check (near (one, whole, 0.006f) && near (slow, st::feel::fine * whole, 0.006f), juce::String (id) + ": the family's pace, Shift a fifth (" + juce::String (one, 4) + ", " + juce::String (slow, 4) + ")");
+        check (isRing ? near (notch, 1.0f, 0.01f) : near (notch, st::feel::wheelDb, 0.06f), juce::String (id) + ": a notch is " + juce::String (notch, 2));
+    }
+
+    // a handle of the waveform stays under the pointer, taken beside its middle too
+    auto& wave = view.getWave();
+    const auto lane = wave.laneBounds (0);
+    auto start = [&p] { return p.getLayerValue (0, 0, "start"); };
+    auto end = [&p] { const float s = p.getLayerValue (0, 0, "start") * 0.01f; return 100.0f * s + (1.0f - s) * p.getLayerValue (0, 0, "length"); };
+    float left = lane.getX();
+    while (left < lane.getRight() && (wave.mouseMove (mouseEvent (wave, { left, lane.getCentreY() })), wave.getMouseCursor() != juce::MouseCursor (juce::MouseCursor::LeftRightResizeCursor))) left += 1.0f;
+    const auto grip = juce::Point<float> (left + 2.0f, lane.getCentreY());
+    const auto e = mouseEvent (wave, grip);
+    wave.mouseDown (e);
+    wave.mouseDrag (e.withNewPosition (grip.translated (100.0f, 0.0f)));
+    const float far = start();
+    wave.mouseUp (e);
+    drag (wave, grip.translated (100.0f, 0.0f), { 100.0f, 0.0f }, shift);
+    check (far > 5.0f && near (start() - far, st::feel::fine * far, 0.25f), "the start follows the pointer, with Shift a fifth of the way (" + juce::String (far, 2) + " %, then " + juce::String (start() - far, 2) + ")");
+    check (near (end(), 100.0f, 0.02f), "the end stays where it is");
+
+    // the blend: a click jumps, Shift can come and go without a jump
+    auto& xy = view.getXY();
+    auto at = [&] { return juce::Point<float> (p.getPadValue (0, "x"), p.getPadValue (0, "y")); };
+    const auto centre = xy.getLocalBounds().toFloat().getCentre();
+    const float width = (float) xy.getWidth() - 22.0f;
+    const auto held = mouseEvent (xy, centre);
+    xy.mouseDown (held);
+    xy.mouseDrag (held.withNewPosition (centre.translated (20.0f, 0.0f)));
+    const float direct = at().x;
+    xy.mouseDrag (mouseEvent (xy, centre.translated (60.0f, 0.0f), 1, shift));
+    const float slow = at().x;
+    xy.mouseDrag (mouseEvent (xy, centre.translated (61.0f, 0.0f)));
+    check (near (direct, 0.5f + 20.0f / width, 0.002f) && near (slow - direct, 8.0f / width, 0.002f) && near (at().x - slow, 1.0f / width, 0.002f), "the blend's puck: under the pointer, a fifth with Shift, no jump afterwards");
+    xy.mouseUp (held);
+}
+
 int runTests()
 {
     juce::ScopedJuceInitialiser_GUI gui;
     engineTests();
     processorTests();
+    feelTests();
     failures += runPictureTests();
     failures += runStateCompat();
     std::cout << (failures == 0 ? "\nAll tests passed\n" : "\n" + juce::String (failures) + " FAILED\n");

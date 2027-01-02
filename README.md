@@ -31,6 +31,8 @@ or copy `ST Sample.vst3` to `~/.vst3/`.
   so they never click), **phase invert**, **listen** (plays that layer on its own).
 - Per pad: **Level** with **Pan** on its rim, **Velocity floor**, **One-shot / Gate** triggering, **choke groups**
   (closed hat chokes the open hat), mute, solo, rename, copy / paste.
+- **Fine control** everywhere: Shift drags finely (knobs, notes, the handles on the waveform, the XY pad), a notch of the mouse
+  wheel is 0.2 dB, or 0.5 % of the range, with Shift a quarter of it.
 - **Load samples anywhere**: drop files on a pad, a waveform lane, a corner of the XY pad, a layer panel, a key, or the
   window; or click to browse. **‹ ›** on a sample (or the mouse wheel) steps through the files in its folder and plays
   each one, so auditioning a folder of snares is quick. WAV, AIFF, FLAC, MP3, Ogg (and M4A, CAF on the Mac).

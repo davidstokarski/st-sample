@@ -323,6 +323,9 @@ void WaveDisplay::mouseDown (const juce::MouseEvent& e)
             drag = {};
             return;
         }
+        dragStart = xForPosition (h.lane, h.handle == Handle::start ? startOf (h.lane) : endOf (h.lane));
+        trail.begin (e);
+        st::WheelTurn::endAny();
         proc.undoManager.beginNewTransaction();
         prm.beginChangeGesture();
         return;
@@ -334,7 +337,7 @@ void WaveDisplay::mouseDrag (const juce::MouseEvent& e)
 {
     if (drag.handle == Handle::none) return;
     const int l = drag.lane;
-    float pos = positionForX (l, e.position.x);
+    float pos = positionForX (l, dragStart + trail.move (e).x);
     if (drag.handle == Handle::start)
     {
         const float end = endOf (l);

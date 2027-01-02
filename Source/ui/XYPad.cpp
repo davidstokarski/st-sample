@@ -263,35 +263,23 @@ void XYPad::mouseDown (const juce::MouseEvent& e)
         if (cell >= 0) services.showSampleMenu (pad, cell, *this);
         return;
     }
-    if (e.mods.isCommandDown()) { proc.undoManager.beginNewTransaction(); px.beginChangeGesture(); py.beginChangeGesture();
-                                  setValue ({ 0.5f, 0.5f }); px.endChangeGesture(); py.endChangeGesture(); return; }
-
+    st::WheelTurn::endAny();
     proc.undoManager.beginNewTransaction();
     px.beginChangeGesture();
     py.beginChangeGesture();
+    if (e.mods.isCommandDown()) { setValue ({ 0.5f, 0.5f }); px.endChangeGesture(); py.endChangeGesture(); return; }
+
     dragging = true;
-    dragStart = e.position;
-    // Shift: relative (fine) movement; otherwise the puck jumps to the click
-    if (! e.mods.isShiftDown()) setValue (valueAt (e.position));
-    valueAtStart = { proc.getPadValue (pad, "x"), proc.getPadValue (pad, "y") };
+    // with Shift the puck moves from where it is, otherwise it jumps to the click
+    dragStart = e.mods.isShiftDown() ? puckAt (proc.getPadValue (pad, "x"), proc.getPadValue (pad, "y")) : e.position;
+    trail.begin (e);
+    if (! e.mods.isShiftDown()) setValue (valueAt (dragStart));
     repaint();
 }
 
 void XYPad::mouseDrag (const juce::MouseEvent& e)
 {
-    if (! dragging) return;
-    if (e.mods.isShiftDown())
-    {
-        const auto a = field().reduced (10.0f);
-        const auto d = (e.position - dragStart) * 0.2f;
-        setValue ({ valueAtStart.x + d.x / a.getWidth(), valueAtStart.y + d.y / a.getHeight() });
-    }
-    else
-    {
-        setValue (valueAt (e.position));
-        valueAtStart = { proc.getPadValue (pad, "x"), proc.getPadValue (pad, "y") };
-        dragStart = e.position;
-    }
+    if (dragging) setValue (valueAt (dragStart + trail.move (e)));
 }
 
 void XYPad::mouseUp (const juce::MouseEvent&)

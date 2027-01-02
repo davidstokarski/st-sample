@@ -14,7 +14,7 @@ FooterBar::FooterBar (StSampleProcessor& p)
     voices.setCaption ("Voices");
     voices.setTooltip ("Polyphony: how many hits can ring at once (the oldest fades out to make room)");
     output.setFlatStyle (true);
-    output.setTooltip ("Output level (drag)");
+    output.setTooltip ("Output level (drag or scroll)");
 
     noteNames.setDropdownArrow (true);
     noteNames.onClick = [this]

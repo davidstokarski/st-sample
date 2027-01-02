@@ -21,7 +21,7 @@ public:
 private:
     Services& services;
     const int pad, layer;
-    float wheelAccum = 0.0f;
+    st::WheelTurn wheelTurn;
     juce::Rectangle<float> leftArrow() const, rightArrow() const;
 };
 

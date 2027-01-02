@@ -15,7 +15,6 @@ public:
     void paint (juce::Graphics&) override;
     void mouseEnter (const juce::MouseEvent&) override { repaint(); }
     void mouseExit (const juce::MouseEvent&) override { repaint(); }
-    void mouseDown (const juce::MouseEvent&) override;
     void mouseDrag (const juce::MouseEvent&) override;
     void mouseUp (const juce::MouseEvent&) override;
     void mouseWheelMove (const juce::MouseEvent&, const juce::MouseWheelDetails&) override;
@@ -25,8 +24,8 @@ private:
     const int pad;
     juce::RangedAudioParameter& param;
     bool dragging = false;
-    int noteAtStart = 0;
-    float wheelAccum = 0.0f;
+    st::ValueDrag drag;
+    st::WheelTurn wheelTurn;
     void setNote (int note);
 };
 

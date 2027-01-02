@@ -43,6 +43,8 @@ private:
     enum class Handle { none, start, end };
     struct Hover { int lane = -1; Handle handle = Handle::none; bool operator== (const Hover&) const = default; };
     Hover hover, drag;
+    float dragStart = 0.0f;                     // where the handle stood when it was taken hold of
+    st::PointerTrail trail;
     int dropLane = -1;
     std::array<float, kNumLayers> playheads {};
 

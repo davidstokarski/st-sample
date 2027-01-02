@@ -27,24 +27,20 @@ void NotePill::paint (juce::Graphics& g)
     st::paint::menuArrow (g, { w - 15.4f, mid + 0.1f }, hot ? t.text : t.textDim, 7.2f);
 }
 
-void NotePill::mouseDown (const juce::MouseEvent& e)
-{
-    dragging = false;
-    noteAtStart = proc.getPadNote (pad);
-    if (! e.mods.isPopupMenu()) return;   // left click: menu on mouse up (unless dragged)
-}
-
 void NotePill::mouseDrag (const juce::MouseEvent& e)
 {
+    if (e.mods.isPopupMenu()) return;
     if (! dragging && std::abs (e.getDistanceFromDragStartY()) > 3)
     {
         dragging = true;
+        st::WheelTurn::endAny();
         proc.undoManager.beginNewTransaction();
         param.beginChangeGesture();
+        drag.begin (*this, e, param.getValue(), st::feel::pixelsFor (param));
     }
     if (dragging)
     {
-        setNote (noteAtStart - e.getDistanceFromDragStartY() / 6);
+        setNote (juce::roundToInt (param.convertFrom0to1 (drag.move (e))));
         repaint();
     }
 }
@@ -55,7 +51,9 @@ void NotePill::mouseUp (const juce::MouseEvent& e)
     {
         dragging = false;
         param.endChangeGesture();
+        st::gesture::nameStep (param, &proc.undoManager);
         repaint();
+        drag.end (e);
         return;
     }
     if (! getLocalBounds().contains (e.getPosition())) return;
@@ -84,15 +82,9 @@ void NotePill::mouseUp (const juce::MouseEvent& e)
     });
 }
 
-void NotePill::mouseWheelMove (const juce::MouseEvent&, const juce::MouseWheelDetails& w)
+void NotePill::mouseWheelMove (const juce::MouseEvent& e, const juce::MouseWheelDetails& w)
 {
-    wheelAccum += w.deltaY;
-    if (std::abs (wheelAccum) >= 0.12f)
-    {
-        proc.setPadNote (pad, proc.getPadNote (pad) + (wheelAccum > 0.0f ? 1 : -1));
-        wheelAccum = 0.0f;
-        repaint();
-    }
+    if (! dragging && wheelTurn.turn (param, &proc.undoManager, e, w)) repaint();
 }
 
 //==============================================================================

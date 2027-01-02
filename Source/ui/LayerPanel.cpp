@@ -64,15 +64,10 @@ void SampleSelector::mouseDown (const juce::MouseEvent& e)
     else services.showSampleMenu (pad, layer, *this);
 }
 
-void SampleSelector::mouseWheelMove (const juce::MouseEvent&, const juce::MouseWheelDetails& w)
+void SampleSelector::mouseWheelMove (const juce::MouseEvent& e, const juce::MouseWheelDetails& w)
 {
     if (services.getProcessor().getKit().getLayer (pad, layer).source.isEmpty()) return;
-    wheelAccum += w.deltaY;
-    if (std::abs (wheelAccum) >= 0.12f)
-    {
-        services.stepSample (pad, layer, wheelAccum > 0.0f ? -1 : 1);
-        wheelAccum = 0.0f;
-    }
+    if (const int by = wheelTurn.entries (this, st::feel::wheelSteps (e, w)); by != 0) services.stepSample (pad, layer, -by);
 }
 
 //==============================================================================
