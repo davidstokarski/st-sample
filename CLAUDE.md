@@ -21,6 +21,10 @@ Plugin-specific notes:
 - DSP: `Source/dsp/Engine.*` — voice pool, Hermite interpolation, start/length with fades at cut points, per-chunk
   gain ramps, choke groups, gate / one-shot, polyphony stealing. The audio thread only try-locks the sample table
   when a voice starts and copies `shared_ptr`s; it never frees sample memory. Offline-testable.
+- Round robin (`p<n>_rr`, 0 = Blend, 1 = Round robin): `Engine::startVoice` picks one layer per hit, the next that holds a
+  sample; listening to a single layer takes no turn; `followTransport` starts over when the host starts. The UI asks
+  `getLayerWeights`, and `XYPad` shows four fields instead of the puck. New parameters go **behind all older ones, with a later
+  version hint** (`createParameterLayout`): hosts save automation by order, `--state-compat` checks it.
 - Built-in sounds: `Source/dsp/FactorySounds.cpp` (deterministic synthesis). Factory kits: `Source/FactoryKits.cpp`
   (presets with a `KIT` child; index 1 "ST Kit" is what a new instance loads, "Init" is the empty kit).
 - UI: `Source/ui/PadList` (pads), `PadView` (selected pad: header, `WaveDisplay`, `XYPad`, Level / Velocity dials,

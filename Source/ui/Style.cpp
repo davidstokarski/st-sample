@@ -129,6 +129,25 @@ void drawHeadphones (juce::Graphics& g, juce::Point<float> c, juce::Colour col, 
     g.fillPath (cups, place);
 }
 
+void drawCycle (juce::Graphics& g, juce::Point<float> c, juce::Colour col, float radius)
+{
+    constexpr float pi = juce::MathConstants<float>::pi;
+    juce::Path p;
+    for (const float turn : { 0.0f, pi })
+    {
+        const float end = turn + 0.8f * pi;
+        p.addCentredArc (c.x, c.y, radius, radius, 0.0f, turn + 0.14f * pi, end, true);
+        // its head, along the circle
+        juce::Path head;
+        head.startNewSubPath (-0.5f * radius, -0.5f * radius);
+        head.lineTo (0.0f, 0.0f);
+        head.lineTo (0.5f * radius, -0.5f * radius);
+        p.addPath (head, juce::AffineTransform::rotation (end - 0.5f * pi).translated (c.getPointOnCircumference (radius, end)));
+    }
+    g.setColour (col);
+    g.strokePath (p, juce::PathStrokeType (1.4f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+}
+
 void drawPhase (juce::Graphics& g, juce::Point<float> c, juce::Colour col)
 {
     juce::Path p;

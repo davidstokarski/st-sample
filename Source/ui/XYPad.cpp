@@ -19,8 +19,17 @@ XYPad::XYPad (Services& s, int p)
       px (proc.padParam (p, "x")), py (proc.padParam (p, "y"))
 {
     proc.getKit().addChangeListener (this);
+    setRoundRobin (proc.isRoundRobin (pad));
     readShown();
-    setTooltip ("XY blend: drag to mix the four layers (Shift = fine, double-click centres). Drop a sample on a corner to load it, or right-click there for its menu");
+}
+
+void XYPad::setRoundRobin (bool on)
+{
+    roundRobin = on;
+    if (on) letGo();
+    for (auto& light : turnLight) light.snap (0.0f);
+    setTooltip (on ? "Round robin: every hit plays the next layer. Click a corner to hear it, drop a sample on it to load it, right-click for its menu"
+                   : "XY blend: drag to mix the four layers (Shift = fine, double-click centres). Drop a sample on a corner to load it, or right-click there for its menu");
 }
 
 XYPad::~XYPad()
@@ -50,9 +59,10 @@ void XYPad::readShown()
     const unsigned mask = proc.getEngine().getLoadedMask (pad);
     shownX = proc.getPadValue (pad, "x");
     shownY = proc.getPadValue (pad, "y");
-    shownWeights = blendWeights (shownX, shownY, mask);
+    shownWeights = roundRobin ? std::array<float, kNumLayers> {} : blendWeights (shownX, shownY, mask);
     for (int l = 0; l < kNumLayers; ++l)
-        shownPresence[(size_t) l] = ((mask >> l) & 1u) ? display::presence (shownWeights[(size_t) l]) : 0.0f;
+        shownPresence[(size_t) l] = ((mask >> l) & 1u) == 0 ? 0.0f
+                                  : roundRobin ? 0.6f + 0.4f * turnLight[(size_t) l].current : display::presence (shownWeights[(size_t) l]);
 }
 
 int XYPad::cellAt (juce::Point<float> p) const
@@ -75,12 +85,25 @@ void XYPad::setValue (juce::Point<float> v)
     py.setValueNotifyingHost (py.convertTo0to1 (juce::jlimit (0.0f, 1.0f, v.y)));
 }
 
-void XYPad::tick (double)
+void XYPad::tick (double dt)
 {
+    if (const bool rr = proc.isRoundRobin (pad); rr != roundRobin)
+    {
+        setRoundRobin (rr);
+        repaint();
+    }
+    if (roundRobin)
+        for (int l = 0; l < kNumLayers; ++l)
+        {
+            auto& light = turnLight[(size_t) l];
+            light.setTarget (proc.getEngine().getPlayhead (pad, l) >= 0.0f ? 1.0f : 0.0f);
+            light.tick (dt, light.target > light.current ? 40.0f : 9.0f);
+        }
+
     const float x = shownX, y = shownY;
     const auto presence = shownPresence;
     readShown();
-    if (! juce::exactlyEqual (x, shownX) || ! juce::exactlyEqual (y, shownY))
+    if (! roundRobin && (! juce::exactlyEqual (x, shownX) || ! juce::exactlyEqual (y, shownY)))
     {
         repaintPuck (x, y);
         repaintPuck (shownX, shownY);
@@ -186,12 +209,12 @@ void XYPad::paint (juce::Graphics& g)
     now.dropCell = dropCell;
     now.shares = showsShares();
     now.dragging = dragging;
+    now.roundRobin = roundRobin;
     picture.draw (g, *this, getLocalBounds(), now, [this] (juce::Graphics& p) { paintPad (p); });
 }
 
 void XYPad::paintPad (juce::Graphics& g)
 {
-    const auto& t = st::Theme::get();
     const auto p = panel();
 
     const float scale = g.getInternalContext().getPhysicalPixelScaleFactor();
@@ -219,7 +242,31 @@ void XYPad::paintPad (juce::Graphics& g)
 
     for (int l = 0; l < kNumLayers; ++l) paintCorner (g, l, shownPresence[(size_t) l], shownWeights[(size_t) l]);
 
-    // cross-hair and puck
+    if (roundRobin) paintTurns (g);
+    else paintPuck (g);
+}
+
+/** Round robin: four fields side by side and, in the middle, that they take turns. */
+void XYPad::paintTurns (juce::Graphics& g)
+{
+    const auto& t = st::Theme::get();
+    const auto p = panel();
+    const auto c = p.getCentre();
+    const auto line = juce::Colours::white.withAlpha (0.16f);
+    constexpr float gap = 17.0f;                // around the sign in the middle
+    for (const float side : { -1.0f, 1.0f })
+    {
+        st::paint::fadedLine (g, { c.x + side * gap, c.y }, { c.x + side * (p.getWidth() * 0.5f - 8.0f), c.y }, line, 0.8f, 0.03f);
+        st::paint::fadedLine (g, { c.x, c.y + side * gap }, { c.x, c.y + side * (p.getHeight() * 0.5f - 8.0f) }, line, 0.8f, 0.03f);
+    }
+    style::drawCycle (g, c, t.silkInk, 7.2f);
+}
+
+/** Cross-hair and puck. */
+void XYPad::paintPuck (juce::Graphics& g)
+{
+    const auto& t = st::Theme::get();
+    const auto p = panel();
     const auto c = puckAt (shownX, shownY);
     const auto line = juce::Colours::white.withAlpha (dragging ? 0.32f : 0.2f);
     st::paint::fadedLine (g, { p.getX() + 8.0f, c.y }, { p.getRight() - 8.0f, c.y }, line, 0.8f, 0.03f);
@@ -280,9 +327,18 @@ void XYPad::mouseDown (const juce::MouseEvent& e)
 {
     if (e.mods.isPopupMenu())
     {
-        if (puckAt (shownX, shownY).getDistanceFrom (e.position) <= puckReach) { st::showMenu (blendMenu(), this, {}, true); return; }
+        if (! roundRobin && puckAt (shownX, shownY).getDistanceFrom (e.position) <= puckReach) { st::showMenu (blendMenu(), this, {}, true); return; }
         const int cell = cellAt (e.position);
         if (cell >= 0) services.showSampleMenu (pad, cell, *this);
+        return;
+    }
+    if (roundRobin)
+    {
+        // as on the lanes: a click plays the layer, or looks for a sample
+        const int cell = cellAt (e.position);
+        if (cell < 0) return;
+        if (proc.getKit().getLayer (pad, cell).source.isEmpty()) services.browseSamples (pad, cell);
+        else proc.auditionPad (pad, 0.85f, cell);
         return;
     }
     if (e.mods.isCommandDown() || e.mods.isAltDown()) { centre(); return; }
@@ -304,7 +360,7 @@ void XYPad::mouseUp (const juce::MouseEvent&) { letGo(); }
 
 void XYPad::mouseDoubleClick (const juce::MouseEvent& e)
 {
-    if (! e.mods.isAnyModifierKeyDown() && ! e.mods.isPopupMenu()) centre();
+    if (! roundRobin && ! e.mods.isAnyModifierKeyDown() && ! e.mods.isPopupMenu()) centre();
 }
 
 void XYPad::centre()

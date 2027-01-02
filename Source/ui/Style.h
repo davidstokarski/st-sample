@@ -45,5 +45,7 @@ namespace stsample::style
 
     /** Glyphs of the small tabs: headphones (listen) and a struck-through circle (phase invert). */
     void drawHeadphones (juce::Graphics&, juce::Point<float> centre, juce::Colour, float scale = 1.0f);
+    /** Two arrows that follow each other round a circle: the layers take turns. */
+    void drawCycle (juce::Graphics&, juce::Point<float> centre, juce::Colour, float radius);
     void drawPhase (juce::Graphics&, juce::Point<float> centre, juce::Colour);
 }

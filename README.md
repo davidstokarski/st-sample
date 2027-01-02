@@ -27,6 +27,9 @@ or copy `ST Sample.vst3` to `~/.vst3/`.
   dragging a pad from the list onto a key. Defaults follow the General MIDI drum map from C1.
 - **Four layers per pad (A–D)** blended on an **XY pad**: equal-power weights, empty corners ignored, so a single
   sample plays at full level anywhere and layers cross-fade without a loudness dip.
+- **Round robin**: switch a pad from **Blend** to **Round robin** and every hit plays the next layer on its own (A, B, C, D, then
+  A again, empty ones left out), so repeated hits don't all sound the same. Load up to four takes of one drum. It starts over with
+  A whenever the host starts to play, so a bounce sounds like the playback.
 - Per layer: **Gain**, **Pitch** (±24 semitones), **Start** and **Length** (drag or scroll the handles on the waveform, or
   double-click one to type a time or a percentage; cuts fade so they never click), **phase invert**, **listen** (plays that
   layer on its own).

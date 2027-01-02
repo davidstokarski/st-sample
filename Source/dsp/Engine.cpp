@@ -66,6 +66,7 @@ namespace
 Engine::Engine()
 {
     for (auto& p : playheads) p.store (-1.0f);
+    restartRoundRobin();
 }
 
 void Engine::prepare (double sr)
@@ -83,6 +84,7 @@ void Engine::reset() noexcept
     }
     notesDown[0] = 0; notesDown[1] = 0;
     activeVoices = 0;
+    restartRoundRobin();
     for (auto& p : playheads) p.store (-1.0f, std::memory_order_relaxed);
 }
 
@@ -199,6 +201,22 @@ void Engine::startVoice (int pad, float velocity, unsigned layerMask, bool ignor
         for (int attempt = 0; ! tl.isLocked() && attempt < 64; ++attempt)
             tl.retryLock();
         if (! tl.isLocked()) return;
+
+        // Round robin: one layer per hit, the next one that has something to play. (Listening to a layer takes no turn.)
+        if (ps.roundRobin && ! ignoreBlend)
+        {
+            auto& last = lastTurn[(size_t) pad];
+            for (int i = 1; i <= kNumLayers; ++i)
+            {
+                const int l = (last + i) % kNumLayers;
+                const auto& s = samples[(size_t) pad][(size_t) l];
+                if (((layerMask >> l) & 1u) == 0 || s == nullptr || s->numFrames <= 0) continue;
+                last = l;
+                layerMask = 1u << l;
+                ignoreBlend = true;
+                break;
+            }
+        }
         for (int l = 0; l < kNumLayers; ++l)
             if ((layerMask >> l) & 1u)
                 picked[(size_t) l] = samples[(size_t) pad][(size_t) l];

@@ -20,7 +20,7 @@ namespace ids
     inline const juce::String polyphony  = "polyphony";
 
     // Per-pad: "p<n>_<suffix>", n = 1..16
-    inline const juce::StringArray padSuffixes { "note", "level", "pan", "vel", "x", "y", "mode", "choke", "mute", "solo" };
+    inline const juce::StringArray padSuffixes { "note", "level", "pan", "vel", "x", "y", "mode", "choke", "mute", "solo", "rr" };
     inline juce::String pad (int p, const juce::String& suffix) { return "p" + juce::String (p + 1) + "_" + suffix; }
 
     // Per-layer: "p<n>_<a..d>_<suffix>"

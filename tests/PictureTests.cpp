@@ -158,6 +158,18 @@ int runMovingTests()
     rest();
     move (blend (2));                         same ("the blend of several layers");
     hold ("several layers");
+    p.setPlain (p.padParam (2, "rr"), 1.0f);
+    juce::AudioBuffer<float> sound (2, 800);
+    move ([&] (float v)
+    {
+        juce::MidiBuffer midi;
+        if (v > 0.5f) midi.addEvent (juce::MidiMessage::noteOn (1, 38, (juce::uint8) 110), 0);
+        p.processBlock (sound, midi);
+        blend (2) (v);
+    });
+    same ("round robin");
+    move ([&] (float v) { p.setPlain (p.padParam (2, "rr"), v > 0.5f ? 1.0f : 0.0f); blend (2) (v); });
+    p.setPlain (p.padParam (2, "rr"), 0.0f);  same ("round robin on and off");
     for (int l = 1; l < kNumLayers; ++l) kit.clearLayer (2, l);
     kit.waitUntilLoaded();
     rest();
@@ -298,6 +310,9 @@ int runPictureTests()
     step ("the blend", [&] { set (p.padParam (2, "x"), 0.8f); set (p.padParam (2, "y"), 0.7f); });
     step ("mute and solo", [&] { set (p.padParam (6, "mute"), 1.0f); set (p.padParam (2, "solo"), 1.0f); });
     step ("trigger mode and choke group", [&] { set (p.padParam (2, "mode"), 1.0f); set (p.padParam (2, "choke"), 3.0f); });
+    step ("round robin", [&] { set (p.padParam (2, "rr"), 1.0f); });
+    step ("the pointer over its corners", [&] { pointer (e.getPadView()->getXY(), 90.0f, 60.0f); });
+    step ("the blend again", [&] { leave (e.getPadView()->getXY()); set (p.padParam (2, "rr"), 0.0f); });
     step ("another note", [&] { p.setPadNote (2, 53); });
     step ("and back", [&] { p.setPadNote (2, 38); set (p.padParam (2, "solo"), 0.0f); });
     step ("a new name", [&] { kit.setPadName (2, "Backbeat"); });

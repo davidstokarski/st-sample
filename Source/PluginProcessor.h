@@ -24,6 +24,9 @@ public:
 
     juce::RangedAudioParameter& padParam (int pad, const juce::String& suffix) { return param (stsample::ids::pad (pad, suffix)); }
     juce::RangedAudioParameter& layerParam (int pad, int layer, const juce::String& suffix) { return param (stsample::ids::layer (pad, layer, suffix)); }
+    bool isRoundRobin (int pad) const noexcept { return padRefs[(size_t) pad].roundRobin.getInt() == 1; }
+    /** How loud each layer of a pad plays next to the others: its share of the blend, or in round robin in full (0 = no sample). */
+    std::array<float, stsample::kNumLayers> getLayerWeights (int pad) const noexcept;
     int getPadNote (int pad) const noexcept { return padRefs[(size_t) pad].note.getInt(); }
     float getPadValue (int pad, const juce::String& suffix) { return apvts.getRawParameterValue (stsample::ids::pad (pad, suffix))->load(); }
     float getLayerValue (int pad, int layer, const juce::String& suffix) { return apvts.getRawParameterValue (stsample::ids::layer (pad, layer, suffix))->load(); }
@@ -54,13 +57,13 @@ public:
 private:
     stsample::Engine engine;
     stsample::Kit kit;
-    bool prepared = false;
+    bool prepared = false, hostPlaying = false;
 
     st::params::Ref outGain, polyphony;
     struct LayerRefs { st::params::Ref gain, pitch, start, length, invert; };
     struct PadRefs
     {
-        st::params::Ref note, level, pan, vel, x, y, mode, choke, mute, solo;
+        st::params::Ref note, level, pan, vel, x, y, mode, choke, mute, solo, roundRobin;
         std::array<LayerRefs, stsample::kNumLayers> layers;
     };
     std::array<PadRefs, stsample::kNumPads> padRefs;
@@ -77,6 +80,7 @@ private:
     std::array<float, 256> monoL {}, monoR {};
 
     void updateSettings() noexcept;
+    void followTransport() noexcept;
     void renderRange (juce::AudioBuffer<float>&, int from, int to) noexcept;
     void handleMidi (const juce::MidiMessage&) noexcept;
 

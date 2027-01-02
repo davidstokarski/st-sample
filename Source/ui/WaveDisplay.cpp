@@ -80,7 +80,7 @@ WaveDisplay::Hover WaveDisplay::hitTestHandles (juce::Point<float> p) const
 std::array<WaveDisplay::Shown, kNumLayers> WaveDisplay::readShown()
 {
     std::array<Shown, kNumLayers> now;
-    const auto weights = blendWeights (proc.getPadValue (pad, "x"), proc.getPadValue (pad, "y"), proc.getEngine().getLoadedMask (pad));
+    const auto weights = proc.getLayerWeights (pad);
     for (int l = 0; l < kNumLayers; ++l) now[(size_t) l] = { startOf (l), endOf (l), display::presence (weights[(size_t) l]) };
     return now;
 }

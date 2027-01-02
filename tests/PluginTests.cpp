@@ -246,6 +246,62 @@ void engineTests()
         check (e.getNumActiveVoices() <= 8, "polyphony 8: " + juce::String (e.getNumActiveVoices()) + " voices after 30 hits");
     }
 
+    // ---- round robin: one layer per hit, in turn, past the empty ones
+    {
+        // every layer holds another level, so that the sound tells which ones play
+        const float levels[] = { 0.1f, 0.2f, 0.4f, 0.8f };
+        Engine e;
+        e.prepare (sr);
+        auto st = flatSettings();
+        st.pads[0].roundRobin = true;
+        st.pads[0].x = st.pads[0].y = 0.0f;         // the blend would only let A through
+        st.pads[1].note = 36;                       // another pad on the same key takes turns of its own
+        st.pads[1].audible = false;
+        st.pads[1].roundRobin = true;
+        e.setSettings (st);
+        auto load = [&] (int l, bool on) { e.setSample (0, l, on ? makeSample (200, sr, [v = levels[l]] (int) { return v; }) : nullptr); };
+        auto hit = [&]
+        {
+            e.noteOn (36, 1.0f);
+            const float v = renderEngine (e, 400)[100];
+            for (int l = 0; l < kNumLayers; ++l) if (std::abs (v - levels[l]) < 1.0e-5f) return layerLetter (l);
+            return juce::String ("?");
+        };
+        auto hits = [&] (int n) { juce::String s; for (int i = 0; i < n; ++i) s << hit(); return s; };
+        auto expect = [] (const juce::String& got, const juce::String& want, const juce::String& what) { check (got == want, "round robin: " + what + " (" + got + ")"); };
+
+        e.noteOn (36, 1.0f);
+        check (peakOf (renderEngine (e, 400)) == 0.0f, "round robin: a pad without samples is silent");
+        for (int l = 0; l < kNumLayers; ++l) load (l, true);
+        expect (hits (6), "ABCDAB", "each hit plays the next layer alone, in full");
+        load (2, false);
+        expect (hits (4), "DABD", "an empty layer is left out");
+        load (2, true);
+        expect (hits (3), "ABC", "a new one joins in");
+        e.triggerPad (0, 1.0f, 1u << 1, true);
+        check (std::abs (renderEngine (e, 400)[100] - levels[1]) < 1.0e-5f, "round robin: listening to a layer plays that one");
+        expect (hits (1), "D", "and takes no turn");
+        hit();
+        e.restartRoundRobin();
+        expect (hits (2), "AB", "restarts with the first layer");
+        e.setSample (0, 2, makeSample (0, sr, [] (int) { return 0.0f; }));
+        expect (hits (2), "DA", "an empty file is left out, too");
+        load (2, true);
+
+        // what rings goes on ringing, and a layer's gain still counts
+        st.pads[0].layers[1].gainDb = 6.0206f;
+        e.setSettings (st);
+        e.noteOn (36, 1.0f);                        // B
+        renderEngine (e, 32);
+        e.noteOn (36, 1.0f);                        // C over it
+        check (std::abs (renderEngine (e, 64)[50] - 0.8f) < 1.0e-4f, "round robin: hits overlap, each at its layer's gain");
+        renderEngine (e, 400);
+        st.pads[0].layers[1].gainDb = 0.0f;
+        st.pads[0].roundRobin = false;
+        e.setSettings (st);
+        expect (hits (2), "AA", "switched off, the blend is back");
+    }
+
     // ---- replacing a sample while it plays keeps the old one alive until the voice ends
     {
         auto a = makeSample (4800, sr, [] (int) { return 0.5f; });
@@ -465,6 +521,60 @@ void processorTests()
         q.ab.toggle();
         q.getKit().waitUntilLoaded();
         check (q.getKit().getNumLoadedLayers (0) == 4, "A/B: the other slot keeps its own kit");
+    }
+
+    // ---- round robin in the plug-in: off at first, saved, copied, and from the top when the host starts
+    {
+        struct Head : juce::AudioPlayHead
+        {
+            bool playing = false;
+            juce::Optional<PositionInfo> getPosition() const override { PositionInfo i; i.setIsPlaying (playing); return i; }
+        };
+        Head head;
+        StSampleProcessor q;
+        q.setPlayConfigDetails (0, 2, 48000.0, 512);
+        q.prepareToPlay (48000.0, 512);
+        q.setPlayHead (&head);
+        q.getKit().waitUntilLoaded();
+        bool off = true;
+        for (int pd = 0; pd < kNumPads; ++pd) off &= ! q.isRoundRobin (pd);
+        check (off, "round robin is off in a new instance");
+        q.setPlain (q.padParam (0, "rr"), 1.0f);
+
+        /** The layers a hit plays. */
+        auto hit = [&]
+        {
+            silence (q);
+            juce::AudioBuffer<float> buf (2, 512);
+            juce::MidiBuffer midi;
+            midi.addEvent (juce::MidiMessage::noteOn (1, 36, (juce::uint8) 100), 0);
+            q.processBlock (buf, midi);
+            juce::String s;
+            for (int l = 0; l < kNumLayers; ++l) if (q.getEngine().getPlayhead (0, l) >= 0.0f) s << layerLetter (l);
+            return s;
+        };
+        auto hits = [&] (int n) { juce::String s; for (int i = 0; i < n; ++i) s << hit() << " "; return s.trimEnd(); };
+        auto got = hits (4);
+        check (got == "A B C A", "round robin: the kick's three layers take turns (" + got + ")");
+        head.playing = true;
+        got = hits (2);
+        check (got == "A B", "round robin: starts over with the host (" + got + ")");
+        got = hits (2);
+        check (got == "C A", "and goes on while it plays (" + got + ")");
+        head.playing = false;
+        got = hits (1);
+        check (got == "B", "stopping changes nothing (" + got + ")");
+
+        juce::MemoryBlock state;
+        q.getStateInformation (state);
+        StSampleProcessor r;
+        r.setStateInformation (state.getData(), (int) state.getSize());
+        check (r.isRoundRobin (0) && ! r.isRoundRobin (1), "round robin is saved with the session");
+        r.getKit().pastePad (4, r.getKit().copyPad (0));
+        check (r.isRoundRobin (4), "and copied with the pad");
+        r.presets.loadPreset (1);
+        check (! r.isRoundRobin (0), "a factory kit switches it off");
+        q.setPlayHead (nullptr);
     }
 
     // ---- copy / paste pad
@@ -754,6 +864,43 @@ void gestureTests()
             p.undoManager.undo();
             check (std::abs (plain (start) - 20.0f) < 0.02f && std::abs (endAt() - 80.0f) < 0.02f && p.getPadNote (0) == 60 && ! p.undoManager.canUndo(), place.name + ": one undo step");
         }
+
+    // round robin has no blend to move: the corner pad plays its layers instead
+    {
+        open();
+        fresh();
+        p.setPlain (p.padParam (0, "rr"), 1.0f);
+        frame();
+        p.undoManager.takeValues();
+        p.undoManager.clearUndoHistory();
+        Host host (p);
+        auto& xy = ed->getPadView()->getXY();
+        const auto e = mouseEvent (xy, { 30.0f, 30.0f });
+        xy.mouseDown (e);
+        for (int i = 1; i <= 20; ++i) xy.mouseDrag (e.withNewPosition (juce::Point<float> (30.0f + 5.0f * (float) i, 60.0f)));
+        xy.mouseUp (e);
+        xy.mouseDoubleClick (e);
+        check (host.begun == 0 && host.loose == 0 && juce::approximatelyEqual (p.getPadValue (0, "x"), 0.5f) && juce::approximatelyEqual (p.getPadValue (0, "y"), 0.5f) && ! p.undoManager.canUndo(),
+               "round robin: the corner pad leaves the blend as it is" + host.text());
+        juce::AudioBuffer<float> buf (2, 512);
+        juce::MidiBuffer none;
+        p.setPlayConfigDetails (0, 2, 48000.0, 512);
+        p.prepareToPlay (48000.0, 512);
+        p.processBlock (buf, none);
+        check (p.getEngine().getPlayhead (0, 0) >= 0.0f && p.getEngine().getPlayhead (0, 1) < 0.0f, "round robin: a click on a corner plays that layer");
+
+        // switched over while the blend is held
+        p.setPlain (p.padParam (0, "rr"), 0.0f);
+        frame();
+        xy.mouseDown (e);
+        const bool held = ! host.open.empty();
+        p.setPlain (p.padParam (0, "rr"), 1.0f);
+        frame();
+        check (held && host.open.empty(), "round robin: a drag of the blend ends when it is switched on");
+        xy.mouseUp (e);
+        p.setPlain (p.padParam (0, "rr"), 0.0f);
+        frame();
+    }
 
     // back to where it was at first, and typed: a step of its own, not part of the one before, and the other handle stays
     open();
@@ -1207,6 +1354,14 @@ struct SnapshotApp : juce::JUCEApplicationBase
                                     const auto lane = wave.laneBounds (0);
                                     st::testing::doubleClick (wave, { lane.getX() + 9.6f + 0.2f * (lane.getWidth() - 20.0f), lane.getCentreY() });
                                 } });
+        snap->jobs.push_back ({ [&p, this]
+        {
+            p.presets.loadPreset (presetIndex ("Layer Lab"));
+            p.setPlain (p.padParam (2, "rr"), 1.0f);
+            p.uiState.setProperty ("selectedPad", 2, nullptr);
+        }, "10_round_robin", 1.0f, {}, { 38 } });
+        snap->jobs.push_back ({ [&p] { p.getKit().setPadName (2, "Snare with a Very Long Name 01"); p.getKit().clearLayer (2, 2); }, "11_round_robin_long_name", 1.0f,
+                                [&p] (StSampleEditor&) { p.setLearnPad (2); } });
         snap->startTimerHz (60);
     }
 };

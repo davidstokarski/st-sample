@@ -8,7 +8,9 @@ namespace stsample
     glows from its corner with contour lines around it, quieter where the blend barely uses it; empty corners stay dark.
     Drag the puck (click jumps, Shift = fine; double-click, Cmd-click or Alt-click centres), drop a sample on a corner to
     load that layer. Right-click on the puck opens the blend's menu, elsewhere the sample menu of that corner. Moving the
-    puck repaints only the puck and its cross-hair. */
+    puck repaints only the puck and its cross-hair.
+
+    In round robin there is nothing to blend: no puck, a corner lights up while its layer plays, and a click plays it. */
 class XYPad : public juce::Component, public juce::FileDragAndDropTarget, public juce::SettableTooltipClient,
               private juce::ChangeListener
 {
@@ -61,9 +63,11 @@ private:
     {
         std::array<float, 2 + 2 * kNumLayers> numbers {};       // the puck, each layer's share and presence
         int kitVersion = 0, dropCell = -1;
-        bool shares = false, dragging = false;
+        bool shares = false, dragging = false, roundRobin = false;
         bool operator== (const Shown&) const = default;
     };
+    bool roundRobin = false;                                            // (also only tick() changes it)
+    std::array<st::Animated, kNumLayers> turnLight;                     // round robin: 1 = this layer plays
     st::StillPicture<Shown> picture;
     int kitVersion = 0;
 
@@ -72,7 +76,10 @@ private:
     juce::Rectangle<float> panel() const;       // drawn
     juce::Point<float> puckAt (float x, float y) const;
     void readShown();
-    bool showsShares() const noexcept { return dragging || hovering; }
+    void setRoundRobin (bool);
+    void paintPuck (juce::Graphics&);
+    void paintTurns (juce::Graphics&);
+    bool showsShares() const noexcept { return (dragging || hovering) && ! roundRobin; }
     void repaintPuck (float x, float y);
     void repaintCorners();
     void renderGlow (float scale);

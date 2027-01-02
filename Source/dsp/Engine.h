@@ -22,6 +22,7 @@ struct PadSettings
     float velFloor = 0.2f;              // 0..1
     float x = 0.5f, y = 0.5f;           // XY blend
     bool gate = false;                  // false = one-shot (note off ignored)
+    bool roundRobin = false;            // each hit plays the next layer on its own instead of the blend
     int choke = 0;                      // 0 = none, 1..8
     bool audible = true;                // mute / solo
     std::array<LayerSettings, kNumLayers> layers {};
@@ -48,6 +49,7 @@ struct EngineSettings
       included), start / length region with short fades at cut points, gains (layer, XY blend, velocity, pad level,
       pan, mute / solo) ramped across each chunk so nothing zips.
     - Choke groups, one-shot or gate triggering, polyphony with click-free stealing.
+    - Round robin (per pad): each hit plays one layer, the next one that holds a sample (A, B, C, D, A...), at its own gain.
     No allocation, locks or I/O in `render`, `noteOn`, `noteOff`, `triggerPad`. */
 class Engine
 {
@@ -77,6 +79,8 @@ public:
         their own gain without the XY weighting (auditioning one layer). */
     void triggerPad (int pad, float velocity, unsigned layerMask = 0xfu, bool ignoreBlend = false) noexcept;
     void releaseAll (bool fast) noexcept;
+    /** The next hit of every round robin pad plays its first layer again. */
+    void restartRoundRobin() noexcept { lastTurn.fill (-1); }
     /** Adds `n` samples into `left` / `right` (the caller clears them). Any n; internally chunked. */
     void render (float* left, float* right, int n) noexcept;
     /** Publishes play positions for the UI (call once per host block). */
@@ -120,6 +124,7 @@ private:
     EngineSettings settings;
     std::array<Voice, kVoicePool> voices;
     juce::uint64 voiceCounter = 0, settingsVersion = 1;
+    std::array<int, kNumPads> lastTurn {};      // the layer a round robin pad played last, -1 = none yet
 
     mutable juce::SpinLock sampleLock;
     std::array<std::array<SamplePtr, kNumLayers>, kNumPads> samples;

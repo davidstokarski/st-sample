@@ -199,6 +199,9 @@ PadView::PadView (Services& s, int p)
     };
     addAndMakeVisible (learn);
 
+    layerPlay = std::make_unique<TabMenu> (proc.padParam (pad, "rr"), um);
+    layerPlay->setTooltip ("Blend plays the layers together, mixed on the XY pad; Round robin plays one per hit, A to D in turn");
+    addAndMakeVisible (*layerPlay);
     mode = std::make_unique<TabMenu> (proc.padParam (pad, "mode"), um);
     mode->setTooltip ("One-shot plays the whole sample; Gate stops it (with a short fade) when the key is released");
     choke = std::make_unique<TabMenu> (proc.padParam (pad, "choke"), um);
@@ -297,18 +300,22 @@ void PadView::resized()
     // a tab draws its edge 1 px inside its bounds
     auto tab = [&at] (float x, float w) { return at (x - 1.0f, 52.6f, juce::roundToInt (w) + 2, 26); };
 
-    const float nameW = juce::jlimit (48.0f, 300.0f, st::fonts::stringWidth (nameFont, shownName));
+    // a long name ends before the tabs on the right
+    constexpr float layerPlayX = 578.4f;
+    const float learnW = learning ? 80.0f : 51.2f, room = layerPlayX - 10.0f - learnW - 62.4f - 12.0f - 246.4f;
+    const float nameW = juce::jlimit (48.0f, room, st::fonts::stringWidth (nameFont, shownName));
     nameArea = at (246.4f, 51.0f, (int) std::ceil (nameW), 28);
     const float noteX = 246.4f + nameW + 12.0f;
     note.setBounds (tab (noteX, 56.0f));
-    learn.setBounds (tab (noteX + 62.4f, learning ? 80.0f : 51.2f));
+    learn.setBounds (tab (noteX + 62.4f, learnW));
 
+    layerPlay->setBounds (tab (layerPlayX, 112.8f));
     mode->setBounds (tab (699.2f, 97.6f));
     choke->setBounds (tab (804.8f, 107.2f));
     mute->setBounds (tab (921.6f, 27.2f));
     solo->setBounds (tab (955.2f, 27.2f));
     play.setBounds (tab (990.4f, 35.2f));
-    gmArea = learn.getBounds().withLeft (learn.getRight() + 12).withRight (mode->getX() - 10);
+    gmArea = learn.getBounds().withLeft (learn.getRight() + 12).withRight (layerPlay->getX() - 10);
 
     // both draw inside their bounds: lanes 246.4..660 x 96.8..355.2, blend pad 247.2 square from 674.4, 102.4
     wave.setBounds (at (246.0f, 96.0f, 414, 260));

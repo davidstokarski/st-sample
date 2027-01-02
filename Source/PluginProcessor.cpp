@@ -27,6 +27,7 @@ StSampleProcessor::StSampleProcessor()
         r.choke.bind (apvts, ids::pad (p, "choke"));
         r.mute.bind (apvts, ids::pad (p, "mute"));
         r.solo.bind (apvts, ids::pad (p, "solo"));
+        r.roundRobin.bind (apvts, ids::pad (p, "rr"));
         for (int l = 0; l < kNumLayers; ++l)
         {
             auto& lr = r.layers[(size_t) l];
@@ -59,6 +60,7 @@ void StSampleProcessor::prepareToPlay (double sampleRate, int)
 {
     prepareShell (sampleRate);
     engine.prepare (sampleRate);
+    hostPlaying = false;
     changes.mark();
     updateSettings();
     prepared = true;
@@ -84,6 +86,7 @@ void StSampleProcessor::updateSettings() noexcept
         ps.x = r.x.get();
         ps.y = r.y.get();
         ps.gate = r.mode.getInt() == 1;
+        ps.roundRobin = r.roundRobin.getInt() == 1;
         ps.choke = r.choke.getInt();
         ps.audible = ! (r.mute.getBool() || (anySolo && ! r.solo.getBool()));
         for (int l = 0; l < kNumLayers; ++l)
@@ -98,6 +101,16 @@ void StSampleProcessor::updateSettings() noexcept
         }
     }
     engine.setSettings (settings);
+}
+
+/** Round robin begins with the first layer whenever the host starts to play: a bounce sounds like the playback before it. */
+void StSampleProcessor::followTransport() noexcept
+{
+    bool playing = false;
+    if (auto* head = getPlayHead())
+        if (const auto position = head->getPosition()) playing = position->getIsPlaying();
+    if (playing && ! hostPlaying) engine.restartRoundRobin();
+    hostPlaying = playing;
 }
 
 void StSampleProcessor::handleMidi (const juce::MidiMessage& m) noexcept
@@ -150,6 +163,7 @@ void StSampleProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mi
     if (! prepared || buffer.getNumChannels() == 0) { midi.clear(); return; }
 
     updateSettings();
+    followTransport();
 
     // auditions from the editor
     {
@@ -201,6 +215,16 @@ void StSampleProcessor::setPlain (juce::RangedAudioParameter& p, float plain, bo
     if (asGesture) p.beginChangeGesture();
     p.setValueNotifyingHost (p.convertTo0to1 (plain));
     if (asGesture) p.endChangeGesture();
+}
+
+std::array<float, kNumLayers> StSampleProcessor::getLayerWeights (int pad) const noexcept
+{
+    const auto& r = padRefs[(size_t) pad];
+    const unsigned mask = engine.getLoadedMask (pad);
+    if (! isRoundRobin (pad)) return blendWeights (r.x.get(), r.y.get(), mask);
+    std::array<float, kNumLayers> w {};
+    for (int l = 0; l < kNumLayers; ++l) w[(size_t) l] = ((mask >> l) & 1u) ? 1.0f : 0.0f;
+    return w;
 }
 
 void StSampleProcessor::setPadNote (int pad, int note)

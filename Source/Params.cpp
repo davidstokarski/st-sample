@@ -174,6 +174,13 @@ juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout()
         }
         layout.add (std::move (group));
     }
+
+    // Since 0.3.0. Behind everything older, and with a version hint of its own: the order that hosts have saved stays as it was.
+    auto play = std::make_unique<juce::AudioProcessorParameterGroup> ("layerplay", "Layer Play", "|");
+    for (int p = 0; p < kNumPads; ++p)
+        play->addChild (std::make_unique<juce::AudioParameterChoice> (juce::ParameterID { ids::pad (p, "rr"), 2 }, "Pad " + juce::String (p + 1) + " Layers",
+                                                                      juce::StringArray { "Blend", "Round robin" }, 0));
+    layout.add (std::move (play));
     return layout;
 }
 

@@ -166,6 +166,30 @@ void compareXml (Tally& t, const juce::XmlElement* got, const juce::XmlElement* 
         compareXml (t, got->getChildElement (i), was->getChildElement (i), here, valueTolerance);
 }
 
+/** What came after the release: parameters behind all of its own, with a later version hint (for the order in Logic). An old
+    session knows nothing of them, so they must be at their defaults, and are left out of what is compared. */
+bool isNewer (const Released& r, const juce::String& paramID)
+{
+    for (size_t i = 1; i < r.params.size(); ++i)
+        if (r.params[i][1] == paramID) return false;
+    return true;
+}
+void dropNewer (Tally& t, const Released& r, StSampleProcessor& p, juce::XmlElement& state)
+{
+    for (auto* e = state.getFirstChildElement(); e != nullptr;)
+    {
+        auto* next = e->getNextElement();
+        if (const auto id = e->getStringAttribute ("id"); e->hasTagName ("PARAM") && isNewer (r, id))
+        {
+            const auto* q = p.apvts.getParameter (id);
+            t.add (q != nullptr && juce::exactlyEqual (q->getValue(), q->getDefaultValue()), id + " is not at its default");
+            state.removeChildElement (e, true);
+        }
+        else dropNewer (t, r, p, *e);
+        e = next;
+    }
+}
+
 //==============================================================================
 std::unique_ptr<StSampleProcessor> newInstance (double rate = 48000.0, int block = 512, int channels = 2)
 {
@@ -265,7 +289,9 @@ void parameterList (const Released& r)
     auto p = newInstance();
     t.same (r.params[0].joinIntoString (","), parameterColumns().joinIntoString (","), "columns");
     const auto now = parameterRows (*p);
-    t.add (now.size() + 1 == r.params.size(), juce::String (now.size()) + " parameters, was " + juce::String (r.params.size() - 1));
+    t.add (now.size() + 1 >= r.params.size(), juce::String (now.size()) + " parameters, was " + juce::String (r.params.size() - 1));
+    for (size_t i = r.params.size() - 1; i < now.size(); ++i)
+        t.add (now[i].size() > 2 && isNewer (r, now[i][1]) && now[i][2].getIntValue() > 1, now[i][1] + " is new and needs a later version hint");
     for (size_t i = 0; i < juce::jmin (now.size(), r.params.size() - 1); ++i)
     {
         const auto& was = r.params[i + 1];
@@ -306,6 +332,7 @@ void sessions (const Released& r)
             auto xml = stateXml (again);
             if (xml != nullptr)
             {
+                dropNewer (t, r, *p, *xml);
                 mapPaths (*xml, toNeutralPath);
                 xml->setAttribute ("version", r.saved.at (name)->getStringAttribute ("version"));   // the one thing a release changes
             }

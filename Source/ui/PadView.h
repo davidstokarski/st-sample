@@ -33,7 +33,7 @@ private:
     void letGo();
 };
 
-/** Trigger mode and choke group: the shell's menu with the text set as in the note tab. */
+/** How the layers play, trigger mode and choke group: the shell's menu with the text set as in the note tab. */
 class TabMenu : public st::Dropdown
 {
 public:
@@ -57,7 +57,7 @@ private:
     juce::RangedAudioParameter* ring = nullptr;
 };
 
-/** Everything about the selected pad: header (name, note, learn, trigger mode, choke group, mute / solo / listen), the
+/** Everything about the selected pad: header (name, note, learn, blend or round robin, trigger mode, choke group, mute / solo / listen), the
     waveform lanes, the blend pad, the pad's Level (Pan on its rim) and Velocity, and the four layer panels. The editor
     rebuilds it when the selection changes and cross-fades. */
 class PadView : public juce::Component, private juce::ChangeListener
@@ -88,7 +88,7 @@ private:
 
     NotePill note;
     st::PillButton learn { "Learn" };
-    std::unique_ptr<TabMenu> mode, choke;
+    std::unique_ptr<TabMenu> layerPlay, mode, choke;
     std::unique_ptr<st::ToggleChip> mute, solo;
     ListenButton play { "Play this pad" };
     WaveDisplay wave;
