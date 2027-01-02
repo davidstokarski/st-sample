@@ -571,8 +571,13 @@ void feelTests()
     auto near = [] (float a, float b, float by) { return std::abs (a - b) <= by; };
     auto find = [&view]<typename T> (T*) { for (auto* c : view.getChildren()) if (auto* t = dynamic_cast<T*> (c)) return t; return (T*) nullptr; };
     auto wheel = [] (juce::Component& c, juce::Point<float> at, juce::MouseWheelDetails w, int mods = 0) { c.mouseWheelMove (mouseEvent (c, at, 1, mods), w); };
-    const juce::MouseWheelDetails up { 0.0f, 0.05f, false, false, false },
-                                  reversed { 0.0f, -0.05f, true, false, false }, after { 0.0f, 0.4f, false, true, true };
+   #if JUCE_WINDOWS
+    constexpr float aNotch = 60.0f / 256.0f;        // always as much there: less is a piece of one, from a touchpad
+   #else
+    constexpr float aNotch = 0.05f;                 // a wheel turned slowly: how much it is doesn't matter
+   #endif
+    const juce::MouseWheelDetails up { 0.0f, aNotch, false, false, false },
+                                  reversed { 0.0f, -aNotch, true, false, false }, after { 0.0f, 0.4f, false, true, true };
     auto drag = [] (juce::Component& c, juce::Point<float> from, juce::Point<float> by, int mods = 0)
     {
         auto e = mouseEvent (c, from, 1, mods);
